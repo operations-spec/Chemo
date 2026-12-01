@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 <body>
@@ -68,49 +69,55 @@
                     <p class="section-eyebrow">Customers we serve</p>
                     <h2>Trusted by print and packaging teams</h2>
                 </div>
-                <div class="testimonial-focus-panel" id="testimonialFocusPanel" hidden aria-hidden="true">
-                    <div class="testimonial-focus-media" id="testimonialFocusMedia"></div>
-                    <div class="testimonial-focus-copy">
-                        <p class="testimonial-focus-company" id="testimonialFocusCompany"></p>
-                        <p class="testimonial-focus-quote" id="testimonialFocusQuote"></p>
-                        <p class="testimonial-focus-person" id="testimonialFocusPerson"></p>
-                        <p class="testimonial-focus-designation" id="testimonialFocusDesignation"></p>
-                        <p class="testimonial-focus-website" id="testimonialFocusWebsite"></p>
-                    </div>
-                </div>
-                <div class="testimonial-marquee" aria-label="Customer testimonials">
-                    <div class="testimonial-track" id="testimonialTrack"></div>
+                <div class="customer-marquee" tabindex="0" role="region" aria-label="Customer logos">
+                    <div class="customer-track" id="customerTrack"></div>
                 </div>
             </section>
         </div>
         <a href="#about" class="hero-scroll" aria-label="Scroll down"><i class="fa-solid fa-angle-down"></i></a>
     </section>
 
-    <!-- Intro / About -->
-    <section class="section" id="about">
-        <div class="container about-content">
-            <div class="reveal">
-                <p class="section-eyebrow">Who we are</p>
-                <h2 class="section-title">Your partner in print.</h2>
-                <p>
-                    <strong>Chemo Graphic International</strong> is a specialist supplier of offset printing
-                    consumables, press room chemistry, blankets and related products for commercial, currency
-                    and security document printing. Our products are produced to the highest quality, taking
-                    into consideration security and currency printing standards as well as commercial and web
-                    printing requirements.
-                </p>
-                <p>
-                    We provide our national and international customers with an extensive product and
-                    consultancy portfolio &mdash; from press room chemistry and printing blankets to vision
-                    inspection systems and security-printed labels. We believe a company should be a place of
-                    inspiration and creativity, combined with excellent quality and first-class service.
-                </p>
-                <ul class="check-list">
-                    <li><i class="fa-solid fa-check"></i> Currency &amp; security document printing</li>
-                    <li><i class="fa-solid fa-check"></i> Commercial, web &amp; newspaper printing</li>
-                    <li><i class="fa-solid fa-check"></i> Consultancy &amp; technical support</li>
-                </ul>
+    <!-- Company history: retain the About navigation anchor. -->
+    <section class="section section-journey" id="about" aria-labelledby="journeyTitle">
+        <div class="container journey-content">
+            <div class="journey-heading">
+                <p class="section-eyebrow">Our Journey</p>
+                <h2 class="section-title" id="journeyTitle">Our Journey</h2>
             </div>
+            <div class="journey-stages">
+                <article class="journey-stage journey-stage-featured">
+                    <h3>1976 | Where It All Began</h3>
+                    <div class="journey-copy">
+                        <p>Every enduring journey begins with a belief. For Chemo Graphic International, that belief was the vision of our founder, Shri Kirit Dwarkadas Bhuta, who established Chemo Graphic Impex in 1976.</p>
+                        <p>With a passion for the graphic arts industry and a commitment to bringing the world&#x27;s finest printing consumables and equipment to India, he laid the foundation for what would become a trusted name in the printing industry.</p>
+                    </div>
+                </article>
+                <article class="journey-stage">
+                    <h3>Growing Through Partnerships</h3>
+                    <div class="journey-copy">
+                        <p>As our journey progressed, so did our relationships. We built lasting partnerships with renowned international manufacturers such as Continental, Agfa, Kodak, Phoenix, Sandvik, Duco, Atlantic Zeiser, Manroland and Heidelberg.</p>
+                        <p>Each partnership strengthened our expertise and reaffirmed a belief that continues to guide us: our customers deserve nothing but the best.</p>
+                    </div>
+                </article>
+                <article class="journey-stage">
+                    <h3>Creating Our Own Legacy</h3>
+                    <div class="journey-copy">
+                        <p>With growing experience and a deeper understanding of the printing industry, we took another meaningful step forward by introducing our own Image brand.</p>
+                        <p>From printing blankets and spray powders to creasing matrix, cutting and creasing rules, and blanket cutting flatbed plotters, our products reflect the same commitment to quality and reliability that has defined us from the beginning.</p>
+                        <p>Our associations with global brands such as MTech, M3Z and Strip Plate further expanded our ability to serve the diverse needs of our customers.</p>
+                    </div>
+                </article>
+                <article class="journey-stage journey-stage-featured">
+                    <h3>Today | A Legacy That Lives On</h3>
+                    <div class="journey-copy">
+                        <p>Today, under the leadership of Mr. Vivek Kirit Bhuta, we continue to carry forward the vision on which our company was built.</p>
+                        <p>While our products, partnerships and capabilities have grown, the values at our heart remain unchanged — trust, integrity, quality and a genuine commitment to the people we serve.</p>
+                        <p>From our first steps in 1976 to the partnerships we cherish today, our journey has always been about more than printing. It has been about the relationships we build, the promises we keep and the confidence our customers place in us.</p>
+                        <p>As we look to the future, we remain inspired by the same belief that started it all: when we stand beside our customers, their success becomes our own.</p>
+                    </div>
+                </article>
+            </div>
+            <p class="journey-tagline"><strong>Chemo Graphic International — Your Partner in Print.</strong></p>
         </div>
     </section>
 
@@ -155,25 +162,11 @@
                         <p>High-performance offset rubber blankets for commercial, security and web printing applications.</p>
                     </article>
                 </a>
-                <a href="/products#security-banknote-inks" class="product-card-link reveal" aria-label="View Security and Banknote Inks on the products page">
-                    <article class="product-card">
-                        <i class="fa-solid fa-money-bill-wave product-icon"></i>
-                        <h3>Security &amp; Banknote Inks</h3>
-                        <p>Inks and varnishes for banknotes and security documents, meeting currency printing standards.</p>
-                    </article>
-                </a>
                 <a href="/products#security-papers-substrates" class="product-card-link reveal" aria-label="View Underpacking Materials on the products page">
                     <article class="product-card">
                         <i class="fa-solid fa-file-shield product-icon"></i>
                         <h3>Pressroom Packing & Protection</h3>
                         <p>Calibrated underpacking papers, films, presspahn sheets, ICP paper and anti-marking film.</p>
-                    </article>
-                </a>
-                <a href="/products#vision-inspection-systems" class="product-card-link reveal" aria-label="View Vision Inspection Systems on the products page">
-                    <article class="product-card">
-                        <i class="fa-solid fa-eye product-icon"></i>
-                        <h3>Vision Inspection Systems</h3>
-                        <p>Automated inspection and quality-control systems for high-security and commercial production lines.</p>
                     </article>
                 </a>
                 <a href="/products#die-making-die-cutting-consumables" class="product-card-link reveal" aria-label="View Die-Making and Die-Cutting Consumables on the products page">
@@ -206,13 +199,13 @@
                     <span class="partner-name">Image</span>
                 </a>
                 
-                <a href="https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-packaging/offset" class="partner" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset" class="partner" target="_blank" rel="noopener noreferrer" aria-label="Continental (opens in a new tab)">
                     <span class="partner-logo-wrap partner-logo-wrap-light">
                         <img src="/assets/img/Conti.png" alt="Continental logo" class="partner-logo" />
                     </span>
                     <span class="partner-name">Continental</span>
                 </a>
-                <a href="https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-packaging/offset/sava" class="partner" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/sava" class="partner" target="_blank" rel="noopener noreferrer" aria-label="Sava (opens in a new tab)">
                     <span class="partner-logo-wrap partner-logo-wrap-light">
                         <img src="/assets/img/Sava.jpg" alt="Sava logo" class="partner-logo" />
                     </span>
@@ -224,7 +217,7 @@
                     </span>
                     <span class="partner-name">MTech</span>
                 </a>
-                <a href="https://www.strip-plate.com/en/" class="partner" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.strip-plate.com/en/coating-plates/overview-en/" class="partner" target="_blank" rel="noopener noreferrer" aria-label="Strip Plate (opens in a new tab)">
                     <span class="partner-logo-wrap partner-logo-wrap-light">
                         <img src="/assets/img/strip-plate.png" alt="Strip Plate logo" class="partner-logo" />
                     </span>
@@ -236,7 +229,7 @@
                     </span>
                     <span class="partner-name">MPack</span>
                 </a>
-                <a href="https://pavanvr.com/" class="partner" target="_blank" rel="noopener noreferrer">
+                <a href="https://pavanvr.com/products/" class="partner" target="_blank" rel="noopener noreferrer" aria-label="Pavan (opens in a new tab)">
                     <span class="partner-logo-wrap partner-logo-wrap-light">
                         <img src="/assets/img/logo-pavan.png" alt="Pavan logo" class="partner-logo" />
                     </span>
@@ -272,7 +265,7 @@
                     </span>
                     <span class="partner-name">Viskovita</span>
                 </a>
-                <a href="https://www.ohden.com/" class="partner" target="_blank" rel="noopener noreferrer">
+                <a href="https://www.ohden.com/anti-marking-film/" class="partner" target="_blank" rel="noopener noreferrer" aria-label="Ohden (opens in a new tab)">
                     <span class="partner-logo-wrap partner-logo-wrap-light">
                         <img src="/assets/img/ohden.webp" alt="Ohden logo" class="partner-logo" />
                     </span>

@@ -331,193 +331,37 @@ html[data-theme="dark"] .hero-overlay {
     font-size: clamp(1.2rem, 2vw, 1.7rem);
     line-height: 1.1;
 }
-.testimonial-marquee {
+.customer-marquee {
     width: 100%;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
-.testimonial-focus-panel {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 7;
-    display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
-    padding: 14px 16px;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(241, 243, 246, 0.92));
-    border: 1px solid rgba(210, 174, 109, 0.32);
-    border-radius: 12px;
-    box-shadow: 0 22px 48px -30px rgba(17, 18, 20, 0.38);
-    width: min(480px, calc(100vw - 48px));
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(6px) scale(0.98);
-    transition: opacity 0.16s var(--ease), transform 0.16s var(--ease), visibility 0.16s var(--ease);
-    pointer-events: none;
-}
-.testimonial-focus-panel.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-}
-.testimonial-focus-media {
-    width: 84px;
-    height: 84px;
+.customer-marquee:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.customer-track { display: flex; width: max-content; animation: customerLoop 70s linear infinite; }
+.customer-group {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #ffffff;
-    border: 1px solid rgba(10, 10, 11, 0.08);
-    border-radius: 12px;
-    overflow: hidden;
-    color: var(--gold-deep);
-    font-family: var(--font-head);
-    font-size: 1rem;
-    font-weight: 700;
+    align-items: flex-start;
+    gap: 32px;
+    padding: 16px 32px 16px 0;
+    list-style: none;
+    flex: 0 0 auto;
 }
-.testimonial-focus-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-.testimonial-focus-media img.testimonial-focus-logo {
+.customer-logo-item { flex: 0 0 176px; width: 176px; text-align: center; }
+.customer-logo-item img {
+    width: 160px;
+    height: 80px;
     object-fit: contain;
-    padding: 8px;
+    margin: 0 auto 12px;
 }
-.testimonial-focus-company {
-    color: var(--white);
-    font-weight: 600;
-    font-size: 1.04rem;
-    line-height: 1.2;
-    margin-bottom: 6px;
+.customer-logo-item span { display: block; color: var(--white); font-size: 0.9rem; font-weight: 500; line-height: 1.4; }
+/* Touch taps and keyboard focus must never latch a paused state. */
+@media (hover: hover) and (pointer: fine) {
+    .customer-marquee:hover .customer-track { animation-play-state: paused; }
 }
-.testimonial-focus-quote {
-    color: var(--grey-light);
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-.testimonial-focus-person,
-.testimonial-focus-designation,
-.testimonial-focus-website {
-    color: var(--grey);
-    font-size: 0.82rem;
-    line-height: 1.35;
-    margin-top: 6px;
-}
-.testimonial-focus-person {
-    color: var(--white);
-    font-weight: 600;
-}
-.testimonial-track {
-    display: flex;
-    gap: 14px;
-    width: max-content;
-    animation: testimonialLoop 70s linear infinite;
-    will-change: transform;
-    padding: 6px 0;
-}
-.testimonial-marquee:hover .testimonial-track {
-    animation-play-state: paused;
-}
-.customer-strip.is-paused .testimonial-track {
-    animation-play-state: paused;
-}
-.testimonial-card {
-    --testimonial-logo-url: none;
-    width: 372px;
-    min-height: 170px;
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 14px;
-    align-items: center;
-    background: linear-gradient(165deg, #eef1f4, #e6eaee);
-    border: 1px solid rgba(150, 160, 172, 0.32);
-    border-radius: 16px;
-    padding: 20px 22px;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    transition: border-color 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-}
-.testimonial-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--testimonial-logo-url, none);
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: min(62%, 220px) auto;
-    opacity: 0.09;
-    pointer-events: none;
-    transform: scale(1.02);
-}
-.testimonial-card:hover,
-.testimonial-card:focus-visible,
-.testimonial-card.is-open {
-    border-color: rgba(210, 174, 109, 0.42);
-    transform: translateY(-2px);
-    box-shadow: 0 18px 34px -24px rgba(17, 18, 20, 0.28);
-}
-.testimonial-card:focus-visible {
-    outline: 2px solid rgba(210, 174, 109, 0.45);
-    outline-offset: 2px;
-}
-.testimonial-logo {
-    width: 92px;
-    height: 92px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(10, 10, 11, 0.06);
-    border-radius: 16px;
-    overflow: hidden;
-    color: var(--gold-deep);
-    font-family: var(--font-head);
-    font-size: 1.2rem;
-    font-weight: 700;
-    backdrop-filter: blur(4px);
-}
-.testimonial-logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 6px;
-    transform: scale(1);
-}
-.testimonial-preview {
-    min-width: 0;
-}
-.testimonial-logo,
-.testimonial-preview {
-    position: relative;
-    z-index: 1;
-}
-.testimonial-company {
-    display: block;
-    color: var(--white);
-    font-weight: 600;
-    font-size: 1rem;
-    line-height: 1.2;
-    margin-bottom: 8px;
-}
-.testimonial-snippet {
-    color: var(--grey);
-    font-size: 0.92rem;
-    line-height: 1.5;
-    display: -webkit-box;
-    line-clamp: 2;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-@keyframes testimonialLoop {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-50% - 9px)); }
+@keyframes customerLoop { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+    .customer-track { animation: none; }
+    .customer-marquee { overflow-x: auto; }
+    .customer-group[aria-hidden="true"] { display: none; }
 }
 
 /* ---------- Sections ---------- */
@@ -538,7 +382,38 @@ html[data-theme="dark"] .section-alt { background: var(--bg-alt); }
 .section-head .section-desc { margin: 0 auto; }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-.about-content { max-width: 760px; }
+/* ---------- Our Journey ---------- */
+.journey-content { max-width: 1080px; }
+.journey-heading { margin-bottom: 48px; }
+.journey-stage {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.8fr);
+    gap: 48px;
+    padding: 36px 0;
+    border-top: 1px solid var(--border);
+}
+.journey-stage h3 {
+    font-family: var(--font-head);
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--white);
+    border-left: 3px solid var(--gold);
+    padding-left: 20px;
+}
+.journey-stage-featured h3 { font-size: 2rem; }
+.journey-copy { max-width: 66ch; font-size: 1rem; line-height: 1.85; }
+.journey-copy p + p { margin-top: 20px; }
+.journey-tagline { margin-top: 24px; padding-top: 28px; border-top: 1px solid var(--gold); font-family: var(--font-head); font-size: 1.6rem; line-height: 1.4; }
+@media (max-width: 980px) {
+    .journey-stage { grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.5fr); gap: 28px; }
+}
+@media (max-width: 680px) {
+    .journey-heading { margin-bottom: 28px; }
+    .journey-stage { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 0; }
+    .journey-stage h3 { padding-left: 16px; }
+    .journey-stage-featured h3 { font-size: 1.8rem; }
+}
 
 p + p { margin-top: 16px; }
 .section p strong { color: var(--white); font-weight: 500; }
@@ -569,7 +444,7 @@ html[data-theme="dark"] .section-stats {
 /* ---------- Products ---------- */
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px;
     margin-bottom: 50px;
     align-items: stretch;
@@ -962,7 +837,7 @@ html[data-theme="dark"] .page-hero {
 .cat-block { margin-bottom: 56px; }
 .cat-block[id] { scroll-margin-top: 120px; }
 .cat-block:last-child { margin-bottom: 0; }
-.cat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.cat-head { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .cat-title { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .cat-title i {
     color: var(--gold); font-size: 1.3rem;
@@ -971,26 +846,18 @@ html[data-theme="dark"] .page-hero {
     background: var(--gold-soft); border: 1px solid rgba(210,174,109,0.28); border-radius: 12px;
 }
 .cat-head h2 { font-family: var(--font-head); color: var(--white); font-size: 1.9rem; }
-@media (min-width: 981px) {
-    .cat-head h2 { white-space: nowrap; }
-}
 .cat-brand-links {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    justify-content: end;
-    justify-items: stretch;
-    width: min(100%, 540px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    width: 100%;
+    padding-left: 70px;
 }
 .cat-brand-link {
-    width: 100%;
-    min-height: 66px;
+    flex: 0 1 160px;
+    width: 160px;
+    height: 80px;
     display: flex; align-items: center; justify-content: center;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    padding: 0;
-    box-shadow: none;
     transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
 }
 .cat-brand-link:hover {
@@ -1001,80 +868,20 @@ html[data-theme="dark"] .page-hero {
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 46px;
+    max-height: var(--cat-logo-max-height, 46px);
     object-fit: contain;
     display: block;
 }
+/* Balance compact manufacturer marks against the wider wordmark logos. */
+.cat-brand-link[aria-label="Sava"],
+.cat-brand-link[aria-label="Continental"] { --cat-logo-max-height: 72px; }
+.cat-brand-link[aria-label="Pavan"] { --cat-logo-max-height: 76px; }
+.cat-brand-link[aria-label="Image"],
+.cat-brand-link[aria-label="Thompson-Boyd"] { --cat-logo-max-height: 80px; }
 html[data-theme="dark"] .cat-brand-link {
     background: transparent;
     border: 0;
     box-shadow: none;
-}
-.cat-brand-link-marks img { max-height: 38px; }
-.cat-brand-link-policrom img { max-height: 149px; }
-.cat-brand-link-pavan img { max-height: 95px; }
-#security-papers-substrates img[alt="Pavan logo"],
-#security-papers-substrates img[alt="Ohden logo"],
-#die-making-die-cutting-consumables img[alt="Sigma logo"] {
-    background: #fff;
-    padding: 6px;
-    border-radius: 4px;
-    box-sizing: border-box;
-}
-#security-papers-substrates .cat-brand-link-policrom img,
-#security-papers-substrates .cat-brand-link-pavan img {
-    max-height: 108px;
-}
-#security-papers-substrates img[alt="Policrom logo"] {
-    max-height: 72px !important;
-    transform: translateX(30px) scale(1.06);
-    transform-origin: center;
-}
-#security-papers-substrates img[alt="Ohden logo"] {
-    max-height: 58px;
-    transform: translateX(30px);
-    transform-origin: center;
-}
-#printing-blankets img[alt="Image logo"] {
-    max-height: 99px;
-}
-#printing-blankets img[alt="Sava logo"]  {
-    max-height: 88px;
-}
-#printing-blankets img[alt="Continental logo"] {
-    max-height: 70px;
-}
-#printing-blankets img[alt="Strip Plate logo"] {
-    max-height: 105px;
-}
-#security-papers-substrates img[alt="MPack logo"] {
-    max-height: 40px;
-    transform: translateX(30px);
-    transform-origin: center;
-}
-#security-papers-substrates img[alt="Marks.3zet logo"] {
-    transform: translateX(30px);
-    transform-origin: center;
-}
-#press-room-chemistry img[alt="B4P logo"],
-#security-banknote-inks img[alt="B4P logo"],
-#vision-inspection-systems img[alt="B4P logo"] {
-    max-height: 58px;
-    transform: translateX(18px);
-    transform-origin: center;
-}
-#vision-inspection-systems img[alt="B4P logo"] {
-    transform: translateX(30px);
-}
-#die-making-die-cutting-consumables img[alt="Sigma logo"] {
-    max-height: 86px;
-    transform: translateX(36px);
-    transform-origin: center;
-}
-#die-making-die-cutting-consumables img[alt="Thompson-Boyd logo"] {
-    max-height: 108px;
-    transform: translateX(36px);
-    transform-origin: center;
 }
 .cat-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .cat-item {
@@ -1126,20 +933,9 @@ html[data-theme="dark"] .cat-brand-link {
     .brand-spotlight { grid-template-columns: 1fr; }
     .brand-coming-card { grid-template-columns: 1fr; }
     .brand-info-grid { grid-template-columns: 1fr; }
-    .cat-head { align-items: flex-start; flex-direction: column; }
-    .cat-brand-links {
-        justify-content: flex-start;
-        width: 100%;
-        max-width: none;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
     .cat-items { grid-template-columns: repeat(2, 1fr); }
     .footer-grid { grid-template-columns: 1fr 1fr; }
-    .testimonial-card { width: 338px; min-height: 154px; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 18px 20px; }
-    .testimonial-card { background: linear-gradient(165deg, #edf0f3, #e3e8ec); border-color: rgba(150, 160, 172, 0.28); }
-    .testimonial-card::before { background-size: min(58%, 190px) auto; opacity: 0.08; }
-    .testimonial-logo { width: 80px; height: 80px; }
-    .testimonial-logo img { padding: 5px; transform: scale(1); }
+
 }
 @media (max-width: 680px) {
     .brand-name { font-size: 1rem; letter-spacing: 0.04em; }
@@ -1167,97 +963,10 @@ html[data-theme="dark"] .cat-brand-link {
     .hero { min-height: 100svh; }
     .hero-content { max-width: 100%; padding-top: 120px; padding-bottom: 92px; transform: none; }
     .customer-strip { margin-top: 28px; padding-top: 12px; }
-    .testimonial-focus-panel { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 12px; width: min(320px, calc(100vw - 32px)); }
-    .testimonial-focus-media { width: 52px; height: 52px; }
-    .testimonial-track { animation-duration: 100s; gap: 12px; padding: 8px 0 10px; }
-    .testimonial-card {
-        width: min(100%, 420px);
-        min-height: auto;
-        grid-template-columns: 1fr;
-        gap: 12px;
-        padding: 18px 16px 16px;
-        justify-items: center;
-        text-align: center;
-        background: linear-gradient(165deg, #eceff2, #e4e9ed);
-        border-color: rgba(150, 160, 172, 0.26);
-    }
-    .testimonial-card::before {
-        background-size: min(68%, 180px) auto;
-        background-position: center center;
-        opacity: 0.06;
-    }
-    .testimonial-logo {
-        width: 88px;
-        height: 88px;
-    }
-    .testimonial-logo img {
-        padding: 4px;
-        transform: scale(1);
-    }
-    .testimonial-preview {
-        width: 100%;
-    }
-    .testimonial-company { font-size: 0.98rem; margin-bottom: 6px; }
-    .testimonial-snippet { font-size: 0.88rem; line-height: 1.45; -webkit-line-clamp: 3; line-clamp: 3; }
-    .cat-brand-links {
-        gap: 8px;
-        max-width: none;
-        width: 100%;
-        justify-content: start;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .cat-brand-link {
-        min-height: 58px;
-        padding: 8px 10px;
-    }
-    .cat-brand-link img {
-        max-height: 40px;
-    }
-    .cat-brand-link-marks img { max-height: 34px; }
-    .cat-brand-link-policrom img { max-height: 300px; }
-    .cat-brand-link-pavan img { max-height: 81px; }
-    #security-papers-substrates img[alt="Pavan logo"],
-    #security-papers-substrates img[alt="Ohden logo"],
-    #die-making-die-cutting-consumables img[alt="Sigma logo"] {
-        padding: 5px;
-    }
-    #printing-blankets img[alt="Image logo"] { max-height: 90px; }
-    #printing-blankets img[alt="Sava logo"] { max-height: 72px; }
-    #printing-blankets img[alt="Continental logo"] { max-height: 58px; }
-    #printing-blankets img[alt="Strip Plate logo"] { max-height: 88px; }
-    #security-papers-substrates img[alt="MPack logo"] { max-height: 32px; }
-    #security-papers-substrates img[alt="Policrom logo"] {
-        max-height: 56px !important;
-        transform: translateX(10px) scale(0.86);
-        transform-origin: center;
-    }
-    #security-papers-substrates img[alt="Ohden logo"] {
-        max-height: 50px;
-        transform: translateX(10px);
-        transform-origin: center;
-    }
-    #security-papers-substrates img[alt="MPack logo"],
-    #security-papers-substrates img[alt="Marks.3zet logo"] {
-        transform: translateX(10px);
-    }
-    #press-room-chemistry img[alt="B4P logo"],
-    #security-banknote-inks img[alt="B4P logo"],
-    #vision-inspection-systems img[alt="B4P logo"] {
-        max-height: 45px;
-        transform: translateX(12px);
-        transform-origin: center;
-    }
-    #vision-inspection-systems img[alt="B4P logo"] {
-        transform: translateX(20px);
-    }
-    #die-making-die-cutting-consumables img[alt="Sigma logo"] {
-        max-height: 72px;
-        transform: translateX(20px);
-        transform-origin: center;
-    }
-    #die-making-die-cutting-consumables img[alt="Thompson-Boyd logo"] {
-        max-height: 90px;
-        transform: translateX(20px);
-        transform-origin: center;
-    }
+    .customer-group { gap: 20px; padding-right: 20px; }
+    .customer-logo-item { flex-basis: 152px; width: 152px; }
+    .customer-logo-item img { width: 144px; height: 72px; }
+    .cat-brand-links { padding-left: 0; gap: 12px; }
+    .cat-brand-link { flex-basis: calc((100% - 12px) / 2); width: auto; height: 72px; padding: 8px; }
+    .cat-brand-link img { max-height: min(var(--cat-logo-max-height, 46px), 56px); }
 }
