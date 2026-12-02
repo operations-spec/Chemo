@@ -16,6 +16,49 @@
 
     applyTheme(root.getAttribute('data-theme'));
 
+    /* Product showcase: native touch scrolling with a continuous duplicated loop. */
+    var productRange = document.getElementById('productRange');
+    if (productRange) {
+        var sequence = productRange.querySelector('.range-sequence');
+        var duplicate = sequence.cloneNode(true);
+        duplicate.setAttribute('aria-hidden', 'true');
+        duplicate.setAttribute('inert', '');
+        sequence.parentNode.appendChild(duplicate);
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var hovering = false;
+        var touching = false;
+        var previousTime = 0;
+        var position = 0;
+        productRange.addEventListener('pointerenter', function (event) {
+            if (event.pointerType === 'mouse') hovering = true;
+        });
+        productRange.addEventListener('pointerleave', function () { hovering = false; });
+        productRange.addEventListener('pointerdown', function (event) {
+            if (event.pointerType === 'touch') touching = true;
+        });
+        function releaseRange() {
+            if (!touching) return;
+            touching = false;
+        }
+        window.addEventListener('pointerup', releaseRange);
+        window.addEventListener('pointercancel', releaseRange);
+        function advanceRange(time) {
+            var elapsed = previousTime ? Math.min(time - previousTime, 64) : 0;
+            previousTime = time;
+            if (!reducedMotion.matches && !hovering && !touching && !document.hidden) {
+                var loopWidth = sequence.getBoundingClientRect().width;
+                if (loopWidth) {
+                    position = (position + elapsed * 0.028) % loopWidth;
+                    productRange.scrollLeft = position;
+                }
+            } else {
+                position = productRange.scrollLeft;
+            }
+            window.requestAnimationFrame(advanceRange);
+        }
+        window.requestAnimationFrame(advanceRange);
+    }
+
     /* Back/forward cache can restore a page with an older theme selection. */
     window.addEventListener('pageshow', function (event) {
         if (!event.persisted) return;

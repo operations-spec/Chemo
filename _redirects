@@ -1,3 +1,4 @@
+/images/about/* /public/images/about/:splat 200
 /products /products.html 200
 /products/ /products.html 200
 /image-brand /image-brand.html 200
