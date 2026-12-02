@@ -297,6 +297,12 @@ html[data-theme="dark"] .hero-overlay {
 .hero-copy-row .hero-title { margin-bottom: 0; max-width: 850px; }
 .product-showcase { margin: 42px 0 46px; }
 .range-marquee { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: var(--radius); }
+.range-marquee, .customer-marquee {
+    overflow-y: hidden;
+    scroll-behavior: auto;
+    overflow-anchor: none;
+    touch-action: pan-x pan-y pinch-zoom;
+}
 .range-marquee::-webkit-scrollbar { display: none; }
 .range-marquee:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
 .range-track, .range-sequence { display: flex; width: max-content; }
@@ -359,17 +365,19 @@ html[data-theme="dark"] .hero-overlay {
     line-height: 1.1;
 }
 .customer-marquee {
+    --marquee-duration: 70s;
     width: 100%;
-    overflow: hidden;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
+.customer-marquee::-webkit-scrollbar { display: none; }
 .customer-marquee:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .customer-track {
     display: flex;
     width: max-content;
-    animation: customerLoop 70s linear infinite;
-    will-change: transform;
     padding: 6px 0;
 }
 .customer-group {
@@ -380,36 +388,24 @@ html[data-theme="dark"] .hero-overlay {
     flex: 0 0 auto;
 }
 .customer-card {
-    --customer-logo-url: none;
     width: 372px;
-    height: 170px;
-    min-height: 170px;
+    height: 140px;
+    min-height: 140px;
     flex: 0 0 372px;
     display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr);
     gap: 14px;
     align-items: center;
     background: linear-gradient(165deg, #eef1f4, #e6eaee);
     border: 1px solid rgba(150, 160, 172, 0.32);
     border-radius: 16px;
-    padding: 20px 22px;
+    padding: 12px 22px;
+    box-shadow: 0 12px 26px -22px rgba(17, 18, 20, 0.24);
     cursor: default;
     position: relative;
     overflow: hidden;
     isolation: isolate;
     transition: border-color 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-}
-.customer-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--customer-logo-url, none);
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: min(62%, 220px) auto;
-    opacity: 0.09;
-    pointer-events: none;
-    transform: scale(1.02);
 }
 .customer-card:hover {
     border-color: rgba(210, 174, 109, 0.42);
@@ -421,8 +417,8 @@ html[data-theme="dark"] .hero-overlay {
     outline-offset: 2px;
 }
 .customer-logo {
-    width: 92px;
-    height: 92px;
+    width: 104px;
+    height: 104px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -458,14 +454,7 @@ html[data-theme="dark"] .hero-overlay {
     font-size: 1.125rem;
     line-height: 1.3;
 }
-/* Touch taps and keyboard focus must never latch a paused state. */
-@media (hover: hover) and (pointer: fine) {
-    .customer-marquee:hover .customer-track { animation-play-state: paused; }
-}
-@keyframes customerLoop { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
-    .customer-track { animation: none; }
-    .customer-marquee { overflow-x: auto; }
     .customer-group[aria-hidden="true"] { display: none; }
 }
 
@@ -1077,10 +1066,9 @@ html[data-theme="dark"] .cat-brand-link {
     .cat-items { grid-template-columns: repeat(2, 1fr); }
     .footer-grid { grid-template-columns: 1fr 1fr; }
 
-    .customer-card { width: 338px; flex-basis: 338px; height: 154px; min-height: 154px; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 18px 20px; }
+    .customer-card { width: 338px; flex-basis: 338px; height: 128px; min-height: 128px; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 12px 20px; }
     .customer-card { background: linear-gradient(165deg, #edf0f3, #e3e8ec); border-color: rgba(150, 160, 172, 0.28); }
-    .customer-card::before { background-size: min(58%, 190px) auto; opacity: 0.08; }
-    .customer-logo { width: 80px; height: 80px; }
+    .customer-logo { width: 90px; height: 90px; }
     .customer-logo img { padding: 5px; transform: scale(1); }
 
 }
@@ -1110,7 +1098,8 @@ html[data-theme="dark"] .cat-brand-link {
     .hero { min-height: 100svh; }
     .hero-content { max-width: 100%; padding-top: 120px; padding-bottom: 92px; transform: none; }
     .customer-strip { margin-top: 28px; padding-top: 12px; }
-    .customer-track { animation-duration: 100s; padding: 8px 0 10px; }
+    .customer-marquee { --marquee-duration: 100s; }
+    .customer-track { padding: 8px 0 10px; }
     .customer-group { gap: 12px; padding-right: 12px; }
     .cat-brand-links { padding-left: 0; gap: 12px; }
     .cat-brand-link { flex-basis: calc((100% - 12px) / 2); width: auto; height: 72px; padding: 8px; }

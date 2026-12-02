@@ -16,53 +16,107 @@
 
     applyTheme(root.getAttribute('data-theme'));
 
-    /* Product showcase: native touch scrolling with a continuous duplicated loop. */
+    /* One scrollLeft owner per marquee; native gestures keep control through inertia. */
+    function startMarquee(viewport, sequence, pixelsPerSecond) {
+        var track = sequence.parentNode;
+        var before = sequence.cloneNode(true);
+        var after = sequence.cloneNode(true);
+        [before, after].forEach(function (copy) {
+            copy.setAttribute('aria-hidden', 'true');
+            copy.setAttribute('inert', '');
+        });
+        track.insertBefore(before, sequence);
+        track.appendChild(after);
+
+        var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var hovering = false;
+        var touching = false;
+        var quietUntil = 0;
+        var previousTime = 0;
+        var runningSince = null;
+        var loopWidth = 0;
+        var speed = 0;
+        var position = 0;
+        var expectedScroll = 0;
+
+        function measure() {
+            loopWidth = sequence.getBoundingClientRect().width;
+            var seconds = parseFloat(getComputedStyle(viewport).getPropertyValue('--marquee-duration')) || 70;
+            speed = pixelsPerSecond || loopWidth / seconds;
+        }
+        function writePosition(next) {
+            position = next;
+            viewport.scrollLeft = next;
+            expectedScroll = viewport.scrollLeft;
+        }
+        function resetMotion() {
+            measure();
+            writePosition(motion.matches ? 0 : loopWidth);
+            runningSince = null;
+        }
+        function observeNativeScroll() {
+            var actual = viewport.scrollLeft;
+            if (Math.abs(actual - expectedScroll) > 0.1) {
+                position = actual;
+                expectedScroll = actual;
+                quietUntil = performance.now() + 220;
+            }
+        }
+        viewport.addEventListener('scroll', observeNativeScroll, { passive: true });
+        viewport.addEventListener('touchstart', function () {
+            touching = true;
+            runningSince = null;
+        }, { passive: true });
+        function releaseTouch() {
+            touching = false;
+            quietUntil = performance.now() + 220;
+        }
+        viewport.addEventListener('touchend', releaseTouch, { passive: true });
+        viewport.addEventListener('touchcancel', releaseTouch, { passive: true });
+        viewport.addEventListener('wheel', function () {
+            quietUntil = performance.now() + 220;
+        }, { passive: true });
+        viewport.addEventListener('pointerenter', function (event) {
+            if (event.pointerType === 'mouse') hovering = true;
+        });
+        viewport.addEventListener('pointerleave', function (event) {
+            if (event.pointerType === 'mouse') hovering = false;
+        });
+        window.addEventListener('resize', measure);
+        if ('ResizeObserver' in window) new ResizeObserver(measure).observe(sequence);
+        motion.addEventListener('change', resetMotion);
+        resetMotion();
+
+        function advance(time) {
+            var elapsed = previousTime ? Math.min(time - previousTime, 64) : 0;
+            previousTime = time;
+            observeNativeScroll();
+            if (motion.matches || hovering || touching || document.hidden || time < quietUntil || !loopWidth) {
+                position = viewport.scrollLeft;
+                expectedScroll = position;
+                runningSince = null;
+            } else {
+                if (runningSince === null) runningSince = time;
+                var acceleration = Math.min((time - runningSince) / 300, 1);
+                var next = position + elapsed * speed * acceleration / 1000;
+                /* Rebase only after native scrolling has stopped, to an identical copy. */
+                next = loopWidth + ((next - loopWidth) % loopWidth + loopWidth) % loopWidth;
+                writePosition(next);
+            }
+            window.requestAnimationFrame(advance);
+        }
+        window.requestAnimationFrame(advance);
+    }
+
     var productRange = document.getElementById('productRange');
     if (productRange) {
-        var sequence = productRange.querySelector('.range-sequence');
-        var duplicate = sequence.cloneNode(true);
-        duplicate.setAttribute('aria-hidden', 'true');
-        duplicate.setAttribute('inert', '');
-        sequence.parentNode.appendChild(duplicate);
+        startMarquee(productRange, productRange.querySelector('.range-sequence'), 28);
         /* Keep the neutral image area until optional product photos are supplied. */
         productRange.querySelectorAll('.range-card-placeholder img').forEach(function (image) {
             function hideMissingPhoto() { image.style.visibility = 'hidden'; }
             image.addEventListener('error', hideMissingPhoto);
             if (image.complete && !image.naturalWidth) hideMissingPhoto();
         });
-        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        var hovering = false;
-        var touching = false;
-        var previousTime = 0;
-        var position = 0;
-        productRange.addEventListener('pointerenter', function (event) {
-            if (event.pointerType === 'mouse') hovering = true;
-        });
-        productRange.addEventListener('pointerleave', function () { hovering = false; });
-        productRange.addEventListener('pointerdown', function (event) {
-            if (event.pointerType === 'touch') touching = true;
-        });
-        function releaseRange() {
-            if (!touching) return;
-            touching = false;
-        }
-        window.addEventListener('pointerup', releaseRange);
-        window.addEventListener('pointercancel', releaseRange);
-        function advanceRange(time) {
-            var elapsed = previousTime ? Math.min(time - previousTime, 64) : 0;
-            previousTime = time;
-            if (!reducedMotion.matches && !hovering && !touching && !document.hidden) {
-                var loopWidth = sequence.getBoundingClientRect().width;
-                if (loopWidth) {
-                    position = (position + elapsed * 0.028) % loopWidth;
-                    productRange.scrollLeft = position;
-                }
-            } else {
-                position = productRange.scrollLeft;
-            }
-            window.requestAnimationFrame(advanceRange);
-        }
-        window.requestAnimationFrame(advanceRange);
     }
 
     /* Back/forward cache can restore a page with an older theme selection. */
@@ -166,7 +220,7 @@
     var yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-    /* Two identical groups travel exactly one group width per loop. */
+    /* Customer cards share the native scrolling controller with the product range. */
     var customerTrack = document.getElementById('customerTrack');
     if (customerTrack && window.fetch) {
         fetch('/company-testimonials/testimonials.json')
@@ -181,7 +235,6 @@
                     .forEach(function (item) {
                         var customer = document.createElement('li');
                         customer.className = 'customer-card';
-                        customer.style.setProperty('--customer-logo-url', 'url("' + item.logo + '")');
                         var logoContainer = document.createElement('div');
                         logoContainer.className = 'customer-logo';
                         var logo = document.createElement('img');
@@ -199,10 +252,8 @@
                         group.appendChild(customer);
                     });
                 if (!group.children.length) throw new Error('No customer logos configured');
-                var duplicate = group.cloneNode(true);
-                duplicate.setAttribute('aria-hidden', 'true');
-                duplicate.setAttribute('inert', '');
-                customerTrack.replaceChildren(group, duplicate);
+                customerTrack.replaceChildren(group);
+                startMarquee(customerTrack.parentNode, group);
             })
             .catch(function () {
                 customerTrack.textContent = 'Customer logos are temporarily unavailable.';
