@@ -131,16 +131,22 @@
                 items.filter(function (item) { return item && item.company && item.logo; })
                     .forEach(function (item) {
                         var customer = document.createElement('li');
-                        customer.className = 'customer-logo-item';
+                        customer.className = 'customer-card';
+                        customer.style.setProperty('--customer-logo-url', 'url("' + item.logo + '")');
+                        var logoContainer = document.createElement('div');
+                        logoContainer.className = 'customer-logo';
                         var logo = document.createElement('img');
                         logo.src = item.logo;
                         logo.alt = '';
-                        logo.width = 160;
-                        logo.height = 80;
-                        var name = document.createElement('span');
+                        logoContainer.appendChild(logo);
+                        var copy = document.createElement('div');
+                        copy.className = 'customer-copy';
+                        var name = document.createElement('strong');
+                        name.className = 'customer-company';
                         name.textContent = item.company;
-                        customer.appendChild(logo);
-                        customer.appendChild(name);
+                        copy.appendChild(name);
+                        customer.appendChild(logoContainer);
+                        customer.appendChild(copy);
                         group.appendChild(customer);
                     });
                 if (!group.children.length) throw new Error('No customer logos configured');
