@@ -24,6 +24,12 @@
         duplicate.setAttribute('aria-hidden', 'true');
         duplicate.setAttribute('inert', '');
         sequence.parentNode.appendChild(duplicate);
+        /* Keep the neutral image area until optional product photos are supplied. */
+        productRange.querySelectorAll('.range-card-placeholder img').forEach(function (image) {
+            function hideMissingPhoto() { image.style.visibility = 'hidden'; }
+            image.addEventListener('error', hideMissingPhoto);
+            if (image.complete && !image.naturalWidth) hideMissingPhoto();
+        });
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         var hovering = false;
         var touching = false;
