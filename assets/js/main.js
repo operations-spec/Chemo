@@ -144,15 +144,28 @@
     /* Mobile nav */
     var toggle = document.getElementById('navToggle');
     var nav = document.getElementById('mainNav');
+    var mobileNavigation = window.matchMedia(document.body.hasAttribute('data-page') ? '(max-width: 1100px)' : '(max-width: 980px)');
+    function syncNavigationAccess() {
+        if (nav) nav.inert = mobileNavigation.matches && !nav.classList.contains('open');
+    }
+    mobileNavigation.addEventListener('change', syncNavigationAccess);
+    syncNavigationAccess();
     if (toggle && nav) {
         toggle.addEventListener('click', function () {
-            nav.classList.toggle('open');
-            toggle.classList.toggle('open');
+            var opened = nav.classList.toggle('open');
+            toggle.classList.toggle('open', opened);
+            toggle.setAttribute('aria-expanded', String(opened));
+            toggle.setAttribute('aria-label', opened ? 'Close navigation' : 'Open navigation');
+            syncNavigationAccess();
+            if (opened) nav.querySelector('a').focus();
         });
         nav.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function () {
                 nav.classList.remove('open');
                 toggle.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', 'Open navigation');
+                syncNavigationAccess();
             });
         });
     }
@@ -168,6 +181,110 @@
                 /* A blocked storage API must not break the toggle. */
             }
         });
+    }
+
+    /* About Us is a direct route plus a separate two-link disclosure. */
+    var aboutMenuToggle = document.getElementById('aboutMenuToggle');
+    var aboutMenu = document.getElementById('aboutMenu');
+    var aboutNavigation = document.querySelector('.nav-about');
+    var aboutPinned = false;
+    function showAboutMenu() {
+        if (!aboutMenu) return;
+        aboutMenu.hidden = false;
+        aboutMenuToggle.setAttribute('aria-expanded', 'true');
+    }
+    function closeAboutMenu() {
+        if (!aboutMenu) return;
+        aboutMenu.hidden = true;
+        aboutMenuToggle.setAttribute('aria-expanded', 'false');
+        aboutPinned = false;
+    }
+    if (aboutMenuToggle && aboutMenu && aboutNavigation) {
+        aboutMenuToggle.addEventListener('click', function () {
+            if (!aboutMenu.hidden && aboutPinned) closeAboutMenu();
+            else {
+                aboutPinned = true;
+                showAboutMenu();
+            }
+        });
+        aboutNavigation.addEventListener('pointerenter', function (event) {
+            if (event.pointerType === 'mouse' && !mobileNavigation.matches) showAboutMenu();
+        });
+        aboutNavigation.addEventListener('pointerleave', function (event) {
+            if (event.pointerType === 'mouse' && !aboutPinned && !aboutNavigation.contains(document.activeElement)) closeAboutMenu();
+        });
+        aboutNavigation.addEventListener('focusout', function (event) {
+            if (!aboutNavigation.contains(event.relatedTarget)) closeAboutMenu();
+        });
+        aboutNavigation.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                showAboutMenu();
+                var options = Array.prototype.slice.call(aboutMenu.querySelectorAll('a'));
+                var currentOption = options.indexOf(document.activeElement);
+                var nextOption = currentOption < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1) : (currentOption + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                options[nextOption].focus();
+            }
+        });
+        aboutMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', closeAboutMenu);
+        });
+        document.addEventListener('click', function (event) {
+            if (!event.target.closest('.nav-about')) closeAboutMenu();
+        });
+    }
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        if (aboutMenu && !aboutMenu.hidden) {
+            closeAboutMenu();
+            aboutMenuToggle.focus();
+        } else if (nav && nav.classList.contains('open')) {
+            nav.classList.remove('open');
+            toggle.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Open navigation');
+            syncNavigationAccess();
+            toggle.focus();
+        }
+    });
+
+    var productInterest = document.getElementById('productInterest');
+    if (productInterest) {
+        var enquiryProduct = new URLSearchParams(window.location.search).get('product');
+        if (enquiryProduct) {
+            productInterest.value = enquiryProduct;
+            document.getElementById('productField').hidden = false;
+        }
+    }
+    document.querySelectorAll('[data-enquiry-product]').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (!productInterest) return;
+            productInterest.value = link.getAttribute('data-enquiry-product');
+            document.getElementById('productField').hidden = false;
+        });
+    });
+    /* Route links stay active until the user reaches a shared anchor section. */
+    if (nav && document.body.hasAttribute('data-page')) {
+        var routeLink = nav.querySelector('.nav-link.active');
+        var footerSection = document.getElementById('site-footer');
+        function updateAnchorNavigation() {
+            var contactVisible = footerSection && footerSection.getBoundingClientRect().top < innerHeight * 0.45;
+            var current = contactVisible ? nav.querySelector('a[href="#site-footer"]') : routeLink;
+            nav.querySelectorAll('.nav-link').forEach(function (link) {
+                var selected = link === current;
+                link.classList.toggle('active', selected);
+                if (selected) link.setAttribute('aria-current', link === routeLink ? 'page' : 'location');
+                else link.removeAttribute('aria-current');
+            });
+        }
+        window.addEventListener('scroll', updateAnchorNavigation, { passive: true });
+        window.addEventListener('resize', updateAnchorNavigation);
+        updateAnchorNavigation();
+    }
+    /* Preserve bookmarks to the former homepage sections. */
+    if (document.body.getAttribute('data-page') === 'home') {
+        var oldRoute = { '#about': '/about', '#products': '/products', '#contact': '/#site-footer' }[window.location.hash];
+        if (oldRoute) window.location.replace(oldRoute);
     }
 
     /* Reveal on scroll */
@@ -263,7 +380,7 @@
     /* Active nav link on scroll (home page) */
     var sections = document.querySelectorAll('section[id]');
     var navLinks = document.querySelectorAll('.nav-link');
-    if (sections.length && navLinks.length) {
+    if (!document.body.hasAttribute('data-page') && sections.length && navLinks.length) {
         function updateActiveNav() {
             var headerOffset = header ? header.offsetHeight + 24 : 120;
             var pos = window.pageYOffset + headerOffset;

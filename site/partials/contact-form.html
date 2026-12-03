@@ -1,0 +1,29 @@
+<form class="contact-form" id="contactForm" name="contact" method="POST" action="/thank-you.html" data-netlify="true" data-netlify-honeypot="bot-field">
+                    <input type="hidden" name="form-name" value="contact" />
+                    <p hidden>
+                        <label>Do not fill this out: <input name="bot-field" /></label>
+                    </p>
+                    <div class="field" id="productField" hidden>
+                        <label for="productInterest">Product of interest</label>
+                        <input id="productInterest" name="product" readonly />
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" placeholder="Your name" required />
+                        </div>
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="you@company.com" required />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="company">Company</label>
+                        <input type="text" id="company" name="company" placeholder="Company name" />
+                    </div>
+                    <div class="field">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" placeholder="How can we help?" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold btn-block">Send Message</button>
+                </form>

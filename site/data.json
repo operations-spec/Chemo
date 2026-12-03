@@ -1,0 +1,546 @@
+{
+  "site_url": "https://chemo-graphic-int.netlify.app",
+  "hero_image": "",
+  "hero_image_alt": "Printing consumables and materials",
+  "hero_placeholder": "/assets/img/hero-placeholder.svg",
+  "products": [
+    {
+      "slug": "blankets",
+      "name": "Printing Blankets",
+      "label": "Blanket",
+      "image": "Rubber blanket.png",
+      "description": "High-performance offset rubber blankets for commercial, security and web printing applications.",
+      "catalogue": "printing-blankets"
+    },
+    {
+      "slug": "blanket-bars",
+      "name": "Blanket Bars",
+      "label": "Blanket Bar",
+      "image": "Bar.png",
+      "description": "Blanket bars for your offset printing blanket requirements.",
+      "catalogue": null
+    },
+    {
+      "slug": "underpacking",
+      "name": "Calibrated Underpacking",
+      "label": "Underpacking",
+      "image": "Underpacking.png",
+      "description": "Calibrated underpacking papers, films, Pre-Spahn sheets, ICP paper and anti-marking film.",
+      "catalogue": "security-papers-substrates"
+    },
+    {
+      "slug": "chemicals",
+      "name": "Pressroom Chemicals",
+      "label": "Chemicals",
+      "image": "chemicals.png",
+      "description": "Fountain solutions, washes, plate care and pressroom consumables for consistent printing.",
+      "catalogue": "press-room-chemistry"
+    },
+    {
+      "slug": "creasing-matrix",
+      "name": "Creasing Matrix",
+      "label": "Creasing Matrix",
+      "image": "Cutting/creasing matrix.jpeg",
+      "description": "Creasing matrix for die-making and finishing workflows.",
+      "catalogue": null
+    },
+    {
+      "slug": "autowash-cloth",
+      "name": "Autowash Cloth (AWC)",
+      "label": "Autowash Cloth (AWC)",
+      "image": "AWC.png",
+      "description": "Auto wash cloth for pressroom cleaning and maintenance.",
+      "catalogue": null
+    },
+    {
+      "slug": "die-punching-rule",
+      "name": "Die Punching Rule",
+      "label": "Die Punching Rule",
+      "image": "Cutting/creasing rules.png",
+      "description": "Cutting and creasing rules, materials and accessories for die-making and finishing.",
+      "catalogue": "die-making-die-cutting-consumables"
+    },
+    {
+      "slug": "flatbed-plotter",
+      "name": "Flatbed Plotter",
+      "label": "Flatbed Plotter",
+      "image": "Flatbed Plotter.png",
+      "description": "Blanket cutting flatbed plotters, part of our Image product range.",
+      "catalogue": null
+    },
+    {
+      "slug": "litho-perf",
+      "name": "Litho Perf",
+      "label": "Litho Perf",
+      "image": "Litho Perf.png",
+      "description": "Litho Perf for your printing and finishing requirements.",
+      "catalogue": null
+    },
+    {
+      "slug": "cutting-sticks",
+      "name": "Cutting Sticks",
+      "label": "Cutting Sticks",
+      "image": "Cutting Sticks.png",
+      "description": "Cutting sticks for cutting and finishing workflows.",
+      "catalogue": null
+    },
+    {
+      "slug": "sponges",
+      "name": "Sponges",
+      "label": "Sponges",
+      "image": "Sponges.png",
+      "description": "Sponges for pressroom cleaning and maintenance.",
+      "catalogue": null
+    }
+  ],
+  "team": [
+    {
+      "name": "Kirit Dwarkadas Bhuta",
+      "designation": "Proprietor / Chairman",
+      "photo": "/public/images/about/Kdb sir.jpeg",
+      "portrait_class": "portrait-kirit"
+    },
+    {
+      "name": "Vivek Kirit Bhuta",
+      "designation": "M.D.",
+      "photo": "/public/images/about/Vvk sir.jpeg",
+      "portrait_class": "portrait-vivek"
+    }
+  ],
+  "brands": [
+    {
+      "id": "image",
+      "name": "Image",
+      "url": "/image-brand",
+      "image": "/assets/img/Image Logo jpg file.jpg",
+      "logo_class": "partner-logo partner-logo-image-brand",
+      "class": "partner partner-inhouse",
+      "label": "Image in-house brand"
+    },
+    {
+      "id": "continental",
+      "name": "Continental",
+      "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/conti-air",
+      "image": "/assets/img/Conti.png",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Continental (opens in a new tab)"
+    },
+    {
+      "id": "sava",
+      "name": "Sava",
+      "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/sava",
+      "image": "/assets/img/Sava.jpg",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Sava (opens in a new tab)"
+    },
+    {
+      "id": "mtech",
+      "name": "MTech",
+      "url": "https://www.moneda-tech.com/sheetfed-blankets",
+      "image": "/assets/img/MTech-logo TM.jpg",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "MTech"
+    },
+    {
+      "id": "strip-plate",
+      "name": "Strip Plate",
+      "url": "https://www.strip-plate.com/en/coating-plates/strip-plate-poly-135-en/",
+      "image": "/assets/img/strip-plate.png",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Strip Plate (opens in a new tab)"
+    },
+    {
+      "id": "mpack",
+      "name": "MPack",
+      "url": "https://www.moneda-tech.com/m-pack",
+      "image": "/assets/img/mpack.jpg",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "MPack"
+    },
+    {
+      "id": "pavan",
+      "name": "Pavan",
+      "url": "https://pavanvr.com/products/",
+      "image": "/assets/img/logo-pavan.png",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Pavan (opens in a new tab)"
+    },
+    {
+      "id": "marks-3zet",
+      "name": "Marks.3zet",
+      "url": "http://www.marks-3zet.de/",
+      "image": "/assets/img/M3z.jpg",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Marks.3zet"
+    },
+    {
+      "id": "eggen-chemicals",
+      "name": "EGGEN Chemicals",
+      "url": "https://www.eggen.de/calibrated-underlay-sheets.html",
+      "image": "/assets/img/Eggen.png",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "EGGEN Chemicals (opens in a new tab)"
+    },
+    {
+      "id": "thompson-boyd",
+      "name": "Thompson-Boyd",
+      "url": "https://thompsonboyd.com/",
+      "image": "/assets/img/thompson_manufacturing_co_logo.jpg",
+      "logo_class": "partner-logo partner-logo-thompsonboyd",
+      "class": "partner",
+      "label": "Thompson-Boyd"
+    },
+    {
+      "id": "sigma",
+      "name": "Sigma",
+      "url": "/sigma-brand",
+      "image": "/assets/img/Sigma.png",
+      "logo_class": "partner-logo partner-logo-image-brand",
+      "class": "partner partner-inhouse",
+      "label": "Sigma in-house brand"
+    },
+    {
+      "id": "b4p",
+      "name": "B4P",
+      "url": "/b4p-brand",
+      "image": "/assets/img/B4P.png",
+      "logo_class": "partner-logo partner-logo-image-brand",
+      "class": "partner partner-inhouse",
+      "label": "B4P brand"
+    },
+    {
+      "id": "viskovita",
+      "name": "Viskovita",
+      "url": "https://www.viskovita.de/en/",
+      "image": "/assets/img/viskovita-logo.jpg",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Viskovita"
+    },
+    {
+      "id": "ohden",
+      "name": "Ohden",
+      "url": "https://www.ohden.com/anti-marking-film/",
+      "image": "/assets/img/ohden.webp",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Ohden (opens in a new tab)"
+    },
+    {
+      "id": "ormag",
+      "name": "Ormag",
+      "url": "https://www.ormag-spa.it/home-eng",
+      "image": "/assets/img/ORMAG_LOGO.avif",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Ormag"
+    },
+    {
+      "id": "macstar",
+      "name": "Macstar",
+      "url": "/macstar-brand",
+      "image": "",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "Macstar brand"
+    }
+  ],
+  "categories": [
+    {
+      "id": "press-room-chemistry",
+      "name": "Press Room Consumables",
+      "icon": "fa-solid fa-flask",
+      "brands": [
+        {
+          "brand": "mtech",
+          "url": "https://www.moneda-tech.com/",
+          "label": "MTech"
+        },
+        {
+          "brand": "ormag",
+          "url": "https://www.ormag-spa.it/home-eng",
+          "label": "Ormag"
+        },
+        {
+          "brand": "viskovita",
+          "url": "https://www.viskovita.de/en/",
+          "label": "Viskovita"
+        },
+        {
+          "brand": "b4p",
+          "url": "/b4p-brand",
+          "label": "B4P"
+        }
+      ],
+      "items": [
+        {
+          "name": "Washing Solutions"
+        },
+        {
+          "name": "Fountain Solutions"
+        },
+        {
+          "name": "Blanket & Roller Washes"
+        },
+        {
+          "name": "Plate Care Products"
+        },
+        {
+          "name": "Plate Cleaners & Conditioners"
+        },
+        {
+          "name": "Maintenance Solutions"
+        },
+        {
+          "name": "Sponges",
+          "product_slug": "sponges"
+        },
+        {
+          "name": "Auto Wash Cloth",
+          "product_slug": "autowash-cloth"
+        },
+        {
+          "name": "Anti Set-off Spray Powder"
+        },
+        {
+          "name": "UV & Conventional Coatings"
+        },
+        {
+          "name": "Press Room Consumables",
+          "product_slug": "chemicals"
+        }
+      ]
+    },
+    {
+      "id": "printing-blankets",
+      "name": "Offset Printing Blankets",
+      "icon": "fa-solid fa-layer-group",
+      "brands": [
+        {
+          "brand": "image",
+          "url": "/image-brand",
+          "label": "Image"
+        },
+        {
+          "brand": "mtech",
+          "url": "https://www.moneda-tech.com/",
+          "label": "MTech"
+        },
+        {
+          "brand": "sava",
+          "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/sava",
+          "label": "Sava"
+        },
+        {
+          "brand": "continental",
+          "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset",
+          "label": "Continental"
+        },
+        {
+          "brand": "strip-plate",
+          "url": "https://www.strip-plate.com/en/coating-plates/overview-en/",
+          "label": "Strip Plate"
+        }
+      ],
+      "items": [
+        {
+          "name": "Blanket Bar",
+          "product_slug": "blanket-bars"
+        },
+        {
+          "name": "Conventional Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Packaging Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "UV Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Combi Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Cold Set Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Heat Set Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Business Forms",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Aqueous Coating Full Coat",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Aqueous Coating Spot Coat",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "UV Coating Full Coat",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "UV Coating Spot Coat",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Calibrated Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Backing Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Crease Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "Cold Foil Printing",
+          "product_slug": "blankets"
+        },
+        {
+          "name": "House Set Printing",
+          "product_slug": "blankets"
+        }
+      ]
+    },
+    {
+      "id": "security-papers-substrates",
+      "name": "Pressroom Packing & Protection",
+      "icon": "fa-solid fa-file-shield",
+      "brands": [
+        {
+          "brand": "mpack",
+          "url": "https://www.moneda-tech.com/m-pack",
+          "label": "MPack"
+        },
+        {
+          "brand": "marks-3zet",
+          "url": "http://www.marks-3zet.de/",
+          "label": "Marks.3zet"
+        },
+        {
+          "brand": "eggen-chemicals",
+          "url": "https://www.eggen.de/calibrated-underlay-sheets.html",
+          "label": "EGGEN Chemicals (opens in a new tab)"
+        },
+        {
+          "brand": "pavan",
+          "url": "https://pavanvr.com/products/",
+          "label": "Pavan"
+        },
+        {
+          "brand": "macstar",
+          "url": "/macstar-brand",
+          "label": "Macstar"
+        },
+        {
+          "brand": "ohden",
+          "url": "https://www.ohden.com/anti-marking-film/",
+          "label": "Ohden"
+        }
+      ],
+      "items": [
+        {
+          "name": "Calibrated Underpacking Paper",
+          "product_slug": "underpacking",
+          "manufacturer": {
+            "brand": "eggen-chemicals",
+            "name": "Eggen Calibrated Underpacking Paper"
+          }
+        },
+        {
+          "name": "Calibrated Underpacking Film",
+          "product_slug": "underpacking"
+        },
+        {
+          "name": "Pre-Spahn Sheets",
+          "product_slug": "underpacking"
+        },
+        {
+          "name": "ICP Paper",
+          "product_slug": "underpacking"
+        },
+        {
+          "name": "Anti-Marking Film",
+          "product_slug": "underpacking"
+        },
+        {
+          "name": "Underlay Blankets",
+          "product_slug": "underpacking"
+        }
+      ]
+    },
+    {
+      "id": "die-making-die-cutting-consumables",
+      "name": "Die-Making & Die-Cutting Consumables",
+      "icon": "fa-solid fa-gears",
+      "brands": [
+        {
+          "brand": "thompson-boyd",
+          "url": "https://thompsonboyd.com/",
+          "label": "Thompson-Boyd"
+        },
+        {
+          "brand": "sigma",
+          "url": "/sigma-brand",
+          "label": "Sigma"
+        }
+      ],
+      "items": [
+        {
+          "name": "Cutting Rules"
+        },
+        {
+          "name": "Creasing Rules"
+        },
+        {
+          "name": "Die Punching Rule",
+          "product_slug": "die-punching-rule"
+        },
+        {
+          "name": "Flatbed Plotter",
+          "product_slug": "flatbed-plotter"
+        },
+        {
+          "name": "Litho Perf",
+          "product_slug": "litho-perf"
+        },
+        {
+          "name": "Cutting Sticks",
+          "product_slug": "cutting-sticks"
+        },
+        {
+          "name": "Die Boards"
+        },
+        {
+          "name": "Ejection Rubber"
+        },
+        {
+          "name": "Matrix & Counter Materials",
+          "product_slug": "creasing-matrix"
+        },
+        {
+          "name": "Die-Cutting Accessories"
+        }
+      ]
+    }
+  ]
+}

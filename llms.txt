@@ -1,10 +1,27 @@
-Chemo Graphic International is a static marketing site for offset printing consumables, press room chemistry, blankets, inspection systems, and related print-industry solutions.
+Chemo Graphic International supplies offset printing consumables, pressroom chemistry, blankets and related printing solutions.
 
 Primary pages:
-- https://chemo-graphic-intn.netlify.app/
-- https://chemo-graphic-intn.netlify.app/products
-- https://chemo-graphic-intn.netlify.app/image-brand
+https://chemo-graphic-int.netlify.app/
+https://chemo-graphic-int.netlify.app/about
+https://chemo-graphic-int.netlify.app/about/team
+https://chemo-graphic-int.netlify.app/products
+https://chemo-graphic-int.netlify.app/#partners
+https://chemo-graphic-int.netlify.app/#site-footer
+
+Product pages:
+https://chemo-graphic-int.netlify.app/products/blankets
+https://chemo-graphic-int.netlify.app/products/blanket-bars
+https://chemo-graphic-int.netlify.app/products/underpacking
+https://chemo-graphic-int.netlify.app/products/chemicals
+https://chemo-graphic-int.netlify.app/products/creasing-matrix
+https://chemo-graphic-int.netlify.app/products/autowash-cloth
+https://chemo-graphic-int.netlify.app/products/die-punching-rule
+https://chemo-graphic-int.netlify.app/products/flatbed-plotter
+https://chemo-graphic-int.netlify.app/products/litho-perf
+https://chemo-graphic-int.netlify.app/products/cutting-sticks
+https://chemo-graphic-int.netlify.app/products/sponges
 
 Contact:
-- Email: info@chemo.in
-- Phone: +91 99300 70755
+Email: info@chemo.in
+Phone: +91 96198 88755
+WhatsApp: https://wa.me/919619888755

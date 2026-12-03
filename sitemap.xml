@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://chemo-graphic-intn.netlify.app/</loc>
-  </url>
-  <url>
-    <loc>https://chemo-graphic-intn.netlify.app/products</loc>
-  </url>
-  <url>
-    <loc>https://chemo-graphic-intn.netlify.app/image-brand</loc>
-  </url>
-  <url>
-    <loc>https://chemo-graphic-intn.netlify.app/sigma-brand</loc>
-  </url>
+  <url><loc>https://chemo-graphic-int.netlify.app/</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/about</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/about/team</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/blankets</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/blanket-bars</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/underpacking</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/chemicals</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/creasing-matrix</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/autowash-cloth</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/die-punching-rule</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/flatbed-plotter</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/litho-perf</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/cutting-sticks</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/products/sponges</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/image-brand</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/sigma-brand</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/macstar-brand</loc></url>
+  <url><loc>https://chemo-graphic-int.netlify.app/b4p-brand</loc></url>
 </urlset>
