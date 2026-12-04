@@ -1,16 +1,16 @@
-<section class="image-brand-hero">
+<section class="image-brand-hero brand-hero-{{brand_id}}">
     <div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/#partners">Brands</a><span>/</span><span aria-current="page">{{name}}</span></nav>
         <div class="image-brand-hero-grid">
             <div class="reveal">
                 <p class="section-eyebrow">{{eyebrow}}</p>
-                <div class="image-brand-identity"><img src="{{logo}}" alt="{{name}} brand logo" width="180" height="150" /><h1>{{name}}</h1></div>
+                <div class="image-brand-identity"><h1><img src="{{logo}}" alt="{{name}}" width="180" height="150" /></h1></div>
                 <h2>{{heading}}</h2>
                 <span class="gold-rule" aria-hidden="true"></span>
                 <p>{{description}}</p>
                 <div class="mp-actions"><a href="#{{first_family}}" class="btn btn-gold">Explore {{name}} Products <span aria-hidden="true">&rarr;</span></a><a href="/products" class="text-link">Back to All Products &rarr;</a></div>
             </div>
-            <div class="image-brand-hero-photo reveal"><img src="{{hero_image}}" alt="{{hero_alt}}" width="800" height="600" /><span>{{hero_caption}}</span></div>
+            {{hero_visual}}
         </div>
     </div>
 </section>

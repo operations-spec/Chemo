@@ -108,17 +108,6 @@
         window.requestAnimationFrame(advance);
     }
 
-    var productRange = document.getElementById('productRange');
-    if (productRange) {
-        startMarquee(productRange, productRange.querySelector('.range-sequence'), 28);
-        /* Keep the neutral image area until optional product photos are supplied. */
-        productRange.querySelectorAll('.range-card-placeholder img').forEach(function (image) {
-            function hideMissingPhoto() { image.style.visibility = 'hidden'; }
-            image.addEventListener('error', hideMissingPhoto);
-            if (image.complete && !image.naturalWidth) hideMissingPhoto();
-        });
-    }
-
     /* Back/forward cache can restore a page with an older theme selection. */
     window.addEventListener('pageshow', function (event) {
         if (!event.persisted) return;
@@ -249,18 +238,24 @@
     });
 
     var productInterest = document.getElementById('productInterest');
-    if (productInterest) {
-        var enquiryProduct = new URLSearchParams(window.location.search).get('product');
-        if (enquiryProduct) {
-            productInterest.value = enquiryProduct;
+    var enquiryForm = document.getElementById('contactForm');
+    var enquiryMessage = enquiryForm && enquiryForm.querySelector('textarea[name="message"]');
+    function prefillProductEnquiry(product) {
+        if (!product) return;
+        if (productInterest) {
+            productInterest.value = product;
             document.getElementById('productField').hidden = false;
         }
+        if (enquiryMessage) {
+            enquiryMessage.value = 'Hello Chemo Graphic International,\n\n' +
+                'I would like to enquire about ' + product + '. Please share further details about this product.\n\n' +
+                'Thank you.';
+        }
     }
+    prefillProductEnquiry(new URLSearchParams(window.location.search).get('product'));
     document.querySelectorAll('[data-enquiry-product]').forEach(function (link) {
         link.addEventListener('click', function () {
-            if (!productInterest) return;
-            productInterest.value = link.getAttribute('data-enquiry-product');
-            document.getElementById('productField').hidden = false;
+            prefillProductEnquiry(link.getAttribute('data-enquiry-product'));
         });
     });
     /* Route links stay active until the user reaches a shared anchor section. */
@@ -303,41 +298,11 @@
         reveals.forEach(function (el) { el.classList.add('visible'); });
     }
 
-    /* Animated stats counters */
-    var counters = document.querySelectorAll('.stat-value');
-    var counted = false;
-    function runCounters() {
-        if (counted) return;
-        var statsSection = document.querySelector('.section-stats');
-        if (!statsSection) return;
-        var rect = statsSection.getBoundingClientRect();
-        if (rect.top < window.innerHeight - 80 && rect.bottom > 0) {
-            counted = true;
-            counters.forEach(function (el) {
-                var target = parseInt(el.getAttribute('data-target'), 10) || 0;
-                var start = 0;
-                var duration = 1800;
-                var startTime = null;
-                function step(ts) {
-                    if (!startTime) startTime = ts;
-                    var progress = Math.min((ts - startTime) / duration, 1);
-                    var eased = 1 - Math.pow(1 - progress, 3);
-                    el.textContent = Math.floor(start + (target - start) * eased).toLocaleString();
-                    if (progress < 1) requestAnimationFrame(step);
-                    else el.textContent = target.toLocaleString();
-                }
-                requestAnimationFrame(step);
-            });
-        }
-    }
-    window.addEventListener('scroll', runCounters, { passive: true });
-    runCounters();
-
     /* Current year */
     var yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-    /* Customer cards share the native scrolling controller with the product range. */
+    /* Customer cards use native scrolling with hover and touch handling. */
     var customerTrack = document.getElementById('customerTrack');
     if (customerTrack && window.fetch) {
         fetch('/company-testimonials/testimonials.json')
@@ -407,18 +372,19 @@
         updateActiveNav();
     }
     /* Catalogue photographs: click/tap toggles playback; arrows preserve that state. */
-    var heroSlideshow = document.querySelector('.hero-slideshow');
-    if (heroSlideshow) {
+    document.querySelectorAll('.hero-slideshow').forEach(function (heroSlideshow) {
         var heroSlides = JSON.parse(heroSlideshow.getAttribute('data-slides'));
         var heroMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         var heroPlayback = heroSlideshow.querySelector('.hero-playback');
         var heroCaption = heroSlideshow.querySelector('.hero-slide-caption');
         var heroCurrent = heroSlideshow.querySelector('.hero-slide');
         var heroIndex = 0;
+        var heroTargetIndex = 0;
         var heroPaused = false;
         var heroTimer;
         var heroStarted = 0;
-        var heroRemaining = 5000;
+        var heroInterval = 3000;
+        var heroRemaining = heroInterval;
         var heroGeneration = 0;
         var heroPhotos = {};
 
@@ -429,6 +395,7 @@
         function prepareHeroSlide(index) {
             if (heroPhotos[index]) return heroPhotos[index];
             var photo = new Image();
+            photo.decoding = 'async';
             var ready = new Promise(function (resolve) {
                 photo.onload = function () {
                     if (photo.decode) photo.decode().then(function () { resolve(true); }, function () { resolve(true); });
@@ -436,12 +403,15 @@
                 };
                 photo.onerror = function () { resolve(false); };
             });
+            photo.fetchPriority = index === (heroIndex + 1) % heroSlides.length ? 'high' : 'low';
             photo.src = heroSlides[index].src;
             heroPhotos[index] = { photo: photo, ready: ready };
             return heroPhotos[index];
         }
 
         function stopHeroTimer(preserveProgress) {
+            heroSlideshow.setAttribute('aria-busy', 'false');
+            if (preserveProgress) heroTargetIndex = heroIndex;
             if (heroTimer !== undefined) {
                 if (preserveProgress) heroRemaining = Math.max(0, heroRemaining - (performance.now() - heroStarted));
                 window.clearTimeout(heroTimer);
@@ -452,9 +422,11 @@
 
         function showHeroSlide(index) {
             var generation = ++heroGeneration;
+            heroSlideshow.setAttribute('aria-busy', 'true');
             var prepared = prepareHeroSlide(index);
             return prepared.ready.then(function (loaded) {
                 if (generation !== heroGeneration) return false;
+                heroSlideshow.setAttribute('aria-busy', 'false');
                 if (loaded) {
                     var previous = heroCurrent;
                     var photo = prepared.photo.cloneNode();
@@ -462,13 +434,14 @@
                     photo.alt = heroSlides[index].name;
                     photo.width = 800;
                     photo.height = 640;
-                    heroSlideshow.insertBefore(photo, heroCaption);
+                    heroCurrent.parentNode.appendChild(photo);
                     photo.getBoundingClientRect();
                     photo.classList.add('is-active');
                     heroCaption.textContent = heroSlides[index].name;
                     heroCurrent = photo;
                     heroIndex = index;
-                    window.setTimeout(function () { previous.remove(); }, 850);
+                    if (heroMotion.matches) previous.remove();
+                    else window.setTimeout(function () { previous.remove(); }, 320);
                     prepareHeroSlide((index + 1) % heroSlides.length);
                     prepareHeroSlide((index + heroSlides.length - 1) % heroSlides.length);
                 }
@@ -481,9 +454,10 @@
             heroStarted = performance.now();
             heroTimer = window.setTimeout(function () {
                 heroTimer = undefined;
-                showHeroSlide((heroIndex + 1) % heroSlides.length).then(function (settled) {
+                heroTargetIndex = (heroIndex + 1) % heroSlides.length;
+                showHeroSlide(heroTargetIndex).then(function (settled) {
                     if (settled) {
-                        heroRemaining = 5000;
+                        heroRemaining = heroInterval;
                         scheduleHeroSlide();
                     }
                 });
@@ -506,9 +480,9 @@
         function navigateHero(direction, event) {
             event.stopPropagation();
             stopHeroTimer(false);
-            heroRemaining = 5000;
-            var index = (heroIndex + direction + heroSlides.length) % heroSlides.length;
-            showHeroSlide(index).then(function (settled) { if (settled) scheduleHeroSlide(); });
+            heroRemaining = heroInterval;
+            heroTargetIndex = (heroTargetIndex + direction + heroSlides.length) % heroSlides.length;
+            showHeroSlide(heroTargetIndex).then(function (settled) { if (settled) scheduleHeroSlide(); });
         }
         heroSlideshow.querySelector('.hero-slide-previous').addEventListener('click', function (event) { navigateHero(-1, event); });
         heroSlideshow.querySelector('.hero-slide-next').addEventListener('click', function (event) { navigateHero(1, event); });
@@ -531,5 +505,5 @@
         prepareHeroSlide(heroSlides.length - 1);
         syncHeroPlayback();
         scheduleHeroSlide();
-    }
+    });
 })();

@@ -67,7 +67,6 @@ def page(route, title, description, content, active):
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script src="/assets/js/theme.js"></script>
     <link rel="stylesheet" href="/assets/css/style.css" />
-    <link rel="stylesheet" href="/assets/css/pages.css" />
 </head>
 <body id="top" class="multipage" data-page="{active}">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -81,11 +80,6 @@ def page(route, title, description, content, active):
 '''
     if route == "/":
         outputs = [ROOT / "index.html"]
-    elif route.startswith("/brands/"):
-        legacy = route.rsplit('/', 1)[1] + '-brand'
-        outputs = [ROOT / route[1:] / "index.html", ROOT / (legacy + ".html"), ROOT / legacy / "index.html"]
-    elif route == "/products":
-        outputs = [ROOT / (route[1:] + ".html"), ROOT / route[1:] / "index.html"]
     elif route == "/thank-you.html":
         outputs = [ROOT / "thank-you.html"]
     else:
@@ -166,19 +160,32 @@ def cards(products=PRODUCTS, compact=False):
     return ''.join(output)
 
 
+def slideshow(slides, visual_class, label):
+    config = [{'src': asset('/assets/img/' + p['image']), 'name': p['name']} for p in slides]
+    return f'''<div class="{visual_class} hero-slideshow reveal" data-slides="{escape(json.dumps(config), quote=True)}" role="region" aria-label="{escape(label)}">
+        <div class="hero-slides-frame"><img class="hero-slide is-active" src="{config[0]['src']}" alt="{escape(config[0]['name'])}" width="800" height="640" fetchpriority="high" />
+        <button class="hero-playback" type="button" aria-label="Pause product slideshow" aria-pressed="false"></button>
+        <div class="hero-slide-controls" role="group" aria-label="Slideshow navigation">
+        <button class="hero-slide-arrow hero-slide-previous" type="button" aria-label="Previous product image"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 6-6 6 6 6" /></svg></button>
+        <button class="hero-slide-arrow hero-slide-next" type="button" aria-label="Next product image"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 6 6 6-6 6" /></svg></button></div></div>
+        <span class="hero-slide-caption">{escape(config[0]['name'])}</span></div>'''
+
+
 def home():
     image = DATA['hero_image'] or DATA['hero_placeholder']
     alt = DATA['hero_image_alt'] if DATA['hero_image'] else 'Abstract champagne-gold panels; hero photograph placeholder'
     slides = [next(p for p in PRODUCTS if p['slug'] == slug) for slug in DATA.get('hero_slides', [])]
-    # An explicit hero photograph overrides the slideshow; an empty array restores the placeholder.
+    if DATA.get('hero_include_catalogue_images'):
+        seen = {p['image'] for p in slides}
+        candidates = [resolve_brand_product(portfolio, family, record)
+                      for portfolio in DATA['brand_portfolios'] for family in portfolio['families'] for record in family['products']]
+        candidates += [item for category in CATEGORIES for item in category['items'] if item.get('show_in_portfolio', True)]
+        for product in candidates:
+            if product.get('image') and product['image'] not in seen:
+                slides.append(product)
+                seen.add(product['image'])
     if slides and not DATA['hero_image']:
-        config = [{'src': asset('/assets/img/' + p['image']), 'name': p['name']} for p in slides]
-        visual = f'''<div class="mp-hero-visual hero-slideshow reveal" data-slides="{escape(json.dumps(config), quote=True)}" role="region" aria-label="Our product photographs">
-            <img class="hero-slide is-active" src="{config[0]['src']}" alt="{escape(config[0]['name'])}" width="800" height="640" fetchpriority="high" />
-            <span class="hero-slide-caption">{escape(config[0]['name'])}</span>
-            <button class="hero-playback" type="button" aria-label="Pause product slideshow" aria-pressed="false"></button>
-            <button class="hero-slide-arrow hero-slide-previous" type="button" aria-label="Previous product image"><span aria-hidden="true">&#8249;</span></button>
-            <button class="hero-slide-arrow hero-slide-next" type="button" aria-label="Next product image"><span aria-hidden="true">&#8250;</span></button></div>'''
+        visual = slideshow(slides, 'mp-hero-visual', 'Our product photographs')
     else:
         visual = f'<div class="mp-hero-visual reveal"><img src="{asset(image)}" alt="{escape(alt)}" width="800" height="640" fetchpriority="high" /></div>'
     hero = f'''<section class="mp-hero"><div class="container mp-hero-grid">
@@ -224,7 +231,7 @@ def product_pages():
             <div><p class="section-eyebrow">Our product range</p><h1>{escape(p['name'])}</h1><span class="gold-rule" aria-hidden="true"></span><p class="detail-description">{escape(p['description'])}</p><p>Speak with our team about suitability, availability and your production requirements.</p><div class="mp-actions"><a href="{url}" data-enquiry-product="{escape(p['name'], quote=True)}" class="btn btn-gold">Enquire About This Product {arrow()}</a><a href="/products" class="text-link">All Products &rarr;</a></div></div></div></div></section>'''
         if p['catalogue']:
             detail += '<div class="detail-range"><div class="container">' + portfolio_category(next(c for c in CATEGORIES if c['id'] == p['catalogue'])) + '</div></div>'
-        if p['slug'] in ['blankets', 'underpacking']:
+        if p['slug'] in ['blankets', 'underpacking', 'creasing-matrix']:
             detail += '<div class="container product-note"><a class="text-link" href="/brands/image">Explore the IMAGE brand portfolio &rarr;</a></div>'
         if p['slug'] == 'flatbed-plotter':
             detail += '<section class="product-note"><div class="container"><p class="section-eyebrow">Manufacturer</p><h2>Macstar</h2><a class="text-link" href="/brands/macstar#plotters">Explore Macstar &rarr;</a></div></section>'
@@ -235,15 +242,42 @@ def product_pages():
         page('/products/' + p['slug'], p['name'], p['description'], detail, 'products')
 
 
+def resolve_brand_product(portfolio, family, record):
+    category_id = record.get('category', family['category'])
+    category = next(c for c in CATEGORIES if c['id'] == category_id)
+    photo, description = '', ''
+    if record.get('category_item'):
+        item = next(i for i in category['items'] if i['name'] == record['category_item'])
+        assert item['manufacturer']['brand'] == portfolio['brand'], 'Brand/category ownership mismatch'
+        name = record.get('display_name', item['name'])
+        image_product = item.get('image_product') or item.get('product_slug')
+        if image_product:
+            product = next(p for p in PRODUCTS if p['slug'] == image_product)
+            photo, description = product['image'], product['description']
+        if item.get('image'):
+            photo, description = item['image'], item.get('description', '')
+    elif record.get('product_slug'):
+        product = next(p for p in PRODUCTS if p['slug'] == record['product_slug'])
+        assert product.get('manufacturer') == portfolio['brand'], 'Brand/product ownership mismatch'
+        name, photo, description = product['name'], product['image'], product['description']
+    else:
+        name = record['name']
+    return {'name': name, 'image': record.get('image') or photo, 'description': description}
+
+
 def brand_page(portfolio):
     brand = BRANDS[portfolio['brand']]
     content = read('partials/brand-hero.html')
+    products_with_photos = [resolve_brand_product(portfolio, family, record)
+                            for family in portfolio['families'] for record in family['products']]
+    slides = [product for product in products_with_photos if product['image']]
     values = {
+        'brand_id': portfolio['brand'],
         'name': escape(portfolio['name']), 'eyebrow': escape(portfolio['eyebrow']),
-        'logo': asset(brand['image']), 'heading': escape(portfolio['heading']).replace('Solutions. Built', 'Solutions.<br />Built'),
+        'logo': asset(portfolio.get('logo', brand['image'])), 'heading': escape(portfolio['heading']).replace('Solutions. Built', 'Solutions.<br />Built'),
         'description': escape(portfolio['description']), 'story_heading': escape(portfolio['story_heading']),
-        'story': escape(portfolio['story']), 'hero_image': asset(portfolio['hero_image']),
-        'hero_alt': escape(portfolio['hero_alt']), 'hero_caption': escape(portfolio['hero_caption']),
+        'story': escape(portfolio['story']),
+        'hero_visual': slideshow(slides, 'image-brand-hero-photo', portfolio['name'] + ' product photographs'),
         'first_family': portfolio['families'][0]['id']
     }
     for key, value in values.items():
@@ -252,23 +286,8 @@ def brand_page(portfolio):
     for family in portfolio['families']:
         products = []
         for record in family['products']:
-            category_id = record.get('category', family['category'])
-            category = next(c for c in CATEGORIES if c['id'] == category_id)
-            photo, description = '', ''
-            if record.get('category_item'):
-                item = next(i for i in category['items'] if i['name'] == record['category_item'])
-                assert item['manufacturer']['brand'] == portfolio['brand'], 'Brand/category ownership mismatch'
-                name = record.get('display_name', item['name'])
-                image_product = item.get('image_product') or item.get('product_slug')
-                if image_product:
-                    product = next(p for p in PRODUCTS if p['slug'] == image_product)
-                    photo, description = product['image'], product['description']
-            else:
-                name = record['name']
-            photo = record.get('image') or photo
-            # The generic underpacking photo does not identify an IMAGE underlay blanket.
-            if portfolio['brand'] == 'image':
-                photo, description = record.get('image', ''), ''
+            product = resolve_brand_product(portfolio, family, record)
+            name, photo, description = product['name'], product['image'], product['description']
             if photo:
                 image_url = asset('/assets/img/' + photo)
                 visual = f'<img src="{image_url}" alt="{escape(name)}" loading="lazy" width="640" height="440" />'
@@ -293,10 +312,10 @@ if __name__ == '__main__':
     about()
     product_pages()
     other_pages()
-    redirects = ['/images/about/* /public/images/about/:splat 200']
+    redirects = ['/images/about/* /public/images/about/:splat 200', '/products.html /products 301', '/assets/css/pages.css /assets/css/style.css 301']
     for portfolio in DATA['brand_portfolios']:
         name = portfolio['brand']
-        redirects.extend(f'/{name}-brand{suffix} /brands/{name} 301' for suffix in ['', '/', '.html'])
+        redirects.extend(f'/{name}-brand{suffix} /brands/{name} 301' for suffix in ['', '/', '.html', '/index.html'])
     for route in PAGES:
         if route in ['/', '/thank-you.html']:
             continue

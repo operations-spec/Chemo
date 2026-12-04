@@ -39,6 +39,15 @@ def normalized(text):
     return ' '.join(Document(text).text).split()
 
 
+def check_image_path(path):
+    """Windows resolves case-insensitively; production assets must match exactly."""
+    current = ROOT
+    for part in unquote(path).lstrip('/').split('/'):
+        assert part in {child.name for child in current.iterdir()}, f'Image path case mismatch or missing asset: {path}'
+        current /= part
+    assert current.is_file(), f'Image is not a file: {path}'
+
+
 def check():
     pages = [file for file in ROOT.rglob("*.html") if 'site' not in file.relative_to(ROOT).parts and '.git' not in file.parts]
     docs = {file: Document(file.read_text(encoding="utf-8")) for file in pages}
@@ -65,18 +74,23 @@ def check():
             if a.get('target') == '_blank':
                 assert {'noopener', 'noreferrer'} <= set(a.get('rel', '').split()), f'Unsafe external link: {label}'
 
-    assert (ROOT / 'products.html').read_bytes() == (ROOT / 'products/index.html').read_bytes()
-    overview = (ROOT / 'products.html').read_text(encoding='utf-8')
+    assert not (ROOT / 'products.html').exists(), 'Duplicate Products output returned'
+    overview = (ROOT / 'products/index.html').read_text(encoding='utf-8')
+    assert len(pages) == 20, 'Expected one HTML file per canonical page'
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
     for product in DATA['products']:
         route = '/products/' + product['slug']
-        association_urls = [i.get('url') for c in DATA['categories'] for i in c['items'] if i.get('product_slug') == product['slug'] and i.get('url')]
-        assert route in home and (route in overview or any(url in overview for url in association_urls)), f'Product missing from overview: {route}'
+        visible_items = [i for c in DATA['categories'] for i in c['items'] if i.get('product_slug') == product['slug'] and i.get('show_in_portfolio', True)]
+        association_urls = [i.get('url') or route for i in visible_items]
+        assert route in home, f'Product missing from homepage: {route}'
+        if visible_items:
+            assert any(url in overview for url in association_urls), f'Product missing from overview: {route}'
         detail = (ROOT / route[1:] / 'index.html').read_text(encoding='utf-8')
         if product['catalogue']:
             category = next(c for c in DATA['categories'] if c['id'] == product['catalogue'])
             for item in category['items']:
-                assert item['name'] in ' '.join(normalized(detail)), f'Catalogue item missing: {item["name"]}'
+                if item.get('show_in_portfolio', True):
+                    assert item['name'] in ' '.join(normalized(detail)), f'Catalogue item missing: {item["name"]}'
     assert 'class="catalog-grid"' not in overview, 'Large product grid returned to portfolio'
     assert overview.count('class="cat-block portfolio-category"') == 4
     names = [item['name'] for category in DATA['categories'] for item in category['items']]
@@ -117,20 +131,21 @@ def check():
     for category in DATA['categories']:
         brand_ids = [b['brand'] for b in category['brands']]
         assert len(brand_ids) == len(set(brand_ids)), 'Duplicate category manufacturer'
-        if category['id'] in ['printing-blankets', 'security-papers-substrates']:
+        if category['id'] == 'printing-blankets':
             assert {'image', 'b4p'} <= set(brand_ids)
+        elif category['id'] == 'security-papers-substrates':
+            assert 'image' in brand_ids and not {'macstar', 'b4p'} & set(brand_ids)
     assert DATA['categories'][1]['name'] == 'Offset Printing Blankets & Accessories'
     image_page = (ROOT / 'brands/image/index.html').read_text(encoding='utf-8')
-    assert image_page == (ROOT / 'image-brand.html').read_text(encoding='utf-8')
-    assert image_page == (ROOT / 'image-brand/index.html').read_text(encoding='utf-8')
-    assert image_page.count('class="image-family"') == 2
-    assert image_page.count('class="image-product-card"') == 6
-    assert image_page.count('class="image-product-brand"') == 6
+    assert not (ROOT / 'image-brand.html').exists() and not (ROOT / 'image-brand').exists()
+    assert image_page.count('class="image-family"') == 3
+    assert image_page.count('class="image-product-card"') == 7
+    assert image_page.count('class="image-product-brand"') == 7
     assert 'View in main catalogue' not in image_page
     for name in ['Image Sunrise', 'Image Print Master Blue', 'Print Master Green', 'Web Master Green',
-                 'Underlay Blankets', 'Anti Set-Off Spray Powder']:
+                 'Underlay Blankets', 'Creasing Matrix', 'Anti Set-Off Spray Powder']:
         assert name in image_page
-    for name in ['Creasing Matrix', 'Cutting Rules', 'Creasing Rules', 'Flatbed Plotter']:
+    for name in ['Cutting Rules', 'Creasing Rules', 'Flatbed Plotter']:
         assert name not in image_page
     die_category = next(c for c in DATA['categories'] if c['id'] == 'die-making-die-cutting-consumables')
     assert 'image' not in [b['brand'] for b in die_category['brands']]
@@ -140,18 +155,18 @@ def check():
     assert items['Flatbed Plotter']['manufacturer']['brand'] == 'macstar'
     assert items['Die-Cutting Rules']['manufacturer']['brand'] == 'sigma'
     expected_brand_products = {
-        'sigma': ['Die-Cutting Rules', 'Creasing Rules', 'Cutting Rules'],
+        'sigma': ['Creasing Rules', 'Cutting Rules'],
         'macstar': ['Plotter A Series', 'Plotter G Series'],
-        'b4p': ['Autowash Cloth (Dry/Wet)', 'Blanket Bars', 'Cutting Sticks', 'Ink Duct Foil', 'Tesamol Tape', 'Protective Foil']}
+        'b4p': ['Autowash Cloth (Dry/Wet)', 'Blanket Bars', 'Cutting Sticks', 'Tesamol Tape', 'Ink Duct Foil']}
     for brand_id, expected in expected_brand_products.items():
         source = (ROOT / f'brands/{brand_id}/index.html').read_text(encoding='utf-8')
-        assert source == (ROOT / f'{brand_id}-brand.html').read_text(encoding='utf-8')
-        assert source == (ROOT / f'{brand_id}-brand/index.html').read_text(encoding='utf-8')
+        assert not (ROOT / f'{brand_id}-brand.html').exists() and not (ROOT / f'{brand_id}-brand').exists()
         assert source.count('class="image-product-card"') == len(expected)
         assert re.findall(r'<h3>(.*?)</h3>', source) == expected
         assert len(set(expected)) == len(expected)
         assert f'{DATA["site_url"]}/brands/{brand_id}' in source
         assert f'/brands/{brand_id}' in home
+        assert '<h1><img src="' in source and '>Logo</h1>' not in source
     for portfolio in DATA['brand_portfolios']:
         for family in portfolio['families']:
             for record in family['products']:
@@ -160,6 +175,25 @@ def check():
                 category = next(c for c in DATA['categories'] if c['id'] == record.get('category', family['category']))
                 item = next(i for i in category['items'] if i['name'] == record['category_item'])
                 assert item['manufacturer']['brand'] == portfolio['brand']
+    expected_photos = {
+        'image': {'Image Sunrise': 'Image/Sunrise.png', 'Image Print Master Blue': 'Image/PMBL.png',
+                  'Print Master Green': 'Image/PMGR.png', 'Web Master Green': 'Image/PMGR.png',
+                  'Underlay Blankets': 'Image/Underlay.png', 'Creasing Matrix': 'Image/creasing matrix.jpeg',
+                  'Anti Set-Off Spray Powder': 'Image/Anti Setoff.png'},
+        'sigma': {'Creasing Rules': 'Sigma/creasing rules.png', 'Cutting Rules': 'Sigma/Cutting rule.png'},
+        'macstar': {'Plotter A Series': 'Macstar/Plotter A.png', 'Plotter G Series': 'Macstar/Plotter G.png'},
+        'b4p': {'Tesamol Tape': 'B4p/Tessamol.png', 'Ink Duct Foil': 'B4p/Ink Duct Foil.png'}}
+    for brand_id, mappings in expected_photos.items():
+        brand_doc = docs[ROOT / f'brands/{brand_id}/index.html']
+        for name, path in mappings.items():
+            photo = next(i for i in brand_doc.elements('img') if i.get('alt') == name)
+            assert unquote(photo['src']) == '/assets/img/' + path, f'Incorrect product photo: {name}'
+    ink = next(i for c in DATA['categories'] for i in c['items'] if i['name'] == 'Ink Duct Foil')
+    assert ink['manufacturer']['brand'] == 'b4p' and ink.get('show_in_portfolio', True)
+    assert not any(i['name'] == 'Protective Foil' for c in DATA['categories'] for i in c['items'])
+    assert 'Protective Foil' not in (ROOT / 'brands/b4p/index.html').read_text(encoding='utf-8')
+    assert (ROOT / 'assets/img/B4p/Ink Duct Foil.png').is_file(), 'Original Ink Duct Foil asset removed'
+    assert 'Die-Cutting Rules</h3>' not in (ROOT / 'brands/sigma/index.html').read_text(encoding='utf-8')
     flatbed = (ROOT / 'products/flatbed-plotter/index.html').read_text(encoding='utf-8')
     assert 'Macstar' in flatbed and 'Image product range' not in flatbed
     brands = {b['id']: b for b in DATA['brands']}
@@ -172,8 +206,20 @@ def check():
     assert 'CLICK HERE TO VIEW OUR BROCHURE' in overview
     slideshow = next(a for _, a in Document(home).tags if 'data-slides' in a)
     slides = json.loads(slideshow['data-slides'])
-    assert [s['name'] for s in slides] == [p['name'] for p in DATA['products']]
+    assert [s['name'] for s in slides[:len(DATA['products'])]] == [p['name'] for p in DATA['products']]
+    assert len(slides) > len(DATA['products']), 'Brand photographs missing from homepage slideshow'
     assert all(resolve(s['src']).is_file() for s in slides)
+    local_images = {i['src'] for doc in docs.values() for i in doc.elements('img') if i.get('src', '').startswith('/')}
+    local_images.update(s['src'] for s in slides)
+    for portfolio in DATA['brand_portfolios']:
+        brand_doc = docs[ROOT / f'brands/{portfolio["brand"]}/index.html']
+        settings = next(a for _, a in brand_doc.tags if 'data-slides' in a)
+        brand_slides = json.loads(settings['data-slides'])
+        assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families'])
+        assert {s['src'] for s in brand_slides} <= {s['src'] for s in slides}, 'Brand photo omitted from homepage slideshow'
+        local_images.update(s['src'] for s in brand_slides)
+    for path in local_images:
+        check_image_path(path)
     assert 'hero-slideshow-toggle' not in home and 'Pause slideshow</button>' not in home
     assert all(c in home for c in ['hero-playback', 'Previous product image', 'Next product image'])
     for file, doc in docs.items():
@@ -187,6 +233,15 @@ def check():
     home_links = [a['href'] for a in Document(home).elements('a')]
     assert home.count('id="partners"') == 1
     assert all(b['url'] in home_links for b in DATA['brands']), 'Homepage manufacturer missing'
+    assert not (ROOT / 'assets/css/pages.css').exists() and not (ROOT / 'site/legacy').exists()
+    redirects = (ROOT / '_redirects').read_text(encoding='utf-8').splitlines()
+    assert '/products.html /products 301' in redirects
+    for brand in ['image', 'sigma', 'macstar', 'b4p']:
+        for suffix in ['', '/', '.html', '/index.html']:
+            assert f'/{brand}-brand{suffix} /brands/{brand} 301' in redirects
+    for doc in docs.values():
+        styles = [a['href'] for a in doc.elements('link') if a.get('rel') == 'stylesheet' and a.get('href', '').startswith('/')]
+        assert styles == ['/assets/css/style.css'], 'More than one local stylesheet returned'
     print(f'PASS: {len(pages)} HTML entrypoints, all local routes/assets, headings, metadata and external-link attributes.')
     print('PASS: eleven products, original catalogue and story content, two correct team profiles, homepage manufacturer links and shared Netlify contact forms.')
 

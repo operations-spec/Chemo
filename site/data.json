@@ -41,9 +41,10 @@
       "slug": "creasing-matrix",
       "name": "Creasing Matrix",
       "label": "Creasing Matrix",
-      "image": "Cutting/creasing matrix.jpeg",
+      "image": "Image/creasing matrix.jpeg",
       "description": "Creasing matrix for die-making and finishing workflows.",
-      "catalogue": null
+      "catalogue": null,
+      "manufacturer": "image"
     },
     {
       "slug": "autowash-cloth",
@@ -58,7 +59,7 @@
       "slug": "die-punching-rule",
       "name": "Die Punching Rule",
       "label": "Die Punching Rule",
-      "image": "Cutting/creasing rules.png",
+      "image": "Sigma/Cutting rule.png",
       "description": "Cutting and creasing rules, materials and accessories for die-making and finishing.",
       "catalogue": "die-making-die-cutting-consumables"
     },
@@ -116,7 +117,7 @@
       "id": "image",
       "name": "Image",
       "url": "/brands/image",
-      "image": "/assets/img/Image Logo jpg file.jpg",
+      "image": "/assets/img/image-logo-transparent.png",
       "logo_class": "partner-logo partner-logo-image-brand",
       "class": "partner partner-inhouse",
       "label": "Image in-house brand"
@@ -324,7 +325,8 @@
           "name": "Anti Set-off Spray Powder",
           "manufacturer": {
             "brand": "image"
-          }
+          },
+          "image": "Image/Anti Setoff.png"
         },
         {
           "name": "UV & Conventional Coatings"
@@ -337,19 +339,15 @@
           "name": "Ink Duct Foil",
           "manufacturer": {
             "brand": "b4p"
-          }
+          },
+          "image": "B4p/Ink Duct Foil.png"
         },
         {
           "name": "Tesamol Tape",
           "manufacturer": {
             "brand": "b4p"
-          }
-        },
-        {
-          "name": "Protective Foil",
-          "manufacturer": {
-            "brand": "b4p"
-          }
+          },
+          "image": "B4p/Tessamol.png"
         }
       ]
     },
@@ -527,14 +525,16 @@
         },
         {
           "name": "Anti-Marking Film",
-          "product_slug": "underpacking"
+          "product_slug": "underpacking",
+          "image": "Image/Anti MArking Foil.png"
         },
         {
           "name": "Underlay Blankets",
           "product_slug": "underpacking",
           "manufacturer": {
             "brand": "image"
-          }
+          },
+          "image": "Image/Underlay.png"
         }
       ]
     },
@@ -570,14 +570,14 @@
           "manufacturer": {
             "brand": "sigma"
           },
-          "image_product": "die-punching-rule"
+          "image": "Sigma/Cutting rule.png"
         },
         {
           "name": "Creasing Rules",
           "manufacturer": {
             "brand": "sigma"
           },
-          "image_product": "die-punching-rule"
+          "image": "Sigma/creasing rules.png"
         },
         {
           "name": "Die Punching Rule",
@@ -631,14 +631,16 @@
           "manufacturer": {
             "brand": "macstar"
           },
-          "show_in_portfolio": false
+          "show_in_portfolio": false,
+          "image": "Macstar/Plotter A.png"
         },
         {
           "name": "Plotter G Series",
           "manufacturer": {
             "brand": "macstar"
           },
-          "show_in_portfolio": false
+          "show_in_portfolio": false,
+          "image": "Macstar/Plotter G.png"
         }
       ]
     }
@@ -666,9 +668,6 @@
       "description": "IMAGE is the homegrown brand of Chemo Graphic International, bringing together printing consumables and accessories for the diverse requirements of the offset printing industry.",
       "story_heading": "A Brand That Represents Our Commitment to Print",
       "story": "Developed as Chemo Graphic International's own brand, IMAGE brings together a range of printing blankets, underlay materials and other essential printing consumables. It reflects our continued focus on serving the evolving needs of the offset printing industry.",
-      "hero_image": "/assets/img/Image Logo jpg file.jpg",
-      "hero_alt": "IMAGE brand logo",
-      "hero_caption": "IMAGE / Printing Blankets & Underlay",
       "families": [
         {
           "id": "blankets-underlay",
@@ -676,20 +675,34 @@
           "category": "printing-blankets",
           "products": [
             {
-              "name": "Image Sunrise"
+              "name": "Image Sunrise",
+              "image": "Image/Sunrise.png"
             },
             {
-              "name": "Image Print Master Blue"
+              "name": "Image Print Master Blue",
+              "image": "Image/PMBL.png"
             },
             {
-              "name": "Print Master Green"
+              "name": "Print Master Green",
+              "image": "Image/PMGR.png"
             },
             {
-              "name": "Web Master Green"
+              "name": "Web Master Green",
+              "image": "Image/PMGR.png"
             },
             {
               "category_item": "Underlay Blankets",
               "category": "security-papers-substrates"
+            }
+          ]
+        },
+        {
+          "id": "creasing-matrix",
+          "name": "Creasing Matrix",
+          "category": "die-making-die-cutting-consumables",
+          "products": [
+            {
+              "product_slug": "creasing-matrix"
             }
           ]
         },
@@ -714,19 +727,12 @@
       "description": "Explore Sigma die-cutting and creasing rules through Chemo Graphic International.",
       "story_heading": "Rules for Die-Making & Die-Cutting",
       "story": "Browse the Sigma product range below and contact our team for product information and availability.",
-      "hero_image": "/assets/img/Cutting/creasing rules.png",
-      "hero_alt": "Cutting and creasing rules product-family photograph",
-      "hero_caption": "SIGMA / Die-Cutting & Creasing Solutions",
       "families": [
         {
           "id": "rules",
           "name": "Die-Making & Die-Cutting Solutions",
           "category": "die-making-die-cutting-consumables",
           "products": [
-            {
-              "category_item": "Die-Cutting Rules",
-              "category": "die-making-die-cutting-consumables"
-            },
             {
               "category_item": "Creasing Rules",
               "category": "die-making-die-cutting-consumables"
@@ -747,9 +753,6 @@
       "description": "Explore the Macstar plotter range through Chemo Graphic International.",
       "story_heading": "Explore the Macstar Range",
       "story": "Discover Plotter A Series and Plotter G Series. Contact our team for product information and availability.",
-      "hero_image": "/assets/img/Flatbed Plotter.png",
-      "hero_alt": "Flatbed plotter product-range photograph",
-      "hero_caption": "MACSTAR / Flatbed Plotter range",
       "families": [
         {
           "id": "plotters",
@@ -776,9 +779,6 @@
       "description": "Explore B4P pressroom accessories and consumables through Chemo Graphic International.",
       "story_heading": "Accessories for Your Pressroom",
       "story": "Browse the B4P product range and contact our team for product information and availability.",
-      "hero_image": "/assets/img/AWC.png",
-      "hero_alt": "Autowash cloth",
-      "hero_caption": "B4P / Autowash Cloth (Dry/Wet)",
       "families": [
         {
           "id": "accessories",
@@ -807,20 +807,17 @@
           "category": "press-room-chemistry",
           "products": [
             {
-              "category_item": "Ink Duct Foil",
-              "category": "press-room-chemistry"
-            },
-            {
               "category_item": "Tesamol Tape",
               "category": "press-room-chemistry"
             },
             {
-              "category_item": "Protective Foil",
+              "category_item": "Ink Duct Foil",
               "category": "press-room-chemistry"
             }
           ]
         }
       ]
     }
-  ]
+  ],
+  "hero_include_catalogue_images": true
 }
