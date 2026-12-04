@@ -81,7 +81,10 @@ def page(route, title, description, content, active):
 '''
     if route == "/":
         outputs = [ROOT / "index.html"]
-    elif route in ["/image-brand", "/sigma-brand", "/macstar-brand", "/b4p-brand", "/products"]:
+    elif route.startswith("/brands/"):
+        legacy = route.rsplit('/', 1)[1] + '-brand'
+        outputs = [ROOT / route[1:] / "index.html", ROOT / (legacy + ".html"), ROOT / legacy / "index.html"]
+    elif route == "/products":
         outputs = [ROOT / (route[1:] + ".html"), ROOT / route[1:] / "index.html"]
     elif route == "/thank-you.html":
         outputs = [ROOT / "thank-you.html"]
@@ -135,17 +138,13 @@ def portfolio_category(category):
         logos.append(f'<a href="{escape(url, quote=True)}" class="cat-brand-link"{external} aria-label="{escape(association["label"], quote=True)}">{brand_visual(brand)}</a>')
     items = []
     for item in category['items']:
+        if item.get('show_in_portfolio', True) is False:
+            continue
         name = escape(item['name'])
-        url = '/products/' + item['product_slug'] if item.get('product_slug') else '#site-footer'
-        enquiry = '' if item.get('product_slug') else f' data-enquiry-product="{escape(item["name"], quote=True)}"'
+        url = item.get('url') or ('/products/' + item['product_slug'] if item.get('product_slug') else '#site-footer')
+        enquiry = '' if item.get('product_slug') or item.get('url') else f' data-enquiry-product="{escape(item["name"], quote=True)}"'
         bullet = '<i class="fa-solid fa-circle" aria-hidden="true"></i>'
-        if item.get('manufacturer'):
-            manufacturer = item['manufacturer']
-            brand = BRANDS[manufacturer['brand']]
-            items.append(f'''<div class="cat-item cat-item-with-brand">{bullet}<div><a class="portfolio-product-name" href="{url}">{name}</a>
-                <a href="{escape(brand['url'], quote=True)}" class="cat-product-link" target="_blank" rel="noopener noreferrer" aria-label="{escape(manufacturer['name'])} by {escape(brand['name'])} (opens in a new tab)">{escape(manufacturer['name'])}<span class="cat-product-manufacturer">{escape(brand['name'])}</span></a></div></div>''')
-        else:
-            items.append(f'<a href="{url}"{enquiry} class="cat-item">{bullet}<span>{name}</span></a>')
+        items.append(f'<a href="{url}"{enquiry} class="cat-item">{bullet}<span>{name}</span></a>')
     return f'''<section class="cat-block portfolio-category" id="{category['id']}" aria-labelledby="title-{category['id']}">
         <div class="cat-head"><div class="cat-title"><i class="{category['icon']}" aria-hidden="true"></i><h2 id="title-{category['id']}">{escape(category['name'])}</h2></div>
         <div class="cat-brand-links" aria-label="{escape(category['name'])} manufacturers">{''.join(logos)}</div></div>
@@ -170,13 +169,25 @@ def cards(products=PRODUCTS, compact=False):
 def home():
     image = DATA['hero_image'] or DATA['hero_placeholder']
     alt = DATA['hero_image_alt'] if DATA['hero_image'] else 'Abstract champagne-gold panels; hero photograph placeholder'
+    slides = [next(p for p in PRODUCTS if p['slug'] == slug) for slug in DATA.get('hero_slides', [])]
+    # An explicit hero photograph overrides the slideshow; an empty array restores the placeholder.
+    if slides and not DATA['hero_image']:
+        config = [{'src': asset('/assets/img/' + p['image']), 'name': p['name']} for p in slides]
+        visual = f'''<div class="mp-hero-visual hero-slideshow reveal" data-slides="{escape(json.dumps(config), quote=True)}" role="region" aria-label="Our product photographs">
+            <img class="hero-slide is-active" src="{config[0]['src']}" alt="{escape(config[0]['name'])}" width="800" height="640" fetchpriority="high" />
+            <span class="hero-slide-caption">{escape(config[0]['name'])}</span>
+            <button class="hero-playback" type="button" aria-label="Pause product slideshow" aria-pressed="false"></button>
+            <button class="hero-slide-arrow hero-slide-previous" type="button" aria-label="Previous product image"><span aria-hidden="true">&#8249;</span></button>
+            <button class="hero-slide-arrow hero-slide-next" type="button" aria-label="Next product image"><span aria-hidden="true">&#8250;</span></button></div>'''
+    else:
+        visual = f'<div class="mp-hero-visual reveal"><img src="{asset(image)}" alt="{escape(alt)}" width="800" height="640" fetchpriority="high" /></div>'
     hero = f'''<section class="mp-hero"><div class="container mp-hero-grid">
         <div class="mp-hero-copy reveal"><p class="section-eyebrow">Your partner in print</p>
         <h1>Precision.<br />Performance.<br /><span class="text-gold">Partnership.</span></h1>
         <span class="gold-rule" aria-hidden="true"></span>
         <p>Delivering premium offset printing consumables, pressroom chemistry, blankets and printing solutions engineered for consistent quality and performance.</p>
         <div class="mp-actions"><a href="/products" class="btn btn-gold">Explore Products {arrow()}</a><a href="#site-footer" class="btn btn-ghost">Get In Touch</a></div></div>
-        <div class="mp-hero-visual reveal"><img src="{asset(image)}" alt="{escape(alt)}" width="800" height="640" fetchpriority="high" /></div>
+        {visual}
     </div></section>'''
     introduction = '''<section class="home-intro"><div class="container intro-grid"><div><p class="section-eyebrow">Chemo Graphic International</p><h2>A lasting partnership.<br />A consistent impression.</h2></div><div><p>Since 1976, our journey has been shaped by a belief in quality, trusted relationships and service to the printing industry.</p><p>We supply offset printing consumables, pressroom chemistry, blankets, underpacking and related equipment for commercial, security and currency document printing.</p><a href="/about" class="text-link">Discover our story &rarr;</a></div></div></section>'''
     product_range = f'''<section class="home-range"><div class="container"><div class="section-heading-row"><div><p class="section-eyebrow">Our Product Range</p><h2>Wide Range of Printing &amp; Pressroom Solutions</h2></div><a href="/products" class="text-link">Explore the range &rarr;</a></div><div class="home-product-grid">{cards(compact=True)}</div></div></section>'''
@@ -199,11 +210,11 @@ def about():
     members = ''.join(f'''<article class="team-card"><div class="portrait-frame team-photo"><img src="{asset(m['photo'])}" alt="{escape(m['name'])}" class="{m['portrait_class']}" width="600" height="750" /></div><div class="team-copy"><h2>{escape(m['name'])}</h2><p>{escape(m['designation'])}</p></div></article>''' for m in DATA['team'])
     team = intro('Leadership', 'Meet Our Team', 'The people behind our commitment to quality, trust and excellence.', ('About Us', '/about'))
     team += '<section class="team-section"><div class="container team-grid">' + members + '</div></section>'
-    page('/about/team', 'Meet Our Team', 'Meet Kirit Dwarkadas Bhuta and Vivek Kirit Bhuta, the leadership behind Chemo Graphic International.', team, 'about')
+    page('/about/team', 'Meet Our Team', 'Meet Kirit Dwarkadas Bhuta and Vivek Bhuta, the leadership behind Chemo Graphic International.', team, 'about')
 
 
 def product_pages():
-    overview = intro('Product portfolio at a glance', 'Everything Your Press Room Needs', 'From commercial and web production to security and currency document printing, explore our consumables, materials and equipment.')
+    overview = read('partials/products-intro.html').replace('{{brochure_url}}', asset(DATA['brochure']))
     overview += '<div class="portfolio-section"><div class="container">' + ''.join(portfolio_category(c) for c in CATEGORIES) + '</div></div>'
     page('/products', 'Our Products', 'Explore printing blankets, blanket bars, underpacking, chemicals, creasing matrix, autowash cloth and finishing products.', overview, 'products')
     for p in PRODUCTS:
@@ -213,25 +224,65 @@ def product_pages():
             <div><p class="section-eyebrow">Our product range</p><h1>{escape(p['name'])}</h1><span class="gold-rule" aria-hidden="true"></span><p class="detail-description">{escape(p['description'])}</p><p>Speak with our team about suitability, availability and your production requirements.</p><div class="mp-actions"><a href="{url}" data-enquiry-product="{escape(p['name'], quote=True)}" class="btn btn-gold">Enquire About This Product {arrow()}</a><a href="/products" class="text-link">All Products &rarr;</a></div></div></div></div></section>'''
         if p['catalogue']:
             detail += '<div class="detail-range"><div class="container">' + portfolio_category(next(c for c in CATEGORIES if c['id'] == p['catalogue'])) + '</div></div>'
+        if p['slug'] in ['blankets', 'underpacking']:
+            detail += '<div class="container product-note"><a class="text-link" href="/brands/image">Explore the IMAGE brand portfolio &rarr;</a></div>'
         if p['slug'] == 'flatbed-plotter':
-            detail += '<section class="product-note"><div class="container"><p class="section-eyebrow">Our in-house range</p><h2>Image</h2><p>Our company story includes blanket cutting flatbed plotters within the Image product range.</p><a class="text-link" href="/image-brand">Explore Image &rarr;</a></div></section>'
+            detail += '<section class="product-note"><div class="container"><p class="section-eyebrow">Manufacturer</p><h2>Macstar</h2><a class="text-link" href="/brands/macstar#plotters">Explore Macstar &rarr;</a></div></section>'
+        if p.get('manufacturer') == 'b4p':
+            detail += '<div class="container product-note"><a class="text-link" href="/brands/b4p">Explore the B4P brand portfolio &rarr;</a></div>'
         related = [other for other in PRODUCTS if other['slug'] != p['slug']][:3]
         detail += '<section class="related-products"><div class="container"><p class="section-eyebrow">Explore our range</p><h2>More printing solutions</h2><div class="catalog-grid">' + cards(related) + '</div></div></section>'
         page('/products/' + p['slug'], p['name'], p['description'], detail, 'products')
 
 
+def brand_page(portfolio):
+    brand = BRANDS[portfolio['brand']]
+    content = read('partials/brand-hero.html')
+    values = {
+        'name': escape(portfolio['name']), 'eyebrow': escape(portfolio['eyebrow']),
+        'logo': asset(brand['image']), 'heading': escape(portfolio['heading']).replace('Solutions. Built', 'Solutions.<br />Built'),
+        'description': escape(portfolio['description']), 'story_heading': escape(portfolio['story_heading']),
+        'story': escape(portfolio['story']), 'hero_image': asset(portfolio['hero_image']),
+        'hero_alt': escape(portfolio['hero_alt']), 'hero_caption': escape(portfolio['hero_caption']),
+        'first_family': portfolio['families'][0]['id']
+    }
+    for key, value in values.items():
+        content = content.replace('{{' + key + '}}', value)
+    families = []
+    for family in portfolio['families']:
+        products = []
+        for record in family['products']:
+            category_id = record.get('category', family['category'])
+            category = next(c for c in CATEGORIES if c['id'] == category_id)
+            photo, description = '', ''
+            if record.get('category_item'):
+                item = next(i for i in category['items'] if i['name'] == record['category_item'])
+                assert item['manufacturer']['brand'] == portfolio['brand'], 'Brand/category ownership mismatch'
+                name = record.get('display_name', item['name'])
+                image_product = item.get('image_product') or item.get('product_slug')
+                if image_product:
+                    product = next(p for p in PRODUCTS if p['slug'] == image_product)
+                    photo, description = product['image'], product['description']
+            else:
+                name = record['name']
+            photo = record.get('image') or photo
+            # The generic underpacking photo does not identify an IMAGE underlay blanket.
+            if portfolio['brand'] == 'image':
+                photo, description = record.get('image', ''), ''
+            if photo:
+                image_url = asset('/assets/img/' + photo)
+                visual = f'<img src="{image_url}" alt="{escape(name)}" loading="lazy" width="640" height="440" />'
+            else:
+                visual = f'<div class="image-photo-placeholder"><span aria-hidden="true">{escape(portfolio["name"])}</span><p>{escape(name)}</p><small>Product photograph to follow</small></div>'
+            products.append(f'''<article class="image-product-card"><div class="image-product-photo">{visual}</div><div class="image-product-copy"><span class="image-product-brand">{escape(portfolio['name'])}</span><h3>{escape(name)}</h3>{'<p>' + escape(description) + '</p>' if description else ''}<a class="text-link" href="#site-footer" data-enquiry-product="{escape(name, quote=True)}">Enquire {arrow()}</a></div></article>''')
+        families.append(f'''<section class="image-family" id="{family['id']}" aria-labelledby="family-{family['id']}"><div class="section-heading-row"><h2 id="family-{family['id']}">{escape(family['name'])}</h2></div><div class="image-product-grid">{''.join(products)}</div></section>''')
+    content += '<div class="container image-portfolio">' + ''.join(families) + '</div>'
+    page(brand['url'], portfolio['name'] + ' - ' + portfolio['heading'], portfolio['description'], content, 'products')
+
+
 def other_pages():
-    for brand in ['image-brand', 'sigma-brand']:
-        page('/' + brand, 'Image' if brand == 'image-brand' else 'Sigma', 'Discover our in-house printing consumables and finishing products.', read('legacy/' + brand + '.html'), 'products')
-    for brand_id, category in [('macstar', 'security-papers-substrates'), ('b4p', 'press-room-chemistry')]:
-        brand = BRANDS[brand_id]
-        content = f'''<section class="brand-hero brand-coming-soon"><div class="container"><div class="brand-coming-card reveal">
-            <div class="brand-art brand-coming-art">{brand_visual(brand, 'partner-logo-image-brand-page')}</div>
-            <div class="brand-copy brand-coming-copy"><p class="section-eyebrow">Our brand portfolio</p><h1>{escape(brand['name'])}</h1>
-            <p class="brand-coming-text">Contact our team for product information and availability.</p>
-            <div class="brand-actions"><a href="/products#{category}" class="btn btn-gold">View Product Range {arrow()}</a><a href="#site-footer" class="btn btn-ghost" data-enquiry-product="{escape(brand['name'])}">Get in Touch</a><a href="/#partners" class="text-link">Back to Partners &rarr;</a></div></div>
-            </div></div></section>'''
-        page(brand['url'], brand['name'], f"Explore {brand['name']} through Chemo Graphic International. Contact our team for product information and availability.", content, 'products')
+    for portfolio in DATA['brand_portfolios']:
+        brand_page(portfolio)
     thanks = intro('Thank you', 'Thanks for reaching out.', 'Your enquiry has been submitted. Our team looks forward to helping with your printing requirements.')
     thanks += '<div class="container thanks-actions"><a href="/" class="btn btn-gold">Return Home &rarr;</a><a href="/products" class="text-link">Explore Products &rarr;</a></div>'
     page('/thank-you.html', 'Thank You', 'Thank you for contacting Chemo Graphic International.', thanks, '')
@@ -243,6 +294,9 @@ if __name__ == '__main__':
     product_pages()
     other_pages()
     redirects = ['/images/about/* /public/images/about/:splat 200']
+    for portfolio in DATA['brand_portfolios']:
+        name = portfolio['brand']
+        redirects.extend(f'/{name}-brand{suffix} /brands/{name} 301' for suffix in ['', '/', '.html'])
     for route in PAGES:
         if route in ['/', '/thank-you.html']:
             continue

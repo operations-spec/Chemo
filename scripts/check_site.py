@@ -70,7 +70,8 @@ def check():
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
     for product in DATA['products']:
         route = '/products/' + product['slug']
-        assert route in home and route in overview, f'Product missing from overview: {route}'
+        association_urls = [i.get('url') for c in DATA['categories'] for i in c['items'] if i.get('product_slug') == product['slug'] and i.get('url')]
+        assert route in home and (route in overview or any(url in overview for url in association_urls)), f'Product missing from overview: {route}'
         detail = (ROOT / route[1:] / 'index.html').read_text(encoding='utf-8')
         if product['catalogue']:
             category = next(c for c in DATA['categories'] if c['id'] == product['catalogue'])
@@ -109,6 +110,80 @@ def check():
     assert team.count('class="team-card"') == 2
     for member in DATA['team']:
         assert member['name'] in team and member['designation'] in team
+        assert member['name'] in about and member['designation'] in about
+    assert [(m['name'], m['designation']) for m in DATA['team']] == [
+        ('Kirit Dwarkadas Bhuta', 'Founder | President | Designated Partner'),
+        ('Vivek Bhuta', 'Business Head | Designated Partner')]
+    for category in DATA['categories']:
+        brand_ids = [b['brand'] for b in category['brands']]
+        assert len(brand_ids) == len(set(brand_ids)), 'Duplicate category manufacturer'
+        if category['id'] in ['printing-blankets', 'security-papers-substrates']:
+            assert {'image', 'b4p'} <= set(brand_ids)
+    assert DATA['categories'][1]['name'] == 'Offset Printing Blankets & Accessories'
+    image_page = (ROOT / 'brands/image/index.html').read_text(encoding='utf-8')
+    assert image_page == (ROOT / 'image-brand.html').read_text(encoding='utf-8')
+    assert image_page == (ROOT / 'image-brand/index.html').read_text(encoding='utf-8')
+    assert image_page.count('class="image-family"') == 2
+    assert image_page.count('class="image-product-card"') == 6
+    assert image_page.count('class="image-product-brand"') == 6
+    assert 'View in main catalogue' not in image_page
+    for name in ['Image Sunrise', 'Image Print Master Blue', 'Print Master Green', 'Web Master Green',
+                 'Underlay Blankets', 'Anti Set-Off Spray Powder']:
+        assert name in image_page
+    for name in ['Creasing Matrix', 'Cutting Rules', 'Creasing Rules', 'Flatbed Plotter']:
+        assert name not in image_page
+    die_category = next(c for c in DATA['categories'] if c['id'] == 'die-making-die-cutting-consumables')
+    assert 'image' not in [b['brand'] for b in die_category['brands']]
+    items = {i['name']: i for i in die_category['items']}
+    assert items['Cutting Rules']['manufacturer']['brand'] == 'sigma'
+    assert items['Creasing Rules']['manufacturer']['brand'] == 'sigma'
+    assert items['Flatbed Plotter']['manufacturer']['brand'] == 'macstar'
+    assert items['Die-Cutting Rules']['manufacturer']['brand'] == 'sigma'
+    expected_brand_products = {
+        'sigma': ['Die-Cutting Rules', 'Creasing Rules', 'Cutting Rules'],
+        'macstar': ['Plotter A Series', 'Plotter G Series'],
+        'b4p': ['Autowash Cloth (Dry/Wet)', 'Blanket Bars', 'Cutting Sticks', 'Ink Duct Foil', 'Tesamol Tape', 'Protective Foil']}
+    for brand_id, expected in expected_brand_products.items():
+        source = (ROOT / f'brands/{brand_id}/index.html').read_text(encoding='utf-8')
+        assert source == (ROOT / f'{brand_id}-brand.html').read_text(encoding='utf-8')
+        assert source == (ROOT / f'{brand_id}-brand/index.html').read_text(encoding='utf-8')
+        assert source.count('class="image-product-card"') == len(expected)
+        assert re.findall(r'<h3>(.*?)</h3>', source) == expected
+        assert len(set(expected)) == len(expected)
+        assert f'{DATA["site_url"]}/brands/{brand_id}' in source
+        assert f'/brands/{brand_id}' in home
+    for portfolio in DATA['brand_portfolios']:
+        for family in portfolio['families']:
+            for record in family['products']:
+                if not record.get('category_item'):
+                    continue
+                category = next(c for c in DATA['categories'] if c['id'] == record.get('category', family['category']))
+                item = next(i for i in category['items'] if i['name'] == record['category_item'])
+                assert item['manufacturer']['brand'] == portfolio['brand']
+    flatbed = (ROOT / 'products/flatbed-plotter/index.html').read_text(encoding='utf-8')
+    assert 'Macstar' in flatbed and 'Image product range' not in flatbed
+    brands = {b['id']: b for b in DATA['brands']}
+    assert brands['macstar']['image'] == '/assets/img/Macstar.png'
+    assert brands['ormag']['image'] == '/assets/img/ORMAG_LOGO.avif'
+    assert brands['ormag']['url'] == 'https://www.ormag-spa.it/home-eng'
+    brochure = next(a for a in Document(overview).elements('a') if a.get('class') == 'btn btn-gold brochure-link')
+    assert brochure['href'] == '/assets/img/CGI%20Brochure%202023.pdf' and brochure['target'] == '_blank'
+    assert resolve(brochure['href']).read_bytes().startswith(b'%PDF-')
+    assert 'CLICK HERE TO VIEW OUR BROCHURE' in overview
+    slideshow = next(a for _, a in Document(home).tags if 'data-slides' in a)
+    slides = json.loads(slideshow['data-slides'])
+    assert [s['name'] for s in slides] == [p['name'] for p in DATA['products']]
+    assert all(resolve(s['src']).is_file() for s in slides)
+    assert 'hero-slideshow-toggle' not in home and 'Pause slideshow</button>' not in home
+    assert all(c in home for c in ['hero-playback', 'Previous product image', 'Next product image'])
+    for file, doc in docs.items():
+        text = ' '.join(doc.text)
+        assert not any(old in text for old in ['Proprietor / Chairman', 'M.D.', 'Vivek Kirit Bhuta'])
+        footer = file.read_text(encoding='utf-8').split('<footer', 1)[1]
+        assert 'Image Brand' not in footer and 'Sigma Brand' not in footer
+        for img in doc.elements('img'):
+            if 'Image%20Logo' in img.get('src', ''):
+                assert '/brands/image' in file.read_text(encoding='utf-8')
     home_links = [a['href'] for a in Document(home).elements('a')]
     assert home.count('id="partners"') == 1
     assert all(b['url'] in home_links for b in DATA['brands']), 'Homepage manufacturer missing'

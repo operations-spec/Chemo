@@ -1,4 +1,4 @@
-/* Chemo Graphic International — interactions */
+/* Chemo Graphic International â€” interactions */
 (function () {
     'use strict';
 
@@ -405,5 +405,131 @@
         window.addEventListener('scroll', updateActiveNav, { passive: true });
         window.addEventListener('resize', updateActiveNav);
         updateActiveNav();
+    }
+    /* Catalogue photographs: click/tap toggles playback; arrows preserve that state. */
+    var heroSlideshow = document.querySelector('.hero-slideshow');
+    if (heroSlideshow) {
+        var heroSlides = JSON.parse(heroSlideshow.getAttribute('data-slides'));
+        var heroMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var heroPlayback = heroSlideshow.querySelector('.hero-playback');
+        var heroCaption = heroSlideshow.querySelector('.hero-slide-caption');
+        var heroCurrent = heroSlideshow.querySelector('.hero-slide');
+        var heroIndex = 0;
+        var heroPaused = false;
+        var heroTimer;
+        var heroStarted = 0;
+        var heroRemaining = 5000;
+        var heroGeneration = 0;
+        var heroPhotos = {};
+
+        function heroRunning() {
+            return heroSlides.length > 1 && !heroPaused && !heroMotion.matches && !document.hidden;
+        }
+
+        function prepareHeroSlide(index) {
+            if (heroPhotos[index]) return heroPhotos[index];
+            var photo = new Image();
+            var ready = new Promise(function (resolve) {
+                photo.onload = function () {
+                    if (photo.decode) photo.decode().then(function () { resolve(true); }, function () { resolve(true); });
+                    else resolve(true);
+                };
+                photo.onerror = function () { resolve(false); };
+            });
+            photo.src = heroSlides[index].src;
+            heroPhotos[index] = { photo: photo, ready: ready };
+            return heroPhotos[index];
+        }
+
+        function stopHeroTimer(preserveProgress) {
+            if (heroTimer !== undefined) {
+                if (preserveProgress) heroRemaining = Math.max(0, heroRemaining - (performance.now() - heroStarted));
+                window.clearTimeout(heroTimer);
+                heroTimer = undefined;
+            }
+            heroGeneration += 1;
+        }
+
+        function showHeroSlide(index) {
+            var generation = ++heroGeneration;
+            var prepared = prepareHeroSlide(index);
+            return prepared.ready.then(function (loaded) {
+                if (generation !== heroGeneration) return false;
+                if (loaded) {
+                    var previous = heroCurrent;
+                    var photo = prepared.photo.cloneNode();
+                    photo.className = 'hero-slide';
+                    photo.alt = heroSlides[index].name;
+                    photo.width = 800;
+                    photo.height = 640;
+                    heroSlideshow.insertBefore(photo, heroCaption);
+                    photo.getBoundingClientRect();
+                    photo.classList.add('is-active');
+                    heroCaption.textContent = heroSlides[index].name;
+                    heroCurrent = photo;
+                    heroIndex = index;
+                    window.setTimeout(function () { previous.remove(); }, 850);
+                    prepareHeroSlide((index + 1) % heroSlides.length);
+                    prepareHeroSlide((index + heroSlides.length - 1) % heroSlides.length);
+                }
+                return true;
+            });
+        }
+
+        function scheduleHeroSlide() {
+            if (!heroRunning()) return;
+            heroStarted = performance.now();
+            heroTimer = window.setTimeout(function () {
+                heroTimer = undefined;
+                showHeroSlide((heroIndex + 1) % heroSlides.length).then(function (settled) {
+                    if (settled) {
+                        heroRemaining = 5000;
+                        scheduleHeroSlide();
+                    }
+                });
+            }, heroRemaining);
+        }
+
+        function syncHeroPlayback() {
+            var paused = heroPaused || heroMotion.matches;
+            heroPlayback.setAttribute('aria-pressed', String(paused));
+            heroPlayback.setAttribute('aria-label', heroMotion.matches ? 'Automatic slideshow paused for reduced motion. Use previous and next controls.' : paused ? 'Resume product slideshow' : 'Pause product slideshow');
+            heroSlideshow.setAttribute('data-paused', String(paused));
+        }
+        heroPlayback.addEventListener('click', function () {
+            if (heroMotion.matches) return;
+            stopHeroTimer(true);
+            heroPaused = !(heroPaused || heroMotion.matches);
+            syncHeroPlayback();
+            scheduleHeroSlide();
+        });
+        function navigateHero(direction, event) {
+            event.stopPropagation();
+            stopHeroTimer(false);
+            heroRemaining = 5000;
+            var index = (heroIndex + direction + heroSlides.length) % heroSlides.length;
+            showHeroSlide(index).then(function (settled) { if (settled) scheduleHeroSlide(); });
+        }
+        heroSlideshow.querySelector('.hero-slide-previous').addEventListener('click', function (event) { navigateHero(-1, event); });
+        heroSlideshow.querySelector('.hero-slide-next').addEventListener('click', function (event) { navigateHero(1, event); });
+        heroPlayback.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                navigateHero(event.key === 'ArrowLeft' ? -1 : 1, event);
+            }
+        });
+        heroMotion.addEventListener('change', function () {
+            stopHeroTimer(true);
+            syncHeroPlayback();
+            scheduleHeroSlide();
+        });
+        document.addEventListener('visibilitychange', function () {
+            stopHeroTimer(true);
+            scheduleHeroSlide();
+        });
+        prepareHeroSlide(1 % heroSlides.length);
+        prepareHeroSlide(heroSlides.length - 1);
+        syncHeroPlayback();
+        scheduleHeroSlide();
     }
 })();

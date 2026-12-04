@@ -1023,10 +1023,6 @@ html[data-theme="dark"] .cat-brand-link {
 }
 .cat-item:hover { border-color: rgba(210,174,109,0.5); transform: translateX(4px); }
 .cat-item i { color: var(--gold); font-size: 0.7rem; }
-.cat-product-link { display: block; margin-top: 8px; color: var(--gold-deep); font-size: 0.9rem; }
-.cat-product-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.cat-product-manufacturer { display: block; color: var(--grey); font-size: 0.8rem; }
-
 .cta-banner {
     margin-top: 80px;
     text-align: center;
