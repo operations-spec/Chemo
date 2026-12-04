@@ -253,6 +253,23 @@
         }
     }
     prefillProductEnquiry(new URLSearchParams(window.location.search).get('product'));
+    /* Native catalogue hashes retain browser history and work without JavaScript. */
+    var catalogueHighlightTimer;
+    function highlightCatalogueDestination() {
+        document.querySelectorAll('.catalogue-selected').forEach(function (entry) {
+            entry.classList.remove('catalogue-selected');
+        });
+        clearTimeout(catalogueHighlightTimer);
+        var id;
+        try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (error) { return; }
+        var entry = document.getElementById(id);
+        if (!entry || !entry.matches('.portfolio-category, .portfolio-category .cat-item')) return;
+        entry.classList.add('catalogue-selected');
+        catalogueHighlightTimer = setTimeout(function () { entry.classList.remove('catalogue-selected'); }, 3000);
+    }
+    window.addEventListener('hashchange', highlightCatalogueDestination);
+    window.addEventListener('pageshow', highlightCatalogueDestination);
+    highlightCatalogueDestination();
     document.querySelectorAll('[data-enquiry-product]').forEach(function (link) {
         link.addEventListener('click', function () {
             prefillProductEnquiry(link.getAttribute('data-enquiry-product'));

@@ -10,7 +10,8 @@
       "label": "Blanket",
       "image": "Rubber blanket.png",
       "description": "High-performance offset rubber blankets for commercial, security and web printing applications.",
-      "catalogue": "printing-blankets"
+      "catalogue": "printing-blankets",
+      "catalogue_anchor": "printing-blankets"
     },
     {
       "slug": "blanket-bars",
@@ -19,7 +20,8 @@
       "image": "Bar.png",
       "description": "Blanket bars for your offset printing blanket requirements.",
       "catalogue": null,
-      "manufacturer": "b4p"
+      "manufacturer": "b4p",
+      "catalogue_anchor": "blanket-bars"
     },
     {
       "slug": "underpacking",
@@ -27,7 +29,8 @@
       "label": "Underpacking",
       "image": "Underpacking.png",
       "description": "Calibrated underpacking papers, films, Pre-Spahn sheets, ICP paper and anti-marking film.",
-      "catalogue": "security-papers-substrates"
+      "catalogue": "security-papers-substrates",
+      "catalogue_anchor": "underpacking"
     },
     {
       "slug": "chemicals",
@@ -35,7 +38,8 @@
       "label": "Chemicals",
       "image": "chemicals.png",
       "description": "Fountain solutions, washes, plate care and pressroom consumables for consistent printing.",
-      "catalogue": "press-room-chemistry"
+      "catalogue": "press-room-chemistry",
+      "catalogue_anchor": "press-room-chemicals"
     },
     {
       "slug": "creasing-matrix",
@@ -44,7 +48,8 @@
       "image": "Image/creasing matrix.jpeg",
       "description": "Creasing matrix for die-making and finishing workflows.",
       "catalogue": null,
-      "manufacturer": "image"
+      "manufacturer": "image",
+      "catalogue_anchor": "creasing-matrix"
     },
     {
       "slug": "autowash-cloth",
@@ -53,7 +58,8 @@
       "image": "AWC.png",
       "description": "Auto wash cloth for pressroom cleaning and maintenance.",
       "catalogue": null,
-      "manufacturer": "b4p"
+      "manufacturer": "b4p",
+      "catalogue_anchor": "autowash-cloth"
     },
     {
       "slug": "die-punching-rule",
@@ -61,7 +67,8 @@
       "label": "Die Punching Rule",
       "image": "Sigma/Cutting rule.png",
       "description": "Cutting and creasing rules, materials and accessories for die-making and finishing.",
-      "catalogue": "die-making-die-cutting-consumables"
+      "catalogue": "die-making-die-cutting-consumables",
+      "catalogue_anchor": "die-punching-rule"
     },
     {
       "slug": "flatbed-plotter",
@@ -70,7 +77,8 @@
       "image": "Flatbed Plotter.png",
       "description": "Blanket cutting flatbed plotters, supplied through Macstar.",
       "catalogue": null,
-      "manufacturer": "macstar"
+      "manufacturer": "macstar",
+      "catalogue_anchor": "flatbed-plotter"
     },
     {
       "slug": "litho-perf",
@@ -78,7 +86,8 @@
       "label": "Litho Perf",
       "image": "Litho Perf.png",
       "description": "Litho Perf for your printing and finishing requirements.",
-      "catalogue": null
+      "catalogue": null,
+      "catalogue_anchor": "litho-perf"
     },
     {
       "slug": "cutting-sticks",
@@ -87,7 +96,8 @@
       "image": "Cutting Sticks.png",
       "description": "Cutting sticks for cutting and finishing workflows.",
       "catalogue": null,
-      "manufacturer": "b4p"
+      "manufacturer": "b4p",
+      "catalogue_anchor": "cutting-sticks"
     },
     {
       "slug": "sponges",
@@ -95,7 +105,18 @@
       "label": "Sponges",
       "image": "Sponges.png",
       "description": "Sponges for pressroom cleaning and maintenance.",
-      "catalogue": null
+      "catalogue": null,
+      "catalogue_anchor": "sponges"
+    },
+    {
+      "slug": "anti-set-off-spray-powder",
+      "name": "Anti Set-Off Spray Powder",
+      "label": "Anti Set-Off Spray Powder",
+      "image": "Image/Anti Setoff.png",
+      "description": "Anti set-off spray powder for offset printing.",
+      "catalogue": null,
+      "manufacturer": "image",
+      "catalogue_anchor": "anti-set-off-spray-powder"
     }
   ],
   "team": [
@@ -312,28 +333,32 @@
         },
         {
           "name": "Sponges",
-          "product_slug": "sponges"
+          "product_slug": "sponges",
+          "anchor": "sponges"
         },
         {
           "name": "Autowash Cloth (Dry/Wet)",
           "product_slug": "autowash-cloth",
           "manufacturer": {
             "brand": "b4p"
-          }
+          },
+          "anchor": "autowash-cloth"
         },
         {
-          "name": "Anti Set-off Spray Powder",
+          "name": "Anti Set-Off Spray Powder",
           "manufacturer": {
             "brand": "image"
           },
-          "image": "Image/Anti Setoff.png"
+          "product_slug": "anti-set-off-spray-powder",
+          "anchor": "anti-set-off-spray-powder"
         },
         {
           "name": "UV & Conventional Coatings"
         },
         {
-          "name": "Press Room Consumables",
-          "product_slug": "chemicals"
+          "name": "Press Room Chemicals",
+          "product_slug": "chemicals",
+          "anchor": "press-room-chemicals"
         },
         {
           "name": "Ink Duct Foil",
@@ -393,7 +418,8 @@
           "product_slug": "blanket-bars",
           "manufacturer": {
             "brand": "b4p"
-          }
+          },
+          "anchor": "blanket-bars"
         },
         {
           "name": "Conventional Printing",
@@ -509,7 +535,8 @@
           "manufacturer": {
             "brand": "eggen-chemicals",
             "name": "Eggen Calibrated Underpacking Paper"
-          }
+          },
+          "anchor": "underpacking"
         },
         {
           "name": "Calibrated Underpacking Film",
@@ -540,7 +567,7 @@
     },
     {
       "id": "die-making-die-cutting-consumables",
-      "name": "Die-Making & Die-Cutting Consumables",
+      "name": "Die-Making & Die-Cutting Essentials",
       "icon": "fa-solid fa-gears",
       "brands": [
         {
@@ -581,7 +608,8 @@
         },
         {
           "name": "Die Punching Rule",
-          "product_slug": "die-punching-rule"
+          "product_slug": "die-punching-rule",
+          "anchor": "die-punching-rule"
         },
         {
           "name": "Flatbed Plotter",
@@ -589,18 +617,21 @@
           "manufacturer": {
             "brand": "macstar"
           },
-          "url": "/brands/macstar#plotters"
+          "url": "/brands/macstar#plotters",
+          "anchor": "flatbed-plotter"
         },
         {
           "name": "Litho Perf",
-          "product_slug": "litho-perf"
+          "product_slug": "litho-perf",
+          "anchor": "litho-perf"
         },
         {
           "name": "Cutting Sticks",
           "product_slug": "cutting-sticks",
           "manufacturer": {
             "brand": "b4p"
-          }
+          },
+          "anchor": "cutting-sticks"
         },
         {
           "name": "Die Boards",
@@ -610,9 +641,10 @@
           "name": "Ejection Rubber"
         },
         {
-          "name": "Matrix & Counter Materials",
+          "name": "Creasing Matrix",
           "product_slug": "creasing-matrix",
-          "show_in_portfolio": false
+          "show_in_portfolio": true,
+          "anchor": "creasing-matrix"
         },
         {
           "name": "Die-Cutting Accessories",
@@ -646,19 +678,6 @@
     }
   ],
   "brochure": "/assets/img/CGI Brochure 2023.pdf",
-  "hero_slides": [
-    "blankets",
-    "blanket-bars",
-    "underpacking",
-    "chemicals",
-    "creasing-matrix",
-    "autowash-cloth",
-    "die-punching-rule",
-    "flatbed-plotter",
-    "litho-perf",
-    "cutting-sticks",
-    "sponges"
-  ],
   "brand_portfolios": [
     {
       "brand": "image",
@@ -712,7 +731,7 @@
           "category": "press-room-chemistry",
           "products": [
             {
-              "category_item": "Anti Set-off Spray Powder",
+              "category_item": "Anti Set-Off Spray Powder",
               "display_name": "Anti Set-Off Spray Powder"
             }
           ]
@@ -818,6 +837,5 @@
         }
       ]
     }
-  ],
-  "hero_include_catalogue_images": true
+  ]
 }

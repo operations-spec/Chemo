@@ -13,7 +13,7 @@ Inspired by the layout/content of [moneda-tech.com](http://moneda-tech.com) and
 ```
 index.html                 Generated homepage
 about/                     Company story and team
-products/                  Product overview and eleven product pages
+products/                  Product overview and twelve product pages
 brands/                    IMAGE, Sigma, Macstar and B4P portfolios
 thank-you.html             Netlify form confirmation
 site/                      Editable data, content and shared templates
@@ -42,7 +42,7 @@ python scripts/build_site.py
 - Manufacturer cards and category-logo rows are generated from the same `brands` records in `site/data.json`. Category association URLs preserve the existing manufacturer destinations.
 - `assets/css/style.css`: shared theme, responsive layouts and components in one stylesheet.
 
-The build writes the homepage, About, Team, the category-based Products portfolio, eleven product pages,
+The build writes the homepage, About, Team, the category-based Products portfolio, twelve product pages,
 the existing brand pages and thank-you page. It also updates Netlify `_redirects`,
 `sitemap.xml` and `robots.txt`. Each route has one canonical HTML file. `/products` uses `products/index.html`.
 
@@ -51,12 +51,13 @@ the existing brand pages and thank-you page. It also updates Netlify `_redirects
 Add your photograph under `assets/img/`, set `hero_image` in `site/data.json` to its
 root-relative path (for example `/assets/img/home-hero.jpg`), set `hero_image_alt`,
 and run the build. An empty `hero_image` uses the configured slideshow.
-The homepage now defaults to a product slideshow using `hero_slides`, an ordered array
-of product slugs referencing the existing catalogue photos. Set `hero_image` to use a
-single photograph instead. `hero_include_catalogue_images` adds the unique mapped
-brand and visible category photographs after the main product slides. To restore the
-abstract placeholder, empty `hero_image` and `hero_slides` and disable
-`hero_include_catalogue_images`. The container dimensions stay fixed and images use
+The homepage slideshow and Product Range cards share `HOME_PRODUCTS`, derived from
+`products` in `site/data.json` (records with `show_on_homepage: false` are excluded).
+No brand-gallery or category-only photos are appended. Each product's `catalogue_anchor`
+links its homepage card to `/products/#...`; matching category item `anchor` values
+identify individual entries, while Printing Blankets uses its existing category ID.
+The shared list includes Anti Set-Off Spray Powder. Set `hero_image` for a single
+photograph override. Container dimensions stay fixed and images use
 `object-fit: cover`. Slides advance every three seconds with a 260 ms fade, preload adjacent photos, pause while
 the document is hidden, and stay static for reduced-motion visitors. Click/tap the image to pause or resume, preserving its remaining timer. Previous/next
 arrows reset the timer without changing playback state. The image area is a native

@@ -740,7 +740,7 @@ html[data-theme="dark"] .multipage { --page-ivory: #111113; }
 .hero-slides-frame { position: absolute; inset: 0; overflow: hidden; }
 .hero-slideshow .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; opacity: 0; transition: opacity 0.26s ease-out; }
 .hero-slideshow .hero-slide.is-active { opacity: 1; }
-.hero-slide-caption { position: absolute; z-index: 2; bottom: 24px; left: 24px; max-width: calc(100% - 154px); padding: 0; border: 0; border-radius: 0; background: transparent; color: #fff; font-size: clamp(1.2rem, 2vw, 1.7rem); font-weight: 500; line-height: 1.25; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; }
+.hero-slide-caption { position: absolute; z-index: 2; top: 24px; left: 24px; max-width: calc(100% - 48px); padding: 0; border: 0; border-radius: 0; background: transparent; color: #fff; font-size: clamp(1.2rem, 2vw, 1.7rem); font-weight: 500; line-height: 1.25; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; }
 .hero-playback { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; border: 0; background: transparent; cursor: pointer; border-radius: inherit; touch-action: pan-y; }
 .multipage .hero-playback:focus-visible { outline-offset: -5px; }
 .hero-slide-controls { position: absolute; z-index: 3; right: 16px; bottom: 16px; display: flex; gap: 8px; }
@@ -968,10 +968,8 @@ html[data-theme="dark"] .consolidated-footer .field textarea:focus { border-colo
 .image-brand-hero p:not(.section-eyebrow) { max-width: 58ch; line-height: 1.75; }
 .image-brand-hero-photo { border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--surface); box-shadow: 0 18px 40px rgba(0,0,0,0.08); }
 .image-brand-hero-photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
-.image-brand-hero-photo > span { display: block; padding: 16px 22px; font-size: 0.8rem; color: var(--grey-light); border-top: 1px solid var(--border); }
 .image-brand-hero-photo .hero-slides-frame { position: relative; inset: auto; aspect-ratio: 4 / 3; background: var(--surface-2); }
 .image-brand-hero-photo .hero-slide { object-fit: contain; }
-.image-brand-hero-photo .hero-slide-caption { position: static; max-width: none; margin: 0; padding: 16px 22px; border-radius: 0; background: var(--surface); color: var(--white); font-size: 0.9rem; font-weight: 400; text-shadow: none; }
 html[data-theme="dark"] .image-brand-hero-photo,
 html[data-theme="dark"] .image-product-card { box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
 html[data-theme="dark"] .home-customers .customer-card { background: var(--surface-2); border-color: var(--border); }
@@ -1021,3 +1019,14 @@ html[data-theme="dark"] .home-partners .partner-logo-wrap-light { background: va
 .image-photo-placeholder > span { color: var(--gold-deep); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.22em; }
 .image-photo-placeholder > p { font-family: var(--font-head); color: var(--white); font-size: 1.8rem; line-height: 1.1; margin: 14px 0; }
 .image-photo-placeholder small { color: var(--grey-light); font-size: 0.8rem; }
+
+/* Catalogue destinations leave room for the sticky navigation. */
+.portfolio-category .cat-item[id], .multipage .portfolio-category[id] { scroll-margin-top: 120px; }
+.catalogue-selected { animation: catalogue-highlight 3s ease-out; }
+@keyframes catalogue-highlight {
+    0%, 55% { outline: 2px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 5px var(--gold-soft); }
+    100% { outline: 2px solid transparent; outline-offset: 3px; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .catalogue-selected { outline: 2px solid var(--gold); outline-offset: 3px; }
+}

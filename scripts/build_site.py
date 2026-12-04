@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "site"
 DATA = json.loads((SOURCE / "data.json").read_text(encoding="utf-8"))
 PRODUCTS = DATA["products"]
+HOME_PRODUCTS = [product for product in PRODUCTS if product.get('show_on_homepage', True)]
 BRANDS = {brand['id']: brand for brand in DATA['brands']}
 CATEGORIES = DATA['categories']
 PAGES = []
@@ -138,7 +139,8 @@ def portfolio_category(category):
         url = item.get('url') or ('/products/' + item['product_slug'] if item.get('product_slug') else '#site-footer')
         enquiry = '' if item.get('product_slug') or item.get('url') else f' data-enquiry-product="{escape(item["name"], quote=True)}"'
         bullet = '<i class="fa-solid fa-circle" aria-hidden="true"></i>'
-        items.append(f'<a href="{url}"{enquiry} class="cat-item">{bullet}<span>{name}</span></a>')
+        ident = f' id="{item["anchor"]}" tabindex="0"' if item.get('anchor') else ''
+        items.append(f'<a href="{url}"{enquiry} class="cat-item"{ident}>{bullet}<span>{name}</span></a>')
     return f'''<section class="cat-block portfolio-category" id="{category['id']}" aria-labelledby="title-{category['id']}">
         <div class="cat-head"><div class="cat-title"><i class="{category['icon']}" aria-hidden="true"></i><h2 id="title-{category['id']}">{escape(category['name'])}</h2></div>
         <div class="cat-brand-links" aria-label="{escape(category['name'])} manufacturers">{''.join(logos)}</div></div>
@@ -154,7 +156,8 @@ def cards(products=PRODUCTS, compact=False):
         image = asset('/assets/img/' + p['image'])
         description = '' if compact else f'<p>{escape(p["description"])}</p><span class="catalog-link">View Product {arrow()}</span>'
         name = p['label'] if compact else p['name']
-        output.append(f'''<article class="catalog-card"{ident}><a href="/products/{p['slug']}">
+        destination = '/products/#' + p['catalogue_anchor'] if compact else '/products/' + p['slug']
+        output.append(f'''<article class="catalog-card"{ident}><a href="{destination}">
             <div class="catalog-image"><img src="{image}" alt="{escape(p['name'])}" width="640" height="440" loading="lazy" /></div>
             <div class="catalog-copy"><h3>{escape(name)} {arrow() if compact else ''}</h3>{description}</div></a></article>''')
     return ''.join(output)
@@ -174,16 +177,7 @@ def slideshow(slides, visual_class, label):
 def home():
     image = DATA['hero_image'] or DATA['hero_placeholder']
     alt = DATA['hero_image_alt'] if DATA['hero_image'] else 'Abstract champagne-gold panels; hero photograph placeholder'
-    slides = [next(p for p in PRODUCTS if p['slug'] == slug) for slug in DATA.get('hero_slides', [])]
-    if DATA.get('hero_include_catalogue_images'):
-        seen = {p['image'] for p in slides}
-        candidates = [resolve_brand_product(portfolio, family, record)
-                      for portfolio in DATA['brand_portfolios'] for family in portfolio['families'] for record in family['products']]
-        candidates += [item for category in CATEGORIES for item in category['items'] if item.get('show_in_portfolio', True)]
-        for product in candidates:
-            if product.get('image') and product['image'] not in seen:
-                slides.append(product)
-                seen.add(product['image'])
+    slides = HOME_PRODUCTS
     if slides and not DATA['hero_image']:
         visual = slideshow(slides, 'mp-hero-visual', 'Our product photographs')
     else:
@@ -197,7 +191,7 @@ def home():
         {visual}
     </div></section>'''
     introduction = '''<section class="home-intro"><div class="container intro-grid"><div><p class="section-eyebrow">Chemo Graphic International</p><h2>A lasting partnership.<br />A consistent impression.</h2></div><div><p>Since 1976, our journey has been shaped by a belief in quality, trusted relationships and service to the printing industry.</p><p>We supply offset printing consumables, pressroom chemistry, blankets, underpacking and related equipment for commercial, security and currency document printing.</p><a href="/about" class="text-link">Discover our story &rarr;</a></div></div></section>'''
-    product_range = f'''<section class="home-range"><div class="container"><div class="section-heading-row"><div><p class="section-eyebrow">Our Product Range</p><h2>Wide Range of Printing &amp; Pressroom Solutions</h2></div><a href="/products" class="text-link">Explore the range &rarr;</a></div><div class="home-product-grid">{cards(compact=True)}</div></div></section>'''
+    product_range = f'''<section class="home-range"><div class="container"><div class="section-heading-row"><div><p class="section-eyebrow">Our Product Range</p><h2>Wide Range of Printing &amp; Pressroom Solutions</h2></div><a href="/products" class="text-link">Explore the range &rarr;</a></div><div class="home-product-grid">{cards(HOME_PRODUCTS, compact=True)}</div></div></section>'''
     customer = '<div class="container home-customers">' + read('content/customers.html') + '</div>'
     preview = '<section class="home-partners" id="partners" aria-labelledby="partnersTitle"><div class="container"><div class="section-heading-row"><div><p class="section-eyebrow">Our partners</p><h2 id="partnersTitle">Partnerships built on trust.</h2></div></div><div class="partner-grid">' + partner_cards() + '</div></div></section>'
     why = '''<section class="why-section"><div class="container"><p class="section-eyebrow">Why choose Chemo Graphic International</p><h2>Committed to every impression.</h2><div class="why-grid">

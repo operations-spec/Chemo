@@ -76,13 +76,14 @@ def check():
 
     assert not (ROOT / 'products.html').exists(), 'Duplicate Products output returned'
     overview = (ROOT / 'products/index.html').read_text(encoding='utf-8')
-    assert len(pages) == 20, 'Expected one HTML file per canonical page'
+    assert len(pages) == 9 + len(DATA['products']), 'Expected one HTML file per canonical page'
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
     for product in DATA['products']:
         route = '/products/' + product['slug']
         visible_items = [i for c in DATA['categories'] for i in c['items'] if i.get('product_slug') == product['slug'] and i.get('show_in_portfolio', True)]
         association_urls = [i.get('url') or route for i in visible_items]
-        assert route in home, f'Product missing from homepage: {route}'
+        if product.get('show_on_homepage', True):
+            assert '/products/#' + product['catalogue_anchor'] in home, f'Product anchor missing from homepage: {route}'
         if visible_items:
             assert any(url in overview for url in association_urls), f'Product missing from overview: {route}'
         detail = (ROOT / route[1:] / 'index.html').read_text(encoding='utf-8')
@@ -206,8 +207,17 @@ def check():
     assert 'CLICK HERE TO VIEW OUR BROCHURE' in overview
     slideshow = next(a for _, a in Document(home).tags if 'data-slides' in a)
     slides = json.loads(slideshow['data-slides'])
-    assert [s['name'] for s in slides[:len(DATA['products'])]] == [p['name'] for p in DATA['products']]
-    assert len(slides) > len(DATA['products']), 'Brand photographs missing from homepage slideshow'
+    home_products = [p for p in DATA['products'] if p.get('show_on_homepage', True)]
+    assert [s['name'] for s in slides] == [p['name'] for p in home_products]
+    assert len(slides) == len(home_products), 'Homepage slideshow must match the Product Range exactly'
+    from urllib.parse import quote
+    assert [s['src'] for s in slides] == [quote('/assets/img/' + p['image'], safe='/') for p in home_products]
+    assert len({p['slug'] for p in DATA['products']}) == len(DATA['products'])
+    overview_ids = {a.get('id') for _, a in Document(overview).tags}
+    assert all(p['catalogue_anchor'] in overview_ids for p in DATA['products'])
+    range_markup = home.split('<div class="home-product-grid">', 1)[1].split('</section>', 1)[0]
+    assert [a['href'] for a in Document(range_markup).elements('a')] == ['/products/#' + p['catalogue_anchor'] for p in home_products]
+    assert die_category['name'] == 'Die-Making & Die-Cutting Essentials'
     assert all(resolve(s['src']).is_file() for s in slides)
     local_images = {i['src'] for doc in docs.values() for i in doc.elements('img') if i.get('src', '').startswith('/')}
     local_images.update(s['src'] for s in slides)
@@ -216,7 +226,6 @@ def check():
         settings = next(a for _, a in brand_doc.tags if 'data-slides' in a)
         brand_slides = json.loads(settings['data-slides'])
         assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families'])
-        assert {s['src'] for s in brand_slides} <= {s['src'] for s in slides}, 'Brand photo omitted from homepage slideshow'
         local_images.update(s['src'] for s in brand_slides)
     for path in local_images:
         check_image_path(path)
@@ -243,7 +252,7 @@ def check():
         styles = [a['href'] for a in doc.elements('link') if a.get('rel') == 'stylesheet' and a.get('href', '').startswith('/')]
         assert styles == ['/assets/css/style.css'], 'More than one local stylesheet returned'
     print(f'PASS: {len(pages)} HTML entrypoints, all local routes/assets, headings, metadata and external-link attributes.')
-    print('PASS: eleven products, original catalogue and story content, two correct team profiles, homepage manufacturer links and shared Netlify contact forms.')
+    print('PASS: twelve products, original catalogue and story content, two correct team profiles, homepage manufacturer links and shared Netlify contact forms.')
 
 
 if __name__ == '__main__':
