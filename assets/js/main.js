@@ -172,62 +172,9 @@
         });
     }
 
-    /* About Us is a direct route plus a separate two-link disclosure. */
-    var aboutMenuToggle = document.getElementById('aboutMenuToggle');
-    var aboutMenu = document.getElementById('aboutMenu');
-    var aboutNavigation = document.querySelector('.nav-about');
-    var aboutPinned = false;
-    function showAboutMenu() {
-        if (!aboutMenu) return;
-        aboutMenu.hidden = false;
-        aboutMenuToggle.setAttribute('aria-expanded', 'true');
-    }
-    function closeAboutMenu() {
-        if (!aboutMenu) return;
-        aboutMenu.hidden = true;
-        aboutMenuToggle.setAttribute('aria-expanded', 'false');
-        aboutPinned = false;
-    }
-    if (aboutMenuToggle && aboutMenu && aboutNavigation) {
-        aboutMenuToggle.addEventListener('click', function () {
-            if (!aboutMenu.hidden && aboutPinned) closeAboutMenu();
-            else {
-                aboutPinned = true;
-                showAboutMenu();
-            }
-        });
-        aboutNavigation.addEventListener('pointerenter', function (event) {
-            if (event.pointerType === 'mouse' && !mobileNavigation.matches) showAboutMenu();
-        });
-        aboutNavigation.addEventListener('pointerleave', function (event) {
-            if (event.pointerType === 'mouse' && !aboutPinned && !aboutNavigation.contains(document.activeElement)) closeAboutMenu();
-        });
-        aboutNavigation.addEventListener('focusout', function (event) {
-            if (!aboutNavigation.contains(event.relatedTarget)) closeAboutMenu();
-        });
-        aboutNavigation.addEventListener('keydown', function (event) {
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault();
-                showAboutMenu();
-                var options = Array.prototype.slice.call(aboutMenu.querySelectorAll('a'));
-                var currentOption = options.indexOf(document.activeElement);
-                var nextOption = currentOption < 0 ? (event.key === 'ArrowDown' ? 0 : options.length - 1) : (currentOption + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
-                options[nextOption].focus();
-            }
-        });
-        aboutMenu.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', closeAboutMenu);
-        });
-        document.addEventListener('click', function (event) {
-            if (!event.target.closest('.nav-about')) closeAboutMenu();
-        });
-    }
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return;
-        if (aboutMenu && !aboutMenu.hidden) {
-            closeAboutMenu();
-            aboutMenuToggle.focus();
-        } else if (nav && nav.classList.contains('open')) {
+        if (nav && nav.classList.contains('open')) {
             nav.classList.remove('open');
             toggle.classList.remove('open');
             toggle.setAttribute('aria-expanded', 'false');
@@ -263,7 +210,20 @@
         var id;
         try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (error) { return; }
         var entry = document.getElementById(id);
-        if (!entry || !entry.matches('.portfolio-category, .portfolio-category .cat-item')) return;
+        if (entry && entry.matches('.brand-catalogue-anchor')) {
+            var brand = entry.closest('.brand-box');
+            if (!brand.classList.contains('is-open')) brand.querySelector('[data-brand-toggle]').click();
+            brand.classList.add('catalogue-selected');
+            requestAnimationFrame(function () { brand.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+            catalogueHighlightTimer = setTimeout(function () { brand.classList.remove('catalogue-selected'); }, 3000);
+            return;
+        }
+        if (!entry || !entry.matches('.portfolio-category, .portfolio-category .cat-item, .cat-product-group')) return;
+        var catalogue = entry.closest('.catalogue-reference');
+        if (catalogue && !catalogue.open) {
+            catalogue.open = true;
+            requestAnimationFrame(function () { entry.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        }
         entry.classList.add('catalogue-selected');
         catalogueHighlightTimer = setTimeout(function () { entry.classList.remove('catalogue-selected'); }, 3000);
     }

@@ -42,7 +42,7 @@ python scripts/build_site.py
 - Manufacturer cards and category-logo rows are generated from the same `brands` records in `site/data.json`. Category association URLs preserve the existing manufacturer destinations.
 - `assets/css/style.css`: shared theme, responsive layouts and components in one stylesheet.
 
-The build writes the homepage, About, Team, the category-based Products portfolio, thirteen product pages,
+The build writes the homepage, Know Us with its Team section, the Products-by-Brand browser, thirteen product pages,
 the existing brand pages and thank-you page. It also updates Netlify `_redirects`,
 `sitemap.xml` and `robots.txt`. Each route has one canonical HTML file. `/products` uses `products/index.html`.
 
@@ -51,13 +51,20 @@ the existing brand pages and thank-you page. It also updates Netlify `_redirects
 Add your photograph under `assets/img/`, set `hero_image` in `site/data.json` to its
 root-relative path (for example `/assets/img/home-hero.jpg`), set `hero_image_alt`,
 and run the build. An empty `hero_image` uses the configured slideshow.
-The homepage slideshow and Product Range cards share `HOME_PRODUCTS`, derived from
-`products` in `site/data.json` (records with `show_on_homepage: false` are excluded).
-No brand-gallery or category-only photos are appended. Each product's `catalogue_anchor`
-links its homepage card to `/products/#...`; matching category item `anchor` values
-identify individual entries, while Printing Blankets uses its existing category ID.
-The shared list includes Anti Set-Off Spray Powder. Set `hero_image` for a single
-photograph override. Container dimensions stay fixed and images use
+The homepage cards use `homepage_products()`, resolving `homepage_product_ids` from
+existing catalogue records in `site/data.json`, including Ejection Rubber and Roller Maintenance Products.
+Flatbed Plotter is immediately before Creasing Matrix. Each `catalogue_anchor` links a
+card to `/products/#...`.
+
+The hero uses `consolidated_product_slides()`: active root products, visible category
+items and groups, and active brand-family products. Stable product IDs deduplicate
+placements rather than filenames; two distinct green blankets remain separate even
+though they share `PMGR.png`. Category links to an existing `product_slug` share that
+product identity unless an explicit separate ID represents a distinct product.
+The homepage hero includes only records with product photographs; entries without photos
+remain in the catalogue but are excluded from that slideshow. New photographed data entries
+join after the next build. Use `enabled: false` or `published: false` to omit an ID.
+Set `hero_image` for a single photograph override. Images use
 `object-fit: cover`. Slides advance every three seconds with a 260 ms fade, preload adjacent photos, pause while
 the document is hidden, and stay static for reduced-motion visitors. Click/tap the image to pause or resume, preserving its remaining timer. Previous/next
 arrows reset the timer without changing playback state. The image area is a native
@@ -113,7 +120,7 @@ retains Netlify Forms attributes and its `/thank-you.html` success destination.
 Partners lives only at `/#partners`. Contact links target `#site-footer` on the
 current page. There are no standalone Partners or Contact pages. Product links
 without a dedicated detail page scroll to the footer and prefill Product of interest.
-The header contains Home, About Us (with About Us / Meet Our Team dropdown),
+The header contains Home, Know Us (direct to `/about`),
 Products (direct link), Contact, and the theme toggle. Partners remains linked in
 the footer and displayed on the homepage, with no header tab.
 
@@ -173,8 +180,8 @@ Homepage and brand heroes use the same slideshow renderer and controller. Each
 brand slideshow resolves photos and names from its product-family records; changing
 a card photo updates that brand's slideshow as well. Both Print Master Green and
 Web Master Green remain separate slides with the approved shared PMGR photograph.
-The homepage slideshow uses exactly the same records as the homepage Product Range.
-Unreferenced brand photographs are not added to it.
+The homepage slideshow includes all active catalogue and brand products, deduplicated
+by product ID. Unreferenced files in asset folders are not scanned or published.
 
 Brand identity headings contain only the logo image, with the actual brand name
 in its accessible alternative text, breadcrumbs and page metadata. The transparent
@@ -204,7 +211,7 @@ are decoded asynchronously before display, with neighbouring slides preloaded.
 ### Maintaining the team directory
 
 Edit `site/data/team.json`. Its `teamMembers` array is fetched at `/site/data/team.json`
-on every Team page load with caching disabled. Add a member object with a unique `id`,
+on every Know Us page load with caching disabled, in its `/about#team` section. Add a member object with a unique `id`,
 `name`, `designation`, root-relative `photo` path, `enabled: true` and numeric `order`.
 Change `designation` to update a role, or `photo` to replace a portrait. Keep filenames
 and folder case exact. Missing/failed photos show initials. Set `enabled: false` to hide
@@ -213,6 +220,16 @@ omitted; missing order sorts last. No HTML/CSS/JavaScript edits or HTML rebuild 
 for member changes. Upload the updated JSON and photo with the normal site publication;
 local edits cannot change an already published Netlify site until uploaded.
 
+Each member's `supportAreas` array controls the informational icons below their
+designation, for example `["product-knowledge", "product-support"]`. Use one or
+multiple IDs, including any combination of the available areas. The ordered top-level `supportAreas` configuration
+is the single source for both the card icons and Support Areas Index:
+`product-knowledge` (PK.png), `application-knowhow` (AK.png), `product-support`
+(PS.png), `client-development` (CD.png), `accounts` (AC.png), `customer-support`
+(CS.png), and `logistics` (LG.png). Unknown or duplicate assignments are
+ignored; empty assignments show no icon row. These public support indicators do
+not affect permissions or job designations.
+
 ### Office QR and Conti MBB
 
 The supplied `assets/img/Chemo Map.png` is a valid QR code and is reused unchanged.
@@ -220,8 +237,7 @@ Its decoded destination is
 `https://maps.google.com/maps?ll=19.137379,72.853657&z=15&t=m&hl=en-US&gl=US&mapclient=embed&cid=8531882542605945537`.
 The former footer map embed's Google response identified the same CID as CHEMO GRAPHIC
 INTERNATIONAL at High Tech Industrial Centre, Jogeshwari East. The footer location block
-contains the QR, SCAN FOR DIRECTIONS and supporting text alongside the Google Maps
-preview; the contact address remains in Get in Touch. The QR is clickable and has a white quiet border in both themes.
+contains the QR, SCAN FOR DIRECTIONS and supporting text alongside the Google Maps preview; the contact address remains in Get in Touch. The QR is clickable and has a white quiet border in both themes.
 
 Conti MBB has one product record in `site/data.json`, referenced from the blanket
 category by `product_slug`. Its catalogue anchor is `conti-mbb-kba-genius`.
@@ -230,15 +246,86 @@ main catalogue thumbnail and detail page. Update the product record's `image` fi
 
 ### Homepage Product Range and staff cards
 
-The homepage uses thirteen equal-width ivory cards, five per row on large desktops,
+The homepage uses fifteen equal-width ivory cards, five per row on large desktops,
 three on tablets, two on wider phones, and one below 480px. Incomplete rows are centred
 without growing the last card. Every photograph uses 4:3 cover framing. Caption areas
 use shared heights and serif names with a gold arrow. Dark mode uses the themed ivory
-surface equivalent. Homepage destinations and the hero slideshow still share the same
-product records, including `Conti MBB.png` and `Image/Anti Setoff.png`.
+surface equivalent. Homepage destinations use stable catalogue anchors. The full-portfolio
+hero also includes brand-only records, while sharing root photos such as `Conti MBB.png`.
 
-The Team page uses portrait cards in three/two/one columns. Its six initial members
+The team section uses portrait cards in three/two/one columns. Its six initial members
 have intentionally empty photo values: add each correctly identified portrait path to
 `site/data/team.json` when available. Initials fill missing-photo frames. Kirit and Vivek
 remain in Our Journey; their story content and photographs are independent of this
 staff directory.
+
+### Current catalogue and Know Us updates
+
+Ejection Rubber uses `Image/Ejection Rubber.png`, is associated with IMAGE, and sits
+beside Creasing Matrix in its Creasing Matrix & Accessories family. Roller Maintenance
+Products uses `Roller maintainance products.png` and groups the existing Blanket & Roller
+Washes and Maintenance Solutions entries under Press Room Consumables. These products
+are not copied into separate records for the slideshow.
+
+EGGEN is displayed as Eggen - OEM Approved and links to
+`https://www.eggen.de/sheetfed-offset.html`. POLICROM uses `Policrom.jpg` and links to
+`https://policrom.it/en/products/calibrated-pet/`, with no inferred product association.
+
+The six-member JSON directory is directly after Our Journey on `/about#team`. Portrait
+frames are 96 x 120 px, above each member's name and designation, in three/two/one-column
+cards. Existing leadership story and photographs remain independent of employee data.
+`/about/team`, `/about/team/` and `/about/team/index.html` redirect to `/about#team` through
+Netlify 301 rules. A redirect-only HTML file supports ordinary local static servers too;
+the old route is not a separate content page or sitemap entry.
+
+### Products by Brand
+
+`/products` renders one compact article box per `brands` record. The builder's
+`brand_browser_data()` resolves existing brand-family references and canonical category/
+root-product manufacturer associations. Brand descriptions, display labels, group labels
+and optional group order live on each brand record in `site/data.json`; product records
+are not duplicated in a separate UI array. Adding a canonical product association updates
+its brand section on the next build. Shared product IDs prevent repeated products within
+a brand.
+
+`assets/js/brand-browser.js` uses one `activeBrandId` to keep one brand expanded. Boxes
+never move, change grid columns or get reinserted into the DOM. Each panel expands vertically
+below its own header; header and chevron buttons share aria-expanded/aria-controls state.
+Keyboard activation, separate Collapse controls and reduced motion are supported. Product
+entries are text-only rows; photographs remain in the catalogue data for other pages.
+Category buttons reveal/hide products independently. Longer categories preview two products
+(three for IMAGE Blankets & Underlay), with View More linking to the existing full listing.
+View Brand is always visible in the header beside a separate 44px chevron button and remains
+a normal link to the configured internal page or official external website. External
+links use new tabs and noopener/noreferrer. No modal or new brand route was added.
+
+The full category catalogue remains in a collapsed disclosure below the brand grid so
+existing homepage product anchors and bookmarks keep working. Hash navigation opens the
+disclosure before scrolling to and highlighting its target. Product details and enquiry
+prefill remain available through their original links.
+
+The supplied M-Tech examples, M-Pack Underpacking, M3Z Underpacking and Sava examples are
+canonical category entries. Active Prime and Sava Privilege Topaz are additional verified
+manufacturer products, allowing genuine two-product previews plus full-range links:
+- https://www.moneda-tech.com/sheetfed-blankets
+- https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/sava
+
+Sava uses the manufacturer's spelling, Privilege. No unrelated photographs or new technical
+claims were added for these examples. Brands without confirmed product associations retain
+their logo, official View Brand link and an enquiry action; the UI does not infer products
+from a manufacturer logo merely appearing in a category.
+
+The previous accordion moved the selected element to its row start and applied a full-row
+grid span. Those operations have been removed. Switching brands now changes only selection,
+ARIA state, visibility and vertical panel height; the original manufacturer order and each
+box's horizontal grid position stay fixed. Header actions wrap naturally in narrow boxes.
+
+### Confirmed manufacturer ranges
+
+The shared catalogue associates Strip Plate with Strip Plate, Spot Coating Plate and
+Coating Blanket; Pavan with Superpack Underpacking Material; Eggen with Pressroom Chemicals;
+Thompson-Boyd with Litho Perf; Viskovita with Sponges; Ohden with Anti-Marking Film; O.R.M.A.G.
+with Spray Powder; and Policrom with Polipack AA (Adhesive) and Polipack WA (Non-Adhesive).
+Eggen's former underpacking-paper association was removed. IMAGE's separately branded
+Anti Set-Off Spray Powder remains an IMAGE product. No unrelated photographs were assigned
+to the new named ranges; expanded brand panels remain text-only.

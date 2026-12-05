@@ -55,7 +55,7 @@ def check_image_path(path):
 
 
 def check():
-    pages = [file for file in ROOT.rglob("*.html") if 'site' not in file.relative_to(ROOT).parts and '.git' not in file.parts]
+    pages = [file for file in ROOT.rglob("*.html") if 'site' not in file.relative_to(ROOT).parts and '.git' not in file.parts and file != ROOT / 'about/team/index.html']
     docs = {file: Document(file.read_text(encoding="utf-8")) for file in pages}
     for file, doc in docs.items():
         label = str(file.relative_to(ROOT))
@@ -82,7 +82,7 @@ def check():
 
     assert not (ROOT / 'products.html').exists(), 'Duplicate Products output returned'
     overview = (ROOT / 'products/index.html').read_text(encoding='utf-8')
-    assert len(pages) == 9 + len(DATA['products']), 'Expected one HTML file per canonical page'
+    assert len(pages) == 8 + len(DATA['products']), 'Expected one HTML file per canonical page'
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
     for product in DATA['products']:
         route = '/products/' + product['slug']
@@ -99,7 +99,22 @@ def check():
                 if item.get('show_in_portfolio', True):
                     assert item['name'] in ' '.join(normalized(detail)), f'Catalogue item missing: {item["name"]}'
     assert 'class="catalog-grid"' not in overview, 'Large product grid returned to portfolio'
-    assert overview.count('class="cat-block portfolio-category"') == 4
+    assert 'class="cat-block portfolio-category"' not in overview, 'Separate category browser returned'
+    overview_doc = Document(overview)
+    boxes = [a for tag, a in overview_doc.tags if tag == 'article' and a.get('class') == 'brand-box']
+    assert len(boxes) == len(DATA['brands'])
+    panels = [a for tag, a in overview_doc.tags if a.get('class') == 'brand-panel']
+    assert len(panels) == len(boxes) and all('hidden' in p and p.get('aria-hidden') == 'true' for p in panels)
+    toggles = [a for a in overview_doc.elements('button') if 'data-brand-toggle' in a]
+    assert len(toggles) == 2 * len(boxes) and all(a.get('aria-expanded') == 'false' and a.get('aria-controls') for a in toggles)
+    for panel in re.findall(r'<div id="brand-panel-.*?</article>', overview, re.S):
+        assert '<img' not in panel and 'brand-view-link' not in panel, 'Photo or View Brand returned to panel'
+    assert {box['id'] for box in boxes} == {'browse-' + b['id'] for b in DATA['brands']}
+    assert 'Explore Our Products by Brand' in overview and 'Browse by Brand' in overview
+    assert '/assets/js/brand-browser.js' in overview
+    for identity in ['mtech-active-sf', 'mtech-magnum-sf', 'mtech-wash-nw', 'mtech-fount-nw', 'mpack-underpacking', 'm3z-underpacking', 'sava-privilege', 'sava-privilege-uv-black']:
+        assert f'data-product-id="{identity}"' in overview, f'Missing brand product: {identity}'
+    assert 'category-catalogue' not in overview and 'Browse the full catalogue by category' not in overview
     names = [item['name'] for category in DATA['categories'] for item in category['items']]
     assert len(names) == len(set(names)), 'Duplicate portfolio product names'
     required = ['Blanket Bar', 'Calibrated Printing', 'Backing Printing', 'UV Printing', 'Crease Printing', 'Cold Foil Printing', 'House Set Printing', 'Business Forms', 'Die Punching Rule', 'Flatbed Plotter', 'Litho Perf', 'Cutting Sticks', 'Sponges', 'Calibrated Underpacking Paper', 'Calibrated Underpacking Film', 'Pre-Spahn Sheets', 'ICP Paper', 'Anti-Marking Film', 'Underlay Blankets']
@@ -123,7 +138,8 @@ def check():
         assert 'nav-cta' not in source
         assert 'class="enquiry-band"' not in source and 'MAKE AN ENQUIRY' not in source.upper()
         assert 'productMenu' not in source and 'product-menu' not in source
-        assert 'id="aboutMenu"' in source and 'href="/#partners" class="nav-link' not in source
+        assert 'id="aboutMenu"' not in source and 'href="/about/team"' not in source
+        assert '>Know Us</a>' in source and '>About Us</a>' not in source
 
         for link in doc.elements('a'):
             assert urlsplit(link.get('href', '')).path not in ['/partners', '/contact'], 'Removed page still linked'
@@ -131,8 +147,10 @@ def check():
     about = (ROOT / 'about/index.html').read_text(encoding='utf-8')
     for paragraph in re.findall(r'<p>.*?</p>', story, re.S):
         assert paragraph in about and paragraph not in home, 'Story not correctly moved to About'
-    assert '/about/team' in about and 'class="team-preview"' in about
-    team = (ROOT / 'about/team/index.html').read_text(encoding='utf-8')
+    assert 'id="team"' in about and 'class="team-preview"' not in about
+    team = about
+    legacy_team = (ROOT / 'about/team/index.html').read_text(encoding='utf-8')
+    assert "location.replace('/about#team')" in legacy_team and 'teamDirectory' not in legacy_team
     assert 'id="teamDirectory"' in team and 'data-source="/site/data/team.json"' in team
     assert '/assets/js/team.js' in team and 'class="team-card"' not in team
     assert len({m['id'] for m in TEAM}) == len(TEAM), 'Duplicate team IDs'
@@ -154,9 +172,12 @@ def check():
     image_page = (ROOT / 'brands/image/index.html').read_text(encoding='utf-8')
     assert not (ROOT / 'image-brand.html').exists() and not (ROOT / 'image-brand').exists()
     assert image_page.count('class="image-family"') == 3
-    assert image_page.count('class="image-product-card"') == 7
-    assert image_page.count('class="image-product-brand"') == 7
+    assert image_page.count('class="image-product-card"') == 8
+    assert image_page.count('class="image-product-brand"') == 8
     assert 'View in main catalogue' not in image_page
+    assert 'Creasing Matrix &amp; Accessories</h2>' in image_page
+    assert '<h3>Creasing Matrix</h3>' in image_page and '<h3>Ejection Rubber</h3>' in image_page
+    assert 'Roller Maintenance Products' in home and 'id="roller-maintenance-products"' in overview
     for name in ['Image Sunrise', 'Image Print Master Blue', 'Print Master Green', 'Web Master Green',
                  'Underlay Blankets', 'Creasing Matrix', 'Anti Set-Off Spray Powder']:
         assert name in image_page
@@ -194,7 +215,7 @@ def check():
         'image': {'Image Sunrise': 'Image/Sunrise.png', 'Image Print Master Blue': 'Image/PMBL.png',
                   'Print Master Green': 'Image/PMGR.png', 'Web Master Green': 'Image/PMGR.png',
                   'Underlay Blankets': 'Image/Underlay.png', 'Creasing Matrix': 'Image/creasing matrix.jpeg',
-                  'Anti Set-Off Spray Powder': 'Image/Anti Setoff.png'},
+                  'Anti Set-Off Spray Powder': 'Image/Anti Setoff.png', 'Ejection Rubber': 'Image/Ejection Rubber.png'},
         'sigma': {'Creasing Rules': 'Sigma/creasing rules.png', 'Cutting Rules': 'Sigma/Cutting rule.png'},
         'macstar': {'Plotter A Series': 'Macstar/Plotter A.png', 'Plotter G Series': 'Macstar/Plotter G.png'},
         'b4p': {'Tesamol Tape': 'B4p/Tessamol.png', 'Ink Duct Foil': 'B4p/Ink Duct Foil.png'}}
@@ -212,6 +233,10 @@ def check():
     flatbed = (ROOT / 'products/flatbed-plotter/index.html').read_text(encoding='utf-8')
     assert 'Macstar' in flatbed and 'Image product range' not in flatbed
     brands = {b['id']: b for b in DATA['brands']}
+    assert brands['eggen-chemicals']['name'] == 'Eggen - OEM Approved'
+    assert brands['eggen-chemicals']['url'] == 'https://www.eggen.de/sheetfed-offset.html'
+    assert brands['policrom']['url'] == 'https://policrom.it/en/products/calibrated-pet/'
+    assert 'calibrated-underlay-sheets.html' not in overview and 'calibrated-underlay-sheets.html' not in home
     assert brands['macstar']['image'] == '/assets/img/Macstar.png'
     assert brands['ormag']['image'] == '/assets/img/ORMAG_LOGO.avif'
     assert brands['ormag']['url'] == 'https://www.ormag-spa.it/home-eng'
@@ -222,15 +247,34 @@ def check():
     slideshow = next(a for _, a in Document(home).tags if 'data-slides' in a)
     slides = json.loads(slideshow['data-slides'])
     home_products = [p for p in DATA['products'] if p.get('show_on_homepage', True)]
-    assert [s['name'] for s in slides] == [p['name'] for p in home_products]
-    assert len(slides) == len(home_products), 'Homepage slideshow must match the Product Range exactly'
-    from urllib.parse import quote
-    assert [s['src'] for s in slides] == [quote('/assets/img/' + p['image'], safe='/') for p in home_products]
+    assert [s['name'] for s in slides[:len(home_products)]] == [p['name'] for p in home_products]
+    assert len(slides) > len(home_products), 'Brand-only products missing from slideshow'
+    assert len({s['id'] for s in slides}) == len(slides), 'Repeated product identities'
+    expected_ids = {p['slug'] for p in DATA['products']}
+    expected_ids.update(i['id'] for c in DATA['categories'] for i in c['items'] if i.get('show_in_portfolio', True))
+    expected_ids.update(g['id'] for c in DATA['categories'] for g in c.get('groups', []))
+    expected_ids.update(r['id'] for p in DATA['brand_portfolios'] for f in p['families'] for r in f['products'])
+    expected_photos = {p['slug'] for p in DATA['products'] if p.get('image')}
+    brand_ids = {r['id'] for p in DATA['brand_portfolios'] for f in p['families'] for r in f['products']}
+    expected_photos.update(i['id'] for c in DATA['categories'] for i in c['items'] if (i.get('show_in_portfolio', True) or i['id'] in brand_ids) and i.get('image'))
+    expected_photos.update(g['id'] for c in DATA['categories'] for g in c.get('groups', []) if g.get('image'))
+    expected_photos.update(r['id'] for p in DATA['brand_portfolios'] for f in p['families'] for r in f['products'] if r.get('image'))
+    assert {s['id'] for s in slides} == expected_photos, 'Photographed products missing from slideshow'
+    assert all(not s['src'].endswith('product-placeholder.svg') for s in slides), 'Placeholder returned to homepage slideshow'
+    slide_by_name = {s['name']: s for s in slides}
+    assert slide_by_name['Print Master Green']['id'] != slide_by_name['Web Master Green']['id']
+    assert slide_by_name['Print Master Green']['src'] == slide_by_name['Web Master Green']['src']
+    assert slide_by_name['Ejection Rubber']['src'] == '/assets/img/Image/Ejection%20Rubber.png'
+    assert slide_by_name['Roller Maintenance Products']['src'] == '/assets/img/Roller%20maintainance%20products.png'
+    assert {'image-ejection-rubber', 'roller-maintenance-products'} <= set(DATA['homepage_product_ids'])
+    assert [p['slug'] for p in home_products].index('flatbed-plotter') + 1 == [p['slug'] for p in home_products].index('creasing-matrix')
     assert len({p['slug'] for p in DATA['products']}) == len(DATA['products'])
     overview_ids = {a.get('id') for _, a in Document(overview).tags}
     assert all(p['catalogue_anchor'] in overview_ids for p in DATA['products'])
     range_markup = home.split('<div class="home-product-grid">', 1)[1].split('</section>', 1)[0]
-    assert [a['href'] for a in Document(range_markup).elements('a')] == ['/products/#' + p['catalogue_anchor'] for p in home_products]
+    anchors = {i['id']: i.get('anchor', i['id']) for c in DATA['categories'] for i in c['items']}
+    anchors.update({p['slug']: p['catalogue_anchor'] for p in DATA['products']})
+    assert [a['href'] for a in Document(range_markup).elements('a')] == ['/products/#' + anchors.get(identity, identity) for identity in DATA['homepage_product_ids']]
     assert die_category['name'] == 'Die-Making & Die-Cutting Essentials'
     assert all(resolve(s['src']).is_file() for s in slides)
     local_images = {i['src'] for doc in docs.values() for i in doc.elements('img') if i.get('src', '').startswith('/')}
@@ -240,6 +284,7 @@ def check():
         settings = next(a for _, a in brand_doc.tags if 'data-slides' in a)
         brand_slides = json.loads(settings['data-slides'])
         assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families'])
+        assert {s['id'] for s in brand_slides} <= {s['id'] for s in slides}
         local_images.update(s['src'] for s in brand_slides)
     for path in local_images:
         check_image_path(path)
@@ -259,6 +304,8 @@ def check():
     assert not (ROOT / 'assets/css/pages.css').exists() and not (ROOT / 'site/legacy').exists()
     redirects = (ROOT / '_redirects').read_text(encoding='utf-8').splitlines()
     assert '/products.html /products 301' in redirects
+    for suffix in ['', '/', '/index.html']:
+        assert f'/about/team{suffix} /about#team 301' in redirects
     for brand in ['image', 'sigma', 'macstar', 'b4p']:
         for suffix in ['', '/', '.html', '/index.html']:
             assert f'/{brand}-brand{suffix} /brands/{brand} 301' in redirects

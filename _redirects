@@ -1,6 +1,9 @@
 /images/about/* /public/images/about/:splat 200
 /products.html /products 301
 /assets/css/pages.css /assets/css/style.css 301
+/about/team /about#team 301
+/about/team/ /about#team 301
+/about/team/index.html /about#team 301
 /image-brand /brands/image 301
 /image-brand/ /brands/image 301
 /image-brand.html /brands/image 301
@@ -19,8 +22,6 @@
 /b4p-brand/index.html /brands/b4p 301
 /about /about/index.html 200
 /about/ /about/index.html 200
-/about/team /about/team/index.html 200
-/about/team/ /about/team/index.html 200
 /products /products/index.html 200
 /products/ /products/index.html 200
 /products/blankets /products/blankets/index.html 200
@@ -33,14 +34,14 @@
 /products/underpacking/ /products/underpacking/index.html 200
 /products/chemicals /products/chemicals/index.html 200
 /products/chemicals/ /products/chemicals/index.html 200
+/products/flatbed-plotter /products/flatbed-plotter/index.html 200
+/products/flatbed-plotter/ /products/flatbed-plotter/index.html 200
 /products/creasing-matrix /products/creasing-matrix/index.html 200
 /products/creasing-matrix/ /products/creasing-matrix/index.html 200
 /products/autowash-cloth /products/autowash-cloth/index.html 200
 /products/autowash-cloth/ /products/autowash-cloth/index.html 200
 /products/die-punching-rule /products/die-punching-rule/index.html 200
 /products/die-punching-rule/ /products/die-punching-rule/index.html 200
-/products/flatbed-plotter /products/flatbed-plotter/index.html 200
-/products/flatbed-plotter/ /products/flatbed-plotter/index.html 200
 /products/litho-perf /products/litho-perf/index.html 200
 /products/litho-perf/ /products/litho-perf/index.html 200
 /products/cutting-sticks /products/cutting-sticks/index.html 200

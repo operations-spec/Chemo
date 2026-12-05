@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Product photograph to follow">
+  <rect width="800" height="600" fill="#25272a"/>
+  <rect x="270" y="190" width="260" height="170" rx="10" fill="none" stroke="#b69a67" stroke-width="2"/>
+  <path d="m295 335 65-65 50 42 45-35 50 58" fill="none" stroke="#b69a67" stroke-width="2"/>
+  <circle cx="465" cy="230" r="14" fill="none" stroke="#b69a67" stroke-width="2"/>
+  <text x="400" y="425" fill="#ded8cc" font-size="23" font-family="Arial,sans-serif" text-anchor="middle">Product photograph to follow</text>
+</svg>

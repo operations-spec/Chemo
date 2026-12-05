@@ -3,34 +3,57 @@
     {
       "id": "prashant-patil",
       "name": "Prashant Patil",
-      "designation": "GM Technical",
+      "designation": "GM - Technical",
       "photo": "",
       "enabled": true,
-      "order": 1
+      "order": 1,
+      "supportAreas": [
+        "product-knowledge",
+        "application-knowhow",
+        "product-support",
+        "client-development"
+      ]
     },
     {
       "id": "chandhan-jadhav",
       "name": "Chandhan Jadhav",
-      "designation": "Sales Executive",
+      "designation": "Sr. Officer - Technical & Sales",
       "photo": "",
       "enabled": true,
-      "order": 2
+      "order": 2,
+      "supportAreas": [
+        "product-knowledge",
+        "application-knowhow",
+        "product-support",
+        "client-development"
+      ]
     },
     {
       "id": "dipak-choughale",
       "name": "Dipak Choughale",
-      "designation": "Sales Executive",
+      "designation": "Sr. Officer - Technical & Sales",
       "photo": "",
       "enabled": true,
-      "order": 3
+      "order": 3,
+      "supportAreas": [
+        "product-knowledge",
+        "application-knowhow",
+        "product-support",
+        "client-development"
+      ]
     },
     {
       "id": "balakrishna-ghadhge",
       "name": "Balakrishna Ghadhge",
-      "designation": "Workshop Head",
+      "designation": "Workshop Foreman",
       "photo": "",
       "enabled": true,
-      "order": 4
+      "order": 4,
+      "supportAreas": [
+        "product-knowledge",
+        "application-knowhow",
+        "logistics"
+      ]
     },
     {
       "id": "isha-dhindle",
@@ -38,7 +61,11 @@
       "designation": "Accounts",
       "photo": "",
       "enabled": true,
-      "order": 5
+      "order": 5,
+      "supportAreas": [
+        "accounts",
+        "customer-support"
+      ]
     },
     {
       "id": "shubhangi-ambre",
@@ -46,7 +73,48 @@
       "designation": "Customer Support & Logistics",
       "photo": "",
       "enabled": true,
-      "order": 6
+      "order": 6,
+      "supportAreas": [
+        "customer-support",
+        "logistics"
+      ]
+    }
+  ],
+  "supportAreas": [
+    {
+      "id": "product-knowledge",
+      "label": "Product Knowledge",
+      "icon": "/assets/img/PK.png"
+    },
+    {
+      "id": "application-knowhow",
+      "label": "Application Knowhow",
+      "icon": "/assets/img/AK.png"
+    },
+    {
+      "id": "product-support",
+      "label": "Product Support",
+      "icon": "/assets/img/PS.png"
+    },
+    {
+      "id": "client-development",
+      "label": "Client Development",
+      "icon": "/assets/img/CD.png"
+    },
+    {
+      "id": "accounts",
+      "label": "Accounts",
+      "icon": "/assets/img/AC.png"
+    },
+    {
+      "id": "customer-support",
+      "label": "Customer Support",
+      "icon": "/assets/img/CS.png"
+    },
+    {
+      "id": "logistics",
+      "label": "Logistics",
+      "icon": "/assets/img/LG.png"
     }
   ]
 }
