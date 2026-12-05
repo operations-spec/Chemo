@@ -7,16 +7,26 @@
     {
       "slug": "blankets",
       "name": "Printing Blankets",
-      "label": "Blanket",
+      "label": "Printing Blankets",
       "image": "Rubber blanket.png",
       "description": "High-performance offset rubber blankets for commercial, security and web printing applications.",
       "catalogue": "printing-blankets",
       "catalogue_anchor": "printing-blankets"
     },
     {
+      "slug": "conti-mbb-kba-genius",
+      "name": "Conti MBB (Metalback Blanket) for KBA Genius Machine",
+      "label": "Conti MBB (Metalback Blanket) for KBA Genius Machine",
+      "image": "Conti MBB.png",
+      "description": "Conti MBB (Metalback Blanket) for KBA Genius Machine. Contact our team for product information and availability.",
+      "catalogue": null,
+      "manufacturer": "continental",
+      "catalogue_anchor": "conti-mbb-kba-genius"
+    },
+    {
       "slug": "blanket-bars",
       "name": "Blanket Bars",
-      "label": "Blanket Bar",
+      "label": "Blanket Bars",
       "image": "Bar.png",
       "description": "Blanket bars for your offset printing blanket requirements.",
       "catalogue": null,
@@ -35,7 +45,7 @@
     {
       "slug": "chemicals",
       "name": "Pressroom Chemicals",
-      "label": "Chemicals",
+      "label": "Pressroom Chemicals",
       "image": "chemicals.png",
       "description": "Fountain solutions, washes, plate care and pressroom consumables for consistent printing.",
       "catalogue": "press-room-chemistry",
@@ -119,20 +129,6 @@
       "catalogue_anchor": "anti-set-off-spray-powder"
     }
   ],
-  "team": [
-    {
-      "name": "Kirit Dwarkadas Bhuta",
-      "designation": "Founder | President | Designated Partner",
-      "photo": "/public/images/about/Kdb sir.jpeg",
-      "portrait_class": "portrait-kirit"
-    },
-    {
-      "name": "Vivek Bhuta",
-      "designation": "Business Head | Designated Partner",
-      "photo": "/public/images/about/Vvk sir.jpeg",
-      "portrait_class": "portrait-vivek"
-    }
-  ],
   "brands": [
     {
       "id": "image",
@@ -142,6 +138,15 @@
       "logo_class": "partner-logo partner-logo-image-brand",
       "class": "partner partner-inhouse",
       "label": "Image in-house brand"
+    },
+    {
+      "id": "mtech",
+      "name": "MTech",
+      "url": "https://www.moneda-tech.com/sheetfed-blankets",
+      "image": "/assets/img/MTech-logo TM.jpg",
+      "logo_class": "partner-logo",
+      "class": "partner",
+      "label": "MTech"
     },
     {
       "id": "continental",
@@ -160,15 +165,6 @@
       "logo_class": "partner-logo",
       "class": "partner",
       "label": "Sava (opens in a new tab)"
-    },
-    {
-      "id": "mtech",
-      "name": "MTech",
-      "url": "https://www.moneda-tech.com/sheetfed-blankets",
-      "image": "/assets/img/MTech-logo TM.jpg",
-      "logo_class": "partner-logo",
-      "class": "partner",
-      "label": "MTech"
     },
     {
       "id": "strip-plate",
@@ -392,14 +388,14 @@
           "label": "MTech"
         },
         {
-          "brand": "sava",
-          "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/sava",
-          "label": "Sava"
-        },
-        {
           "brand": "continental",
           "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset",
           "label": "Continental"
+        },
+        {
+          "brand": "sava",
+          "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/sava",
+          "label": "Sava"
         },
         {
           "brand": "strip-plate",
@@ -413,6 +409,14 @@
         }
       ],
       "items": [
+        {
+          "product_slug": "conti-mbb-kba-genius",
+          "anchor": "conti-mbb-kba-genius",
+          "manufacturer": {
+            "brand": "continental"
+          },
+          "show_image": true
+        },
         {
           "name": "Blanket Bar",
           "product_slug": "blanket-bars",

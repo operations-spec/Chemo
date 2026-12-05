@@ -10,6 +10,7 @@ https://chemo-graphic-int.netlify.app/#site-footer
 
 Product pages:
 https://chemo-graphic-int.netlify.app/products/blankets
+https://chemo-graphic-int.netlify.app/products/conti-mbb-kba-genius
 https://chemo-graphic-int.netlify.app/products/blanket-bars
 https://chemo-graphic-int.netlify.app/products/underpacking
 https://chemo-graphic-int.netlify.app/products/chemicals

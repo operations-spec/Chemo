@@ -13,7 +13,7 @@ Inspired by the layout/content of [moneda-tech.com](http://moneda-tech.com) and
 ```
 index.html                 Generated homepage
 about/                     Company story and team
-products/                  Product overview and twelve product pages
+products/                  Product overview and thirteen product pages
 brands/                    IMAGE, Sigma, Macstar and B4P portfolios
 thank-you.html             Netlify form confirmation
 site/                      Editable data, content and shared templates
@@ -35,14 +35,14 @@ Edit the shared source files, then regenerate the checked-in HTML:
 python scripts/build_site.py
 ```
 
-- `site/data.json`: products, four portfolio categories, manufacturers, team members, canonical domain and hero image configuration.
+- `site/data.json`: products, four portfolio categories, manufacturers, canonical domain and hero image configuration.
 - `site/partials/`: shared header and footer.
 - `site/content/`: company story and customer marquee. Brand introductions and product families live in `site/data.json`.
 - `site/partials/contact-form.html`: the original Netlify form, rendered once inside the footer of each page.
 - Manufacturer cards and category-logo rows are generated from the same `brands` records in `site/data.json`. Category association URLs preserve the existing manufacturer destinations.
 - `assets/css/style.css`: shared theme, responsive layouts and components in one stylesheet.
 
-The build writes the homepage, About, Team, the category-based Products portfolio, twelve product pages,
+The build writes the homepage, About, Team, the category-based Products portfolio, thirteen product pages,
 the existing brand pages and thank-you page. It also updates Netlify `_redirects`,
 `sitemap.xml` and `robots.txt`. Each route has one canonical HTML file. `/products` uses `products/index.html`.
 
@@ -173,13 +173,12 @@ Homepage and brand heroes use the same slideshow renderer and controller. Each
 brand slideshow resolves photos and names from its product-family records; changing
 a card photo updates that brand's slideshow as well. Both Print Master Green and
 Web Master Green remain separate slides with the approved shared PMGR photograph.
-The homepage includes each unique mapped photograph once. Unreferenced files are
-not automatically published as products.
+The homepage slideshow uses exactly the same records as the homepage Product Range.
+Unreferenced brand photographs are not added to it.
 
 Brand identity headings contain only the logo image, with the actual brand name
 in its accessible alternative text, breadcrumbs and page metadata. The transparent
-IMAGE PNG is shared by its brand hero, homepage partner card and category logo rows. Brand image frames, caption bars
-and cards use the active theme's surface/text variables. Homepage customer cards
+IMAGE PNG is shared by its brand hero, homepage partner card and category logo rows. Brand image frames and cards use the active theme's surface/text variables; slideshow captions overlay the image at the top-left. Homepage customer cards
 also use dark surfaces and light names in dark mode; their dimensions and scrolling
 behaviour are unchanged.
 
@@ -201,3 +200,45 @@ Slideshow navigation uses 44 px SVG arrow buttons grouped at the lower right,
 keyboard focus indicators and theme-aware colours. Rapid clicks update a target
 index, so repeated presses do not collapse into one pending image request. New photos
 are decoded asynchronously before display, with neighbouring slides preloaded.
+
+### Maintaining the team directory
+
+Edit `site/data/team.json`. Its `teamMembers` array is fetched at `/site/data/team.json`
+on every Team page load with caching disabled. Add a member object with a unique `id`,
+`name`, `designation`, root-relative `photo` path, `enabled: true` and numeric `order`.
+Change `designation` to update a role, or `photo` to replace a portrait. Keep filenames
+and folder case exact. Missing/failed photos show initials. Set `enabled: false` to hide
+someone, and use smaller `order` numbers to list them first. Missing designations are
+omitted; missing order sorts last. No HTML/CSS/JavaScript edits or HTML rebuild are needed
+for member changes. Upload the updated JSON and photo with the normal site publication;
+local edits cannot change an already published Netlify site until uploaded.
+
+### Office QR and Conti MBB
+
+The supplied `assets/img/Chemo Map.png` is a valid QR code and is reused unchanged.
+Its decoded destination is
+`https://maps.google.com/maps?ll=19.137379,72.853657&z=15&t=m&hl=en-US&gl=US&mapclient=embed&cid=8531882542605945537`.
+The former footer map embed's Google response identified the same CID as CHEMO GRAPHIC
+INTERNATIONAL at High Tech Industrial Centre, Jogeshwari East. The footer location block
+contains the QR, SCAN FOR DIRECTIONS and supporting text alongside the Google Maps
+preview; the contact address remains in Get in Touch. The QR is clickable and has a white quiet border in both themes.
+
+Conti MBB has one product record in `site/data.json`, referenced from the blanket
+category by `product_slug`. Its catalogue anchor is `conti-mbb-kba-genius`.
+The supplied `assets/img/Conti MBB.png` is shared by its homepage card, slideshow,
+main catalogue thumbnail and detail page. Update the product record's `image` field to replace that photograph.
+
+### Homepage Product Range and staff cards
+
+The homepage uses thirteen equal-width ivory cards, five per row on large desktops,
+three on tablets, two on wider phones, and one below 480px. Incomplete rows are centred
+without growing the last card. Every photograph uses 4:3 cover framing. Caption areas
+use shared heights and serif names with a gold arrow. Dark mode uses the themed ivory
+surface equivalent. Homepage destinations and the hero slideshow still share the same
+product records, including `Conti MBB.png` and `Image/Anti Setoff.png`.
+
+The Team page uses portrait cards in three/two/one columns. Its six initial members
+have intentionally empty photo values: add each correctly identified portrait path to
+`site/data/team.json` when available. Initials fill missing-photo frames. Kirit and Vivek
+remain in Our Journey; their story content and photographs are independent of this
+staff directory.

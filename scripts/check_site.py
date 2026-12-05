@@ -7,6 +7,12 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "site/data.json").read_text(encoding="utf-8"))
+TEAM = json.loads((ROOT / 'site/data/team.json').read_text(encoding='utf-8'))['teamMembers']
+for category in DATA['categories']:
+    for item in category['items']:
+        if 'name' not in item:
+            item['name'] = next(p['name'] for p in DATA['products'] if p['slug'] == item['product_slug'])
+
 
 
 class Document(HTMLParser):
@@ -109,6 +115,11 @@ def check():
         assert 'id="site-footer"' in source and 'Connect with us' in source
         assert 'https://wa.me/919619888755' in source and 'tel:+919619888755' in source and 'tel:+919930070755' in source
         assert 'mailto:info@chemo.in' in source
+        assert '/assets/img/Chemo%20Map.png' in source
+        assert 'Visit us in Mumbai' not in source
+        assert len(doc.elements('iframe')) == 1, 'Shared footer map missing'
+        qr = next(a for a in doc.elements('a') if a.get('class') == 'office-qr')
+        assert 'cid=8531882542605945537' in qr['href'] and qr.get('target') == '_blank'
         assert 'nav-cta' not in source
         assert 'class="enquiry-band"' not in source and 'MAKE AN ENQUIRY' not in source.upper()
         assert 'productMenu' not in source and 'product-menu' not in source
@@ -122,18 +133,21 @@ def check():
         assert paragraph in about and paragraph not in home, 'Story not correctly moved to About'
     assert '/about/team' in about and 'class="team-preview"' in about
     team = (ROOT / 'about/team/index.html').read_text(encoding='utf-8')
-    assert team.count('class="team-card"') == 2
-    for member in DATA['team']:
-        assert member['name'] in team and member['designation'] in team
-        assert member['name'] in about and member['designation'] in about
-    assert [(m['name'], m['designation']) for m in DATA['team']] == [
-        ('Kirit Dwarkadas Bhuta', 'Founder | President | Designated Partner'),
-        ('Vivek Bhuta', 'Business Head | Designated Partner')]
+    assert 'id="teamDirectory"' in team and 'data-source="/site/data/team.json"' in team
+    assert '/assets/js/team.js' in team and 'class="team-card"' not in team
+    assert len({m['id'] for m in TEAM}) == len(TEAM), 'Duplicate team IDs'
+    for member in TEAM:
+        assert isinstance(member.get('enabled'), bool)
+        if member.get('photo') and resolve(member['photo']).is_file():
+            check_image_path(member['photo'])
+    for name in ['Kirit Dwarkadas Bhuta', 'Vivek Bhuta']:
+        assert name in about, 'Historical leadership content changed'
     for category in DATA['categories']:
         brand_ids = [b['brand'] for b in category['brands']]
         assert len(brand_ids) == len(set(brand_ids)), 'Duplicate category manufacturer'
         if category['id'] == 'printing-blankets':
             assert {'image', 'b4p'} <= set(brand_ids)
+            assert brand_ids[:3] == ['image', 'mtech', 'continental']
         elif category['id'] == 'security-papers-substrates':
             assert 'image' in brand_ids and not {'macstar', 'b4p'} & set(brand_ids)
     assert DATA['categories'][1]['name'] == 'Offset Printing Blankets & Accessories'
@@ -252,7 +266,7 @@ def check():
         styles = [a['href'] for a in doc.elements('link') if a.get('rel') == 'stylesheet' and a.get('href', '').startswith('/')]
         assert styles == ['/assets/css/style.css'], 'More than one local stylesheet returned'
     print(f'PASS: {len(pages)} HTML entrypoints, all local routes/assets, headings, metadata and external-link attributes.')
-    print('PASS: twelve products, original catalogue and story content, two correct team profiles, homepage manufacturer links and shared Netlify contact forms.')
+    print('PASS: shared product range, catalogue and story content, JSON team directory, homepage manufacturer links and shared Netlify contact forms.')
 
 
 if __name__ == '__main__':

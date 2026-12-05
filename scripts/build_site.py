@@ -14,6 +14,10 @@ PRODUCTS = DATA["products"]
 HOME_PRODUCTS = [product for product in PRODUCTS if product.get('show_on_homepage', True)]
 BRANDS = {brand['id']: brand for brand in DATA['brands']}
 CATEGORIES = DATA['categories']
+for category in CATEGORIES:
+    for item in category['items']:
+        if 'name' not in item:
+            item['name'] = next(p['name'] for p in PRODUCTS if p['slug'] == item['product_slug'])
 PAGES = []
 
 
@@ -76,6 +80,7 @@ def page(route, title, description, content, active):
     {footer}
     <a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-angle-up" aria-hidden="true"></i></a>
     <script src="/assets/js/main.js"></script>
+{'<script src="/assets/js/team.js"></script>' if route == '/about/team' else ''}
 </body>
 </html>
 '''
@@ -139,8 +144,12 @@ def portfolio_category(category):
         url = item.get('url') or ('/products/' + item['product_slug'] if item.get('product_slug') else '#site-footer')
         enquiry = '' if item.get('product_slug') or item.get('url') else f' data-enquiry-product="{escape(item["name"], quote=True)}"'
         bullet = '<i class="fa-solid fa-circle" aria-hidden="true"></i>'
+        photo = ''
+        if item.get('show_image') and item.get('product_slug'):
+            product = next(p for p in PRODUCTS if p['slug'] == item['product_slug'])
+            photo = f'<img class="cat-item-photo" src="{asset("/assets/img/" + product["image"])}" alt="{name}" width="80" height="60" loading="lazy" />'
         ident = f' id="{item["anchor"]}" tabindex="0"' if item.get('anchor') else ''
-        items.append(f'<a href="{url}"{enquiry} class="cat-item"{ident}>{bullet}<span>{name}</span></a>')
+        items.append(f'<a href="{url}"{enquiry} class="cat-item"{ident}>{bullet}{photo}<span>{name}</span></a>')
     return f'''<section class="cat-block portfolio-category" id="{category['id']}" aria-labelledby="title-{category['id']}">
         <div class="cat-head"><div class="cat-title"><i class="{category['icon']}" aria-hidden="true"></i><h2 id="title-{category['id']}">{escape(category['name'])}</h2></div>
         <div class="cat-brand-links" aria-label="{escape(category['name'])} manufacturers">{''.join(logos)}</div></div>
@@ -208,10 +217,9 @@ def about():
     content += read('content/journey.html')
     content += team_preview()
     page('/about', 'About Chemo Graphic International', 'Discover our company story, from our founding in 1976 to the partnerships and people behind our journey.', content, 'about')
-    members = ''.join(f'''<article class="team-card"><div class="portrait-frame team-photo"><img src="{asset(m['photo'])}" alt="{escape(m['name'])}" class="{m['portrait_class']}" width="600" height="750" /></div><div class="team-copy"><h2>{escape(m['name'])}</h2><p>{escape(m['designation'])}</p></div></article>''' for m in DATA['team'])
-    team = intro('Leadership', 'Meet Our Team', 'The people behind our commitment to quality, trust and excellence.', ('About Us', '/about'))
-    team += '<section class="team-section"><div class="container team-grid">' + members + '</div></section>'
-    page('/about/team', 'Meet Our Team', 'Meet Kirit Dwarkadas Bhuta and Vivek Bhuta, the leadership behind Chemo Graphic International.', team, 'about')
+    team = intro('Our Team', 'Meet Our Team', 'The people behind our commitment to quality, trust and excellence.', ('About Us', '/about'))
+    team += '<section class="team-section"><div class="container"><p id="teamStatus" role="status">Loading our team…</p><div id="teamDirectory" class="team-directory" data-source="/site/data/team.json" aria-busy="true"></div><noscript><p>Please enable JavaScript to view our team directory.</p></noscript></div></section>'
+    page('/about/team', 'Meet Our Team', 'Meet the people behind Chemo Graphic International and our commitment to quality and service.', team, 'about')
 
 
 def product_pages():

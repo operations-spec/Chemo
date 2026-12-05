@@ -1,0 +1,52 @@
+{
+  "teamMembers": [
+    {
+      "id": "prashant-patil",
+      "name": "Prashant Patil",
+      "designation": "GM Technical",
+      "photo": "",
+      "enabled": true,
+      "order": 1
+    },
+    {
+      "id": "chandhan-jadhav",
+      "name": "Chandhan Jadhav",
+      "designation": "Sales Executive",
+      "photo": "",
+      "enabled": true,
+      "order": 2
+    },
+    {
+      "id": "dipak-choughale",
+      "name": "Dipak Choughale",
+      "designation": "Sales Executive",
+      "photo": "",
+      "enabled": true,
+      "order": 3
+    },
+    {
+      "id": "balakrishna-ghadhge",
+      "name": "Balakrishna Ghadhge",
+      "designation": "Workshop Head",
+      "photo": "",
+      "enabled": true,
+      "order": 4
+    },
+    {
+      "id": "isha-dhindle",
+      "name": "Isha Dhindle",
+      "designation": "Accounts",
+      "photo": "",
+      "enabled": true,
+      "order": 5
+    },
+    {
+      "id": "shubhangi-ambre",
+      "name": "Shubhangi Ambre",
+      "designation": "Customer Support & Logistics",
+      "photo": "",
+      "enabled": true,
+      "order": 6
+    }
+  ]
+}
