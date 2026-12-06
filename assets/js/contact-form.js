@@ -1,4 +1,4 @@
-/* Netlify Forms remains the only form processor. Native POST works without JS. */
+/* Enhance the native Formspree POST with inline feedback. */
 (function () {
     'use strict';
     var form = document.getElementById('contactForm');
@@ -22,33 +22,34 @@
         button.textContent = 'Sending...';
         form.setAttribute('aria-busy', 'true');
         announce('Sending your enquiry...', 'sending');
-        var body = new URLSearchParams(new FormData(form));
-        body.set('form-name', form.getAttribute('name'));
+        var body = new URLSearchParams(new FormData(form)).toString();
         var controller = window.AbortController ? new AbortController() : null;
         var timeout = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
-        var confirmed = false;
-        fetch('/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-            credentials: 'same-origin',
-            body: body.toString(),
+        fetch(form.action, {
+            method: form.method,
+            headers: { Accept: 'application/json' },
+            redirect: 'error',
+            body: new URLSearchParams(body),
             signal: controller ? controller.signal : undefined
         }).then(function (response) {
             if (!response.ok) throw new Error('Submission was not accepted');
-            confirmed = true;
-            announce('Your enquiry has been accepted. Opening the confirmation page...', 'success');
-            window.location.assign(form.getAttribute('action'));
+            return response.json();
+        }).then(function (result) {
+            if (!result || result.ok !== true) throw new Error('Submission was not confirmed');
+            if (new URLSearchParams(new FormData(form)).toString() === body) {
+                form.reset();
+                document.getElementById('productField').hidden = true;
+            }
+            announce('Thank you for contacting Chemo Graphic International. Your enquiry has been received. Our team will get back to you shortly.', 'success');
         }).catch(function () {
             announce('We could not confirm your enquiry was sent. Your entries have been kept. Please try again, or contact us using the email or phone details beside this form.', 'error');
             status.focus({ preventScroll: true });
         }).finally(function () {
             clearTimeout(timeout);
             form.setAttribute('aria-busy', 'false');
-            if (!confirmed) {
-                sending = false;
-                button.disabled = false;
-                button.textContent = originalLabel;
-            }
+            sending = false;
+            button.disabled = false;
+            button.textContent = originalLabel;
         });
     });
 }());

@@ -15,7 +15,7 @@ index.html                 Generated homepage
 about/                     Company story and team
 products/                  Brand catalogue and legacy product redirects
 brands/                    IMAGE, Sigma, Macstar, B4P and M3Z portfolios
-thank-you.html             Netlify form confirmation
+thank-you.html             Legacy confirmation page
 site/                      Editable data, content and shared templates
 scripts/                   Builder and validation checks
 assets/css/style.css       Single shared stylesheet
@@ -38,7 +38,7 @@ python scripts/build_site.py
 - `site/data.json`: products, four portfolio categories, manufacturers, canonical domain and hero image configuration.
 - `site/partials/`: shared header and footer.
 - `site/content/`: company story and customer marquee. Brand introductions and product families live in `site/data.json`.
-- `site/partials/contact-form.html`: the original Netlify form, rendered once inside the footer of each page.
+- `site/partials/contact-form.html`: the shared Formspree form, rendered once inside the footer of each page.
 - Manufacturer cards and category-logo rows are generated from the same `brands` records in `site/data.json`. Category association URLs preserve the existing manufacturer destinations.
 - `assets/css/style.css`: shared theme, responsive layouts and components in one stylesheet.
 
@@ -114,57 +114,34 @@ git diff --check
 ```
 
 The local source check validates generated routes, local assets, product coverage,
-shared navigation, headings and the preserved catalogue content. The contact form
-retains Netlify Forms attributes and its `/thank-you.html` success destination.
+shared navigation, headings and the preserved catalogue content, including the
+shared Formspree endpoint and field names.
 
 ### Contact form processing and email delivery
 
-Netlify Forms is the only submission processor. The shared static form is named
-`contact`, uses POST, includes `data-netlify="true"`, the `bot-field` honeypot,
-and hidden `form-name=contact`. All fields, including the product-specific message,
-are included in submissions. No SMTP service, function, or email API is configured.
+The shared footer form posts directly to `https://formspree.io/f/xyejypyk`.
+It sends `name`, `email`, `company`, `message`, optional product context and a
+hidden `_gotcha` honeypot. Formspree uses the visitor's `email` for Reply-To.
 
-`assets/js/contact-form.js` sends URL-encoded data to `/`, prevents concurrent
-submissions, shows a loading state, checks the HTTP response, and navigates to the
-existing `/thank-you.html` only after a successful response. Errors keep all field
-values and offer a retry. Without JavaScript the original native Netlify form POST
-and success destination remain available. A successful HTTP response is not proof
-that a notification email reached its recipient.
+The shared `assets/js/contact-form.js` handler preserves the existing layout
+and status element without a third-party script dependency. It prevents
+concurrent submissions, shows a loading state, and displays inline confirmation
+after Formspree returns a successful JSON response. Failed submissions retain
+the entered values. With JavaScript disabled, the native form posts directly
+to Formspree. The legacy `/thank-you.html` page is independent of submission.
 
-`netlify.toml` now defines the build command and `publish = "."`, matching this
-repository's generated static output. The build runs the source checks before
-publishing; `thank-you.html`, `_redirects`, and every static `contact` form must be
-present in that directory. Do not change publish to `public/`: it contains portraits,
-not the generated website. No deployment has been performed as part of this fix.
+Netlify still builds and hosts the static site using `netlify.toml`.
+Formspree is the only submission processor.
 
-Read-only production audit on 6 December 2026: GET `/`, `/products/`, and
-`/thank-you.html` all returned HTTP 200 from Netlify. The live form retained its
-`data-netlify` attribute. Netlify documents stripping this attribute when form
-detection processes the HTML. That is evidence of a likely form-detection or
-post-processing problem, not a confirmed missing Thank You file. The reported
-post-submit 404 could instead be the unhandled POST to the form's action. No live
-submission was sent, and dashboard settings, recorded submissions, notification
-recipients, and inbox delivery could not be inspected without authenticated access.
+In the Formspree dashboard, verify that the form's Email action or Target Email
+points to the intended verified recipient. If a domain restriction is enabled,
+confirm the production host is allowed. Once the updated site is published,
+send one real enquiry and verify both its dashboard entry and the notification
+in the recipient's inbox. Local simulated responses verify the form behaviour
+only.
 
-The site owner must verify in Netlify:
-
-1. Build settings use the repository root and the checked-in `netlify.toml`.
-2. **Forms > Enable form detection** is enabled. Deploy the updated build afterward,
-   then confirm the `contact` form appears and the deploy log reports its fields.
-3. Review `contact` submissions, including spam, to distinguish ingestion failures
-   from notification failures. Check Forms usage limits if submissions are blocked.
-4. Under **Forms > Submission notifications**, configure an email notification for
-   `contact` using the intended recipient. No recipient has been invented or set in
-   source. Netlify requires an active team member or a confirmed external recipient;
-   external-recipient confirmation availability varies by team. Pending recipients
-   do not receive notifications until confirmation is completed.
-5. After owner-approved live testing, verify a submission is recorded and the email
-   arrives in the actual inbox (also check spam/quarantine). Local simulated POSTs
-   and a Thank You page alone cannot establish email delivery.
-
-References: [Forms setup](https://docs.netlify.com/manage/forms/setup/),
-[email notifications](https://docs.netlify.com/manage/forms/notifications/), and
-[build configuration](https://docs.netlify.com/build/configure-builds/overview/).
+See [Formspree email settings](https://help.formspree.io/articles/form-and-project-settings/changing-a-form-email-address/)
+and [domain restrictions](https://help.formspree.io/articles/form-and-project-settings/restrict-to-domain/).
 
 Partners lives only at `/#partners`. Contact links target `#site-footer` on the
 current page. There are no standalone Partners or Contact pages. Product links
@@ -228,8 +205,7 @@ Ordinary clicks prefill the current page's shared form, scroll to it, and record
 `productId` in the URL so reloads retain context. Modified clicks and fresh visits
 use `/products/?productId=...#contactForm`. Legacy `product` name parameters remain
 supported. Unknown IDs do not resolve to unrelated products. No click auto-submits;
-Name, Email and Company remain editable and untouched. Existing Netlify submission
-validation/loading/error handling is preserved.
+Name, Email and Company remain editable and untouched. Formspree receives the same message shown in the form.
 
 All 13 old `/products/<slug>` routes are redirect-only HTML files, with matching
 Netlify rules for trailing slashes and `index.html`. Root-level `/<slug>` aliases

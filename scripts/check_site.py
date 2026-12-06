@@ -130,12 +130,17 @@ def check():
     for file, doc in docs.items():
         assert len(doc.elements('form')) == 1, f'Expected one shared contact form: {file}'
         form = doc.elements('form')[0]
-        assert form.get('data-netlify') == 'true' and form.get('name') == 'contact'
-        assert form.get('method') == 'POST' and form.get('action') == '/thank-you.html'
+        assert form.get('id') == 'contactForm' and form.get('name') == 'contact'
+        assert form.get('method') == 'POST' and form.get('action') == 'https://formspree.io/f/xyejypyk'
+        assert 'data-netlify' not in form and 'data-netlify-honeypot' not in form
         source = file.read_text(encoding='utf-8')
         assert '/assets/js/contact-form.js' in source
         assert 'id="contactFormStatus"' in source
-        assert any(a.get('name') == 'form-name' and a.get('value') == 'contact' for a in doc.elements('input'))
+        inputs = {a.get('name'): a for a in doc.elements('input')}
+        assert {'name', 'email', 'company', 'product', '_gotcha'} <= inputs.keys()
+        assert not {'form-name', 'bot-field'} & inputs.keys()
+        assert inputs['email'].get('type') == 'email'
+        assert any(a.get('name') == 'message' for a in doc.elements('textarea'))
         assert 'id="site-footer"' in source and 'Connect with us' in source
         assert 'https://wa.me/919619888755' in source and 'tel:+919619888755' in source and 'tel:+919930070755' in source
         assert 'mailto:info@chemo.in' in source
@@ -345,7 +350,7 @@ def check():
         styles = [a['href'] for a in doc.elements('link') if a.get('rel') == 'stylesheet' and a.get('href', '').startswith('/')]
         assert styles == ['/assets/css/style.css'], 'More than one local stylesheet returned'
     print(f'PASS: {len(pages)} HTML entrypoints, all local routes/assets, headings, metadata and external-link attributes.')
-    print('PASS: shared product range, catalogue and story content, JSON team directory, homepage manufacturer links and shared Netlify contact forms.')
+    print('PASS: shared product range, catalogue and story content, JSON team directory, homepage manufacturer links and shared Formspree contact forms.')
 
 
 if __name__ == '__main__':
