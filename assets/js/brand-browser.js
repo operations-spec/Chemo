@@ -55,10 +55,6 @@
                 selectBrand(activeBrandId === identity ? null : identity);
             });
         });
-        box.querySelector('[data-brand-collapse]').addEventListener('click', function () {
-            box.querySelector('[data-brand-toggle]').focus({ preventScroll: true });
-            selectBrand(null);
-        });
         box.querySelectorAll('.brand-view-link, .brand-view-more, .brand-product').forEach(function (link) {
             link.addEventListener('click', function (event) { event.stopPropagation(); });
         });

@@ -55,7 +55,8 @@ def check_image_path(path):
 
 
 def check():
-    pages = [file for file in ROOT.rglob("*.html") if 'site' not in file.relative_to(ROOT).parts and '.git' not in file.parts and file != ROOT / 'about/team/index.html']
+    retired = {ROOT / 'products' / p['slug'] / 'index.html' for p in DATA['products']}
+    pages = [file for file in ROOT.rglob("*.html") if 'site' not in file.relative_to(ROOT).parts and '.git' not in file.parts and file != ROOT / 'about/team/index.html' and file not in retired]
     docs = {file: Document(file.read_text(encoding="utf-8")) for file in pages}
     for file, doc in docs.items():
         label = str(file.relative_to(ROOT))
@@ -82,27 +83,32 @@ def check():
 
     assert not (ROOT / 'products.html').exists(), 'Duplicate Products output returned'
     overview = (ROOT / 'products/index.html').read_text(encoding='utf-8')
-    assert len(pages) == 8 + len(DATA['products']), 'Expected one HTML file per canonical page'
+    assert len(pages) == 4 + len(DATA['brand_portfolios']), 'Expected one HTML file per canonical page'
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
+    lookup = json.loads(re.search(r'<script id="productEnquiryData" type="application/json">(.*?)</script>', home, re.S)[1])
     for product in DATA['products']:
-        route = '/products/' + product['slug']
-        visible_items = [i for c in DATA['categories'] for i in c['items'] if i.get('product_slug') == product['slug'] and i.get('show_in_portfolio', True)]
-        association_urls = [i.get('url') or route for i in visible_items]
-        if product.get('show_on_homepage', True):
-            assert '/products/#' + product['catalogue_anchor'] in home, f'Product anchor missing from homepage: {route}'
-        if visible_items:
-            assert any(url in overview for url in association_urls), f'Product missing from overview: {route}'
-        detail = (ROOT / route[1:] / 'index.html').read_text(encoding='utf-8')
-        if product['catalogue']:
-            category = next(c for c in DATA['categories'] if c['id'] == product['catalogue'])
-            for item in category['items']:
-                if item.get('show_in_portfolio', True):
-                    assert item['name'] in ' '.join(normalized(detail)), f'Catalogue item missing: {item["name"]}'
+        identity = product['slug']
+        assert lookup[identity] == product['name']
+        legacy = (ROOT / 'products' / identity / 'index.html').read_text(encoding='utf-8')
+        assert 'window.location.replace(' in legacy and f'/products/?productId={identity}#contactForm' in legacy
+        assert 'product-detail-grid' not in legacy
+    for file, doc in docs.items():
+        source = file.read_text(encoding='utf-8')
+        assert json.loads(re.search(r'<script id="productEnquiryData" type="application/json">(.*?)</script>', source, re.S)[1]) == lookup
+        for link in doc.elements('a'):
+            if link.get('data-enquiry-id'):
+                identity = link['data-enquiry-id']
+                assert identity in lookup, f'Unknown product enquiry ID: {identity}'
+                assert link['href'] == '/products/?productId=' + identity + '#contactForm'
+            assert not re.fullmatch(r'/products/[^/?#]+/?', link.get('href', '')), 'Product-detail navigation returned'
     assert 'class="catalog-grid"' not in overview, 'Large product grid returned to portfolio'
     assert 'class="cat-block portfolio-category"' not in overview, 'Separate category browser returned'
     overview_doc = Document(overview)
     boxes = [a for tag, a in overview_doc.tags if tag == 'article' and a.get('class') == 'brand-box']
     assert len(boxes) == len(DATA['brands'])
+    assert 'data-brand-collapse' not in overview and 'class="brand-collapse"' not in overview
+    conti_link = next(a for a in Document(overview).elements('a') if a.get('data-product-id') == 'conti-mbb-kba-genius')
+    assert conti_link['href'] == '/products/?productId=conti-mbb-kba-genius#contactForm' and conti_link.get('data-enquiry-id') == 'conti-mbb-kba-genius'
     panels = [a for tag, a in overview_doc.tags if a.get('class') == 'brand-panel']
     assert len(panels) == len(boxes) and all('hidden' in p and p.get('aria-hidden') == 'true' for p in panels)
     toggles = [a for a in overview_doc.elements('button') if 'data-brand-toggle' in a]
@@ -127,6 +133,9 @@ def check():
         assert form.get('data-netlify') == 'true' and form.get('name') == 'contact'
         assert form.get('method') == 'POST' and form.get('action') == '/thank-you.html'
         source = file.read_text(encoding='utf-8')
+        assert '/assets/js/contact-form.js' in source
+        assert 'id="contactFormStatus"' in source
+        assert any(a.get('name') == 'form-name' and a.get('value') == 'contact' for a in doc.elements('input'))
         assert 'id="site-footer"' in source and 'Connect with us' in source
         assert 'https://wa.me/919619888755' in source and 'tel:+919619888755' in source and 'tel:+919930070755' in source
         assert 'mailto:info@chemo.in' in source
@@ -182,7 +191,7 @@ def check():
                  'Underlay Blankets', 'Creasing Matrix', 'Anti Set-Off Spray Powder']:
         assert name in image_page
     for name in ['Cutting Rules', 'Creasing Rules', 'Flatbed Plotter']:
-        assert name not in image_page
+        assert name not in re.sub(r'<script id="productEnquiryData".*?</script>', '', image_page, flags=re.S)
     die_category = next(c for c in DATA['categories'] if c['id'] == 'die-making-die-cutting-consumables')
     assert 'image' not in [b['brand'] for b in die_category['brands']]
     items = {i['name']: i for i in die_category['items']}
@@ -231,8 +240,20 @@ def check():
     assert (ROOT / 'assets/img/B4p/Ink Duct Foil.png').is_file(), 'Original Ink Duct Foil asset removed'
     assert 'Die-Cutting Rules</h3>' not in (ROOT / 'brands/sigma/index.html').read_text(encoding='utf-8')
     flatbed = (ROOT / 'products/flatbed-plotter/index.html').read_text(encoding='utf-8')
-    assert 'Macstar' in flatbed and 'Image product range' not in flatbed
+    assert 'productId=flatbed-plotter#contactForm' in flatbed
+    assert next(p for p in DATA['products'] if p['slug'] == 'flatbed-plotter')['manufacturer'] == 'macstar'
     brands = {b['id']: b for b in DATA['brands']}
+    assert brands['marks-3zet']['url'] == '/brands/m3z/'
+    m3z = (ROOT / 'brands/m3z/index.html').read_text(encoding='utf-8')
+    assert 'OUR MANUFACTURING PARTNERS' in m3z and 'M3Z is a German manufacturer' in m3z
+    assert 'Calibrated Underpacking Solutions' in m3z and 'M3Z Product Range' in m3z
+    assert 'data-enquiry-id="m3z-underpacking"' in m3z
+    assert lookup['m3z-underpacking'] == 'M3Z Calibrated Underpacking Paper'
+    assert '/assets/img/M3z.jpg' in m3z and m3z.count('/assets/img/Underpacking.png') >= 2
+    assert 'Product photograph to follow' not in m3z
+    assert 'marks-3zet.de' not in (ROOT / 'site/data.json').read_text(encoding='utf-8')
+    assert all('marks-3zet.de' not in file.read_text(encoding='utf-8') for file in pages)
+
     assert brands['eggen-chemicals']['name'] == 'Eggen - OEM Approved'
     assert brands['eggen-chemicals']['url'] == 'https://www.eggen.de/sheetfed-offset.html'
     assert brands['policrom']['url'] == 'https://policrom.it/en/products/calibrated-pet/'
@@ -274,13 +295,17 @@ def check():
     range_markup = home.split('<div class="home-product-grid">', 1)[1].split('</section>', 1)[0]
     anchors = {i['id']: i.get('anchor', i['id']) for c in DATA['categories'] for i in c['items']}
     anchors.update({p['slug']: p['catalogue_anchor'] for p in DATA['products']})
-    assert [a['href'] for a in Document(range_markup).elements('a')] == ['/products/#' + anchors.get(identity, identity) for identity in DATA['homepage_product_ids']]
+    assert [a['href'] for a in Document(range_markup).elements('a')] == ['/products/?productId=' + identity + '#contactForm' for identity in DATA['homepage_product_ids']]
     assert die_category['name'] == 'Die-Making & Die-Cutting Essentials'
     assert all(resolve(s['src']).is_file() for s in slides)
     local_images = {i['src'] for doc in docs.values() for i in doc.elements('img') if i.get('src', '').startswith('/')}
     local_images.update(s['src'] for s in slides)
     for portfolio in DATA['brand_portfolios']:
-        brand_doc = docs[ROOT / f'brands/{portfolio["brand"]}/index.html']
+        brand_url = next(b['url'] for b in DATA['brands'] if b['id'] == portfolio['brand'])
+        brand_doc = docs[ROOT / brand_url.strip('/') / 'index.html']
+        if portfolio.get('hero_placeholder'):
+            assert not any('data-slides' in a for _, a in brand_doc.tags), 'Placeholder hero should not create a slideshow'
+            continue
         settings = next(a for _, a in brand_doc.tags if 'data-slides' in a)
         brand_slides = json.loads(settings['data-slides'])
         assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families'])
@@ -304,6 +329,13 @@ def check():
     assert not (ROOT / 'assets/css/pages.css').exists() and not (ROOT / 'site/legacy').exists()
     redirects = (ROOT / '_redirects').read_text(encoding='utf-8').splitlines()
     assert '/products.html /products 301' in redirects
+    for product in DATA['products']:
+        identity = product['slug']
+        for prefix in ['/products/', '/']:
+            for suffix in ['', '/', '/index.html']:
+                assert f'{prefix}{identity}{suffix} /products/?productId={identity}#contactForm 301' in redirects
+        assert '/products/' + identity + '</loc>' not in (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+
     for suffix in ['', '/', '/index.html']:
         assert f'/about/team{suffix} /about#team 301' in redirects
     for brand in ['image', 'sigma', 'macstar', 'b4p']:

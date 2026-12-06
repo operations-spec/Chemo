@@ -526,6 +526,11 @@ html[data-theme="dark"] .contact-form {
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .field { margin-bottom: 18px; display: flex; flex-direction: column; }
 .field label { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--grey); margin-bottom: 8px; }
+.contact-form .form-status { font-size: 1rem; line-height: 1.5; margin-top: 14px; }
+.contact-form .form-status[hidden] { display: none; }
+.contact-form .form-status[data-state="error"] { color: #a92b32; }
+html[data-theme="dark"] .contact-form .form-status[data-state="error"] { color: #ffb4b4; }
+.contact-form button[type="submit"]:disabled { opacity: 0.65; cursor: wait; }
 .field input, .field textarea {
     background: #ffffff;
     border: 1px solid var(--border);
@@ -1002,12 +1007,14 @@ html[data-theme="dark"] .consolidated-footer .field textarea:focus { border-colo
 .image-brand-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 22px 0; }
 .image-brand-identity img { width: 110px; height: 100px; object-fit: contain; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
 .brand-hero-macstar .image-brand-identity img { width: 200px; height: 140px; }
+.brand-hero-marks-3zet .image-brand-identity img { width: 180px; height: auto; }
 .image-brand-identity h1 { font-size: clamp(2.8rem, 4.5vw, 4.4rem); letter-spacing: 0.025em; }
 .image-brand-hero h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
 .image-brand-hero p:not(.section-eyebrow) { max-width: 58ch; line-height: 1.75; }
 .image-brand-hero .breadcrumbs { font-size: 1rem; }
 .image-brand-hero .section-eyebrow { font-size: 0.9rem; }
 .image-brand-hero-grid > .reveal > p:not(.section-eyebrow) { font-size: 1.2rem; line-height: 1.8; }
+.brand-hero-marks-3zet .reveal > p + p { margin-top: 18px; }
 .cat-product-group { margin-top: 28px; scroll-margin-top: 120px; }
 .cat-group-heading { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; }
 .cat-group-heading h3 { font-family: var(--font-head); font-size: 1.7rem; line-height: 1.2; color: var(--white); }
@@ -1102,6 +1109,8 @@ html[data-theme="dark"] .home-partners .partner-logo-wrap-light { background: va
 .image-product-photo { aspect-ratio: 16 / 11; background: var(--surface-2); overflow: hidden; }
 .image-product-photo > img { width: 100%; height: 100%; object-fit: contain; }
 .image-product-card { display: flex; flex-direction: column; }
+.image-product-enquiry { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.image-product-enquiry:focus-visible { outline-offset: -3px; }
 .image-product-copy { padding: 22px; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
 .image-product-brand { color: var(--gold-deep); font-size: 0.875rem; font-weight: 500; letter-spacing: 0.18em; margin-bottom: 10px; }
 .image-product-copy .text-link { margin-top: auto; padding-top: 18px; }

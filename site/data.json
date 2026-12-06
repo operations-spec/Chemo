@@ -237,7 +237,7 @@
     {
       "id": "marks-3zet",
       "name": "Marks.3zet",
-      "url": "http://www.marks-3zet.de/",
+      "url": "/brands/m3z/",
       "image": "/assets/img/M3z.jpg",
       "logo_class": "partner-logo",
       "class": "partner",
@@ -753,7 +753,7 @@
         },
         {
           "brand": "marks-3zet",
-          "url": "http://www.marks-3zet.de/",
+          "url": "/brands/m3z/",
           "label": "Marks.3zet"
         },
         {
@@ -827,11 +827,13 @@
         },
         {
           "id": "m3z-underpacking",
-          "name": "M3Z Underpacking",
+          "name": "M3Z Calibrated Underpacking Paper",
           "manufacturer": {
             "brand": "marks-3zet"
           },
-          "anchor": "m3z-underpacking"
+          "anchor": "m3z-underpacking",
+      "image": "Underpacking.png",
+          "description": "Calibrated underpacking paper designed for precision underpacking requirements in offset printing."
         },
         {
           "id": "pavan-superpack-underpacking",
@@ -1168,6 +1170,34 @@
               "category_item": "Ink Duct Foil",
               "category": "press-room-chemistry",
               "id": "ink-duct-foil"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "brand": "marks-3zet",
+      "name": "marks.3zet",
+      "eyebrow": "OUR MANUFACTURING PARTNERS",
+      "heading": "Calibrated Underpacking Solutions",
+      "description": "M3Z is a German manufacturer and a widely recognised name in calibrated underpacking paper, serving printing professionals and the printing industry worldwide.",
+      "intro_paragraphs": [
+        "M3Z is a German manufacturer and a widely recognised name in calibrated underpacking paper, serving printing professionals and the printing industry worldwide.",
+        "Through Chemo Graphic International, we offer M3Z calibrated underpacking solutions to meet the precision and consistency requirements of offset printing."
+      ],
+      "hero_placeholder": false,
+      "story_heading": "",
+      "story": "",
+      "range_heading": "M3Z Product Range",
+      "families": [
+        {
+          "id": "calibrated-underpacking-paper",
+          "name": "Calibrated Underpacking Paper",
+          "category": "security-papers-substrates",
+          "products": [
+            {
+              "id": "m3z-underpacking",
+              "category_item": "M3Z Calibrated Underpacking Paper"
             }
           ]
         }

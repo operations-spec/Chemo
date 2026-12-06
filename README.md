@@ -13,8 +13,8 @@ Inspired by the layout/content of [moneda-tech.com](http://moneda-tech.com) and
 ```
 index.html                 Generated homepage
 about/                     Company story and team
-products/                  Product overview and thirteen product pages
-brands/                    IMAGE, Sigma, Macstar and B4P portfolios
+products/                  Brand catalogue and legacy product redirects
+brands/                    IMAGE, Sigma, Macstar, B4P and M3Z portfolios
 thank-you.html             Netlify form confirmation
 site/                      Editable data, content and shared templates
 scripts/                   Builder and validation checks
@@ -42,7 +42,7 @@ python scripts/build_site.py
 - Manufacturer cards and category-logo rows are generated from the same `brands` records in `site/data.json`. Category association URLs preserve the existing manufacturer destinations.
 - `assets/css/style.css`: shared theme, responsive layouts and components in one stylesheet.
 
-The build writes the homepage, Know Us with its Team section, the Products-by-Brand browser, thirteen product pages,
+The build writes the homepage, Know Us with its Team section, the Products-by-Brand browser, legacy product redirect stubs,
 the existing brand pages and thank-you page. It also updates Netlify `_redirects`,
 `sitemap.xml` and `robots.txt`. Each route has one canonical HTML file. `/products` uses `products/index.html`.
 
@@ -54,7 +54,7 @@ and run the build. An empty `hero_image` uses the configured slideshow.
 The homepage cards use `homepage_products()`, resolving `homepage_product_ids` from
 existing catalogue records in `site/data.json`, including Ejection Rubber and Roller Maintenance Products.
 Flatbed Plotter is immediately before Creasing Matrix. Each `catalogue_anchor` links a
-card to `/products/#...`.
+card directly to the shared enquiry form using its stable product ID.
 
 The hero uses `consolidated_product_slides()`: active root products, visible category
 items and groups, and active brand-family products. Stable product IDs deduplicate
@@ -117,9 +117,58 @@ The local source check validates generated routes, local assets, product coverag
 shared navigation, headings and the preserved catalogue content. The contact form
 retains Netlify Forms attributes and its `/thank-you.html` success destination.
 
+### Contact form processing and email delivery
+
+Netlify Forms is the only submission processor. The shared static form is named
+`contact`, uses POST, includes `data-netlify="true"`, the `bot-field` honeypot,
+and hidden `form-name=contact`. All fields, including the product-specific message,
+are included in submissions. No SMTP service, function, or email API is configured.
+
+`assets/js/contact-form.js` sends URL-encoded data to `/`, prevents concurrent
+submissions, shows a loading state, checks the HTTP response, and navigates to the
+existing `/thank-you.html` only after a successful response. Errors keep all field
+values and offer a retry. Without JavaScript the original native Netlify form POST
+and success destination remain available. A successful HTTP response is not proof
+that a notification email reached its recipient.
+
+`netlify.toml` now defines the build command and `publish = "."`, matching this
+repository's generated static output. The build runs the source checks before
+publishing; `thank-you.html`, `_redirects`, and every static `contact` form must be
+present in that directory. Do not change publish to `public/`: it contains portraits,
+not the generated website. No deployment has been performed as part of this fix.
+
+Read-only production audit on 6 December 2026: GET `/`, `/products/`, and
+`/thank-you.html` all returned HTTP 200 from Netlify. The live form retained its
+`data-netlify` attribute. Netlify documents stripping this attribute when form
+detection processes the HTML. That is evidence of a likely form-detection or
+post-processing problem, not a confirmed missing Thank You file. The reported
+post-submit 404 could instead be the unhandled POST to the form's action. No live
+submission was sent, and dashboard settings, recorded submissions, notification
+recipients, and inbox delivery could not be inspected without authenticated access.
+
+The site owner must verify in Netlify:
+
+1. Build settings use the repository root and the checked-in `netlify.toml`.
+2. **Forms > Enable form detection** is enabled. Deploy the updated build afterward,
+   then confirm the `contact` form appears and the deploy log reports its fields.
+3. Review `contact` submissions, including spam, to distinguish ingestion failures
+   from notification failures. Check Forms usage limits if submissions are blocked.
+4. Under **Forms > Submission notifications**, configure an email notification for
+   `contact` using the intended recipient. No recipient has been invented or set in
+   source. Netlify requires an active team member or a confirmed external recipient;
+   external-recipient confirmation availability varies by team. Pending recipients
+   do not receive notifications until confirmation is completed.
+5. After owner-approved live testing, verify a submission is recorded and the email
+   arrives in the actual inbox (also check spam/quarantine). Local simulated POSTs
+   and a Thank You page alone cannot establish email delivery.
+
+References: [Forms setup](https://docs.netlify.com/manage/forms/setup/),
+[email notifications](https://docs.netlify.com/manage/forms/notifications/), and
+[build configuration](https://docs.netlify.com/build/configure-builds/overview/).
+
 Partners lives only at `/#partners`. Contact links target `#site-footer` on the
 current page. There are no standalone Partners or Contact pages. Product links
-without a dedicated detail page scroll to the footer and prefill Product of interest.
+open the shared enquiry form and prefill Product of interest; individual detail pages are retired.
 The header contains Home, Know Us (direct to `/about`),
 Products (direct link), Contact, and the theme toggle. Partners remains linked in
 the footer and displayed on the homepage, with no header tab.
@@ -167,12 +216,28 @@ transparency. All IMAGE logo placements use the supplied
 Homepage slideshow captions use larger white text directly on each photograph,
 with a subtle shadow and no caption badge or background.
 
-`prefillProductEnquiry()` in `assets/js/main.js` fills the shared form's Product of
-interest and Message when a `data-enquiry-product` link is clicked, or a `product`
-query parameter is present. The message uses the supplied greeting and exact product
-name, assigned via textarea `.value`. Name, email and company are left untouched.
-Contact navigation does not create or replace a product message. Visitors can edit
-the message and submit through the existing Netlify form.
+`openProductEnquiry(productId)` in `assets/js/main.js` is the shared handler for
+individual product links on the homepage, Products accordion, and all brand pages.
+The builder derives `productEnquiryData` from the existing catalogue and brand
+records, embeds the same ID-to-name lookup on every page, and renders
+`data-enquiry-id` links. This generated projection is not a separately edited data
+source. Product names, photographs and manufacturer associations remain in
+`site/data.json`.
+
+Ordinary clicks prefill the current page's shared form, scroll to it, and record
+`productId` in the URL so reloads retain context. Modified clicks and fresh visits
+use `/products/?productId=...#contactForm`. Legacy `product` name parameters remain
+supported. Unknown IDs do not resolve to unrelated products. No click auto-submits;
+Name, Email and Company remain editable and untouched. Existing Netlify submission
+validation/loading/error handling is preserved.
+
+All 13 old `/products/<slug>` routes are redirect-only HTML files, with matching
+Netlify rules for trailing slashes and `index.html`. Root-level `/<slug>` aliases
+(including `/underpacking/` and `/litho-perf/`) also redirect on Netlify. These
+redirects preserve each actual product ID; they are excluded from sitemap and
+product-page discovery listings. Keep these small redirect stubs for bookmarks,
+not individual detail-page content. Brand pages, View Brand, View More, and
+accordion controls remain separate navigation actions.
 
 ### Shared product slideshows and themes
 
@@ -242,7 +307,7 @@ contains the QR, SCAN FOR DIRECTIONS and supporting text alongside the Google Ma
 Conti MBB has one product record in `site/data.json`, referenced from the blanket
 category by `product_slug`. Its catalogue anchor is `conti-mbb-kba-genius`.
 The supplied `assets/img/Conti MBB.png` is shared by its homepage card, slideshow,
-main catalogue thumbnail and detail page. Update the product record's `image` field to replace that photograph.
+homepage and catalogue photograph. Individual product-detail pages are retired. Update the product record's `image` field to replace that photograph.
 
 ### Homepage Product Range and staff cards
 
@@ -299,10 +364,9 @@ View Brand is always visible in the header beside a separate 44px chevron button
 a normal link to the configured internal page or official external website. External
 links use new tabs and noopener/noreferrer. No modal or new brand route was added.
 
-The full category catalogue remains in a collapsed disclosure below the brand grid so
-existing homepage product anchors and bookmarks keep working. Hash navigation opens the
-disclosure before scrolling to and highlighting its target. Product details and enquiry
-prefill remain available through their original links.
+Browse by Brand is the sole Products browsing interface. Existing category/hash
+bookmarks remain mapped to their brand boxes. Individual product entries instead
+use the shared product-ID enquiry flow described above.
 
 The supplied M-Tech examples, M-Pack Underpacking, M3Z Underpacking and Sava examples are
 canonical category entries. Active Prime and Sava Privilege Topaz are additional verified
@@ -329,3 +393,18 @@ with Spray Powder; and Policrom with Polipack AA (Adhesive) and Polipack WA (Non
 Eggen's former underpacking-paper association was removed. IMAGE's separately branded
 Anti Set-Off Spray Powder remains an IMAGE product. No unrelated photographs were assigned
 to the new named ranges; expanded brand panels remain text-only.
+
+### marks.3zet / M3Z internal portfolio
+
+`/brands/m3z/` uses the shared brand hero, product-family cards, navigation and footer.
+The marks.3zet manufacturer and category association now point internally, replacing
+its discontinued external destination. Other manufacturer destinations are unchanged.
+The existing `/assets/img/M3z.jpg` logo is retained. No M3Z-specific product photo is
+configured, so the hero and product card use the existing clean placeholder treatment.
+No generic underpacking photo has been attributed to M3Z.
+
+The existing `m3z-underpacking` category record retains its ID, anchor, and marks.3zet
+ownership. Its requested name is now `M3Z Calibrated Underpacking Paper`, with the
+supplied short description. The M3Z brand family references that same category record;
+no duplicate product is added. Product clicks use the shared ID-based enquiry handler
+and prefill the exact product name without opening an individual detail page.

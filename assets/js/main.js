@@ -199,7 +199,37 @@
                 'Thank you.';
         }
     }
-    prefillProductEnquiry(new URLSearchParams(window.location.search).get('product'));
+    var productNames = {};
+    var productData = document.getElementById('productEnquiryData');
+    try { productNames = JSON.parse(productData ? productData.textContent : '{}'); } catch (error) { /* Leave normal contact enquiries available. */ }
+    function openProductEnquiry(productId) {
+        if (!Object.prototype.hasOwnProperty.call(productNames, productId)) return false;
+        var name = productNames[productId];
+        if (typeof name !== 'string' || !name) return false;
+        if (!enquiryForm) {
+            window.location.assign('/products/?productId=' + encodeURIComponent(productId) + '#contactForm');
+            return true;
+        }
+        prefillProductEnquiry(name);
+        var destination = new URL(window.location.href);
+        destination.searchParams.delete('product');
+        destination.searchParams.set('productId', productId);
+        destination.hash = 'contactForm';
+        try { window.history.replaceState(null, '', destination); } catch (error) { /* Scrolling and prefill still work. */ }
+        requestAnimationFrame(function () {
+            enquiryForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        });
+        return true;
+    }
+    var enquiryParams = new URLSearchParams(window.location.search);
+    var selectedProduct = enquiryParams.get('productId');
+    if (selectedProduct) openProductEnquiry(selectedProduct);
+    else {
+        var legacyProduct = enquiryParams.get('product');
+        var legacyId = Object.keys(productNames).find(function (id) { return productNames[id] === legacyProduct; });
+        if (legacyId) openProductEnquiry(legacyId);
+        else prefillProductEnquiry(legacyProduct);
+    }
     /* Native catalogue hashes retain browser history and work without JavaScript. */
     var catalogueHighlightTimer;
     function highlightCatalogueDestination() {
@@ -233,6 +263,12 @@
     document.querySelectorAll('[data-enquiry-product]').forEach(function (link) {
         link.addEventListener('click', function () {
             prefillProductEnquiry(link.getAttribute('data-enquiry-product'));
+        });
+    });
+    document.querySelectorAll('[data-enquiry-id]').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+            if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (openProductEnquiry(link.getAttribute('data-enquiry-id'))) event.preventDefault();
         });
     });
     /* Route links stay active until the user reaches a shared anchor section. */

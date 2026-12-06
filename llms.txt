@@ -8,20 +8,7 @@ https://chemo-graphic-int.netlify.app/products
 https://chemo-graphic-int.netlify.app/#partners
 https://chemo-graphic-int.netlify.app/#site-footer
 
-Product pages:
-https://chemo-graphic-int.netlify.app/products/blankets
-https://chemo-graphic-int.netlify.app/products/conti-mbb-kba-genius
-https://chemo-graphic-int.netlify.app/products/blanket-bars
-https://chemo-graphic-int.netlify.app/products/underpacking
-https://chemo-graphic-int.netlify.app/products/chemicals
-https://chemo-graphic-int.netlify.app/products/flatbed-plotter
-https://chemo-graphic-int.netlify.app/products/creasing-matrix
-https://chemo-graphic-int.netlify.app/products/autowash-cloth
-https://chemo-graphic-int.netlify.app/products/die-punching-rule
-https://chemo-graphic-int.netlify.app/products/litho-perf
-https://chemo-graphic-int.netlify.app/products/cutting-sticks
-https://chemo-graphic-int.netlify.app/products/sponges
-https://chemo-graphic-int.netlify.app/products/anti-set-off-spray-powder
+Individual product enquiries open the shared form on /products/.
 
 Contact:
 Email: info@chemo.in

@@ -32,6 +32,28 @@ def arrow():
     return '<span aria-hidden="true">&rarr;</span>'
 
 
+def enquiry_url(identity):
+    return '/products/?productId=' + quote(identity, safe='') + '#contactForm'
+
+
+def enquiry_attributes(identity):
+    return f'href="{escape(enquiry_url(identity), quote=True)}" data-enquiry-id="{escape(identity, quote=True)}"'
+
+
+def product_enquiry_data():
+    # Derived output, never a second manually maintained product catalogue.
+    products = {p['id']: p['name'] for p in consolidated_product_slides()}
+    for groups in brand_browser_data().values():
+        for group in groups:
+            for product in group['products']:
+                products.setdefault(product['id'], product['name'])
+    return products
+
+
+def product_enquiry_json():
+    return json.dumps(product_enquiry_data(), ensure_ascii=True).replace('<', chr(92) + 'u003c')
+
+
 def navigation(active):
     links = []
     for key, label, url in [("home", "Home", "/"), ("about", "Know Us", "/about"),
@@ -44,6 +66,7 @@ def navigation(active):
 
 
 def page(route, title, description, content, active):
+    route = route.rstrip('/') or '/'
     header = read("partials/header.html").replace("{{navigation}}", navigation(active))
     canonical = DATA["site_url"] + route
     footer = read('partials/footer.html').replace('{{contact_form}}', read('partials/contact-form.html'))
@@ -74,7 +97,9 @@ def page(route, title, description, content, active):
     <main id="main">{content}</main>
     {footer}
     <a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-angle-up" aria-hidden="true"></i></a>
+    <script id="productEnquiryData" type="application/json">{product_enquiry_json()}</script>
     <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/contact-form.js"></script>
 {'<script src="/assets/js/team.js"></script>' if route == '/about' else ''}
 {'<script src="/assets/js/brand-browser.js"></script>' if route == '/products' else ''}
 </body>
@@ -137,8 +162,7 @@ def portfolio_category(category, show_logos=True):
         if item.get('show_in_portfolio', True) is False:
             return ''
         name = escape(item['name'])
-        url = item.get('url') or ('/products/' + item['product_slug'] if item.get('product_slug') else '#site-footer')
-        enquiry = '' if item.get('product_slug') or item.get('url') else f' data-enquiry-product="{escape(item["name"], quote=True)}"'
+        attributes = enquiry_attributes(item['id'])
         bullet = '<i class="fa-solid fa-circle" aria-hidden="true"></i>'
         photo = ''
         if item.get('show_image'):
@@ -146,7 +170,7 @@ def portfolio_category(category, show_logos=True):
             image = item.get('image') or product.get('image') or 'product-placeholder.svg'
             photo = f'<img class="cat-item-photo" src="{asset("/assets/img/" + image)}" alt="{name}" width="80" height="60" loading="lazy" />'
         ident = f' id="{item["anchor"]}" tabindex="0"' if item.get('anchor') else ''
-        return f'<a href="{url}"{enquiry} class="cat-item"{ident}>{bullet}{photo}<span>{name}</span></a>'
+        return f'<a {attributes} class="cat-item"{ident}>{bullet}{photo}<span>{name}</span></a>'
     items = [item_link(item) for item in category['items'] if not item.get('group')]
     groups = []
     for group in category.get('groups', []):
@@ -168,8 +192,8 @@ def cards(products=PRODUCTS, compact=False):
         image = asset('/assets/img/' + p['image'])
         description = '' if compact else f'<p>{escape(p["description"])}</p><span class="catalog-link">View Product {arrow()}</span>'
         name = p['label'] if compact else p['name']
-        destination = '/products/#' + p['catalogue_anchor'] if compact else '/products/' + p['slug']
-        output.append(f'''<article class="catalog-card"{ident}><a href="{destination}">
+        identity = p.get('id') or p['slug']
+        output.append(f'''<article class="catalog-card"{ident}><a {enquiry_attributes(identity)}>
             <div class="catalog-image"><img src="{image}" alt="{escape(p['name'])}" width="640" height="440" loading="lazy" /></div>
             <div class="catalog-copy"><h3>{escape(name)} {arrow() if compact else ''}</h3>{description}</div></a></article>''')
     return ''.join(output)
@@ -226,22 +250,6 @@ def product_pages():
     overview = read('partials/products-intro.html').replace('{{brochure_url}}', asset(DATA['brochure']))
     overview += brand_browser()
     page('/products', 'Our Products', 'Explore printing blankets, blanket bars, underpacking, chemicals, creasing matrix, autowash cloth and finishing products.', '<div class="brand-products-page">' + overview + '</div>', 'products')
-    for p in PRODUCTS:
-        url = '#site-footer'
-        detail = f'''<section class="product-detail"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/products">Products</a><span>/</span><span aria-current="page">{escape(p['name'])}</span></nav><div class="product-detail-grid">
-            <div class="product-detail-image"><img src="{asset('/assets/img/' + p['image'])}" alt="{escape(p['name'])}" width="900" height="660" /></div>
-            <div><p class="section-eyebrow">Our product range</p><h1>{escape(p['name'])}</h1><span class="gold-rule" aria-hidden="true"></span><p class="detail-description">{escape(p['description'])}</p><p>Speak with our team about suitability, availability and your production requirements.</p><div class="mp-actions"><a href="{url}" data-enquiry-product="{escape(p['name'], quote=True)}" class="btn btn-gold">Enquire About This Product {arrow()}</a><a href="/products" class="text-link">All Products &rarr;</a></div></div></div></div></section>'''
-        if p['catalogue']:
-            detail += '<div class="detail-range"><div class="container">' + portfolio_category(next(c for c in CATEGORIES if c['id'] == p['catalogue'])) + '</div></div>'
-        if p['slug'] in ['blankets', 'underpacking', 'creasing-matrix']:
-            detail += '<div class="container product-note"><a class="text-link" href="/brands/image">Explore the IMAGE brand portfolio &rarr;</a></div>'
-        if p['slug'] == 'flatbed-plotter':
-            detail += '<section class="product-note"><div class="container"><p class="section-eyebrow">Manufacturer</p><h2>Macstar</h2><a class="text-link" href="/brands/macstar#plotters">Explore Macstar &rarr;</a></div></section>'
-        if p.get('manufacturer') == 'b4p':
-            detail += '<div class="container product-note"><a class="text-link" href="/brands/b4p">Explore the B4P brand portfolio &rarr;</a></div>'
-        related = [other for other in PRODUCTS if other['slug'] != p['slug']][:3]
-        detail += '<section class="related-products"><div class="container"><p class="section-eyebrow">Explore our range</p><h2>More printing solutions</h2><div class="catalog-grid">' + cards(related) + '</div></div></section>'
-        page('/products/' + p['slug'], p['name'], p['description'], detail, 'products')
 
 
 def resolve_brand_product(portfolio, family, record):
@@ -251,6 +259,7 @@ def resolve_brand_product(portfolio, family, record):
     if record.get('category_item'):
         item = next(i for i in category['items'] if i['name'] == record['category_item'])
         assert item['manufacturer']['brand'] == portfolio['brand'], 'Brand/category ownership mismatch'
+        description = item.get('description', '')
         name = record.get('display_name', item['name'])
         image_product = item.get('image_product') or item.get('product_slug')
         if image_product:
@@ -289,7 +298,7 @@ def brand_browser_data():
         if group is None:
             group = {'name': group_name, 'products': [], 'destination': destination}
             result[brand_id].append(group)
-        group['products'].append(product)
+        group['products'].append(dict(product, url=enquiry_url(product['id']), enquiry=True))
         placed[brand_id].add(product['id'])
     for portfolio in DATA['brand_portfolios']:
         if not portfolio.get('enabled', True) or not portfolio.get('published', True):
@@ -369,8 +378,7 @@ def brand_browser():
     def link_attributes(url):
         return ' target="_blank" rel="noopener noreferrer"' if url.startswith('http') else ''
     def product_row(product):
-        enquiry = f' data-enquiry-product="{escape(product["name"], quote=True)}"' if product.get('enquiry') else ''
-        return f'<a class="brand-product" data-product-id="{product["id"]}" href="{escape(product["url"], quote=True)}"{enquiry}{link_attributes(product["url"])}><span>{escape(product["name"])}</span>{arrow()}</a>'
+        return f'<a class="brand-product" data-product-id="{product["id"]}" {enquiry_attributes(product["id"])}><span>{escape(product["name"])}</span>{arrow()}</a>'
     for brand in DATA['brands']:
         name = brand.get('browser_name', brand['name'])
         categories = []
@@ -392,11 +400,12 @@ def brand_browser():
         panel_id = 'brand-panel-' + brand['id']
         name_id = 'brand-name-' + brand['id']
         toggle_label = escape('Expand ' + name + ' products', quote=True)
-        anchors = ''.join(f'<a id="{escape(anchor, quote=True)}" class="brand-catalogue-anchor" href="{escape(url, quote=True)}" tabindex="-1" aria-hidden="true"></a>' for anchor, url in aliases[brand['id']].items())
+        legacy_targets = {'/products/' + p['slug']: enquiry_url(p['slug']) for p in PRODUCTS}
+        anchors = ''.join(f'<a id="{escape(anchor, quote=True)}" class="brand-catalogue-anchor" href="{escape(legacy_targets.get(url, url), quote=True)}" tabindex="-1" aria-hidden="true"></a>' for anchor, url in aliases[brand['id']].items())
         boxes.append(f'''<article class="brand-box" id="browse-{brand['id']}" data-brand-id="{brand['id']}" aria-labelledby="{name_id}">{anchors}
             <header class="brand-box-header"><button type="button" class="brand-header-toggle" data-brand-toggle aria-expanded="false" aria-controls="{panel_id}" aria-label="{toggle_label}"><span class="brand-box-logo">{brand_visual(brand)}</span><span class="brand-box-copy"><span class="brand-box-name" id="{name_id}">{escape(name)}</span><span>{escape(brand.get('browser_description', 'Printing consumables and accessories'))}</span></span></button>
             <div class="brand-header-actions"><a class="btn btn-ghost brand-view-link" href="{escape(brand['url'], quote=True)}"{link_attributes(brand['url'])}>View Brand {arrow()}</a><button type="button" class="brand-box-chevron" data-brand-toggle aria-expanded="false" aria-controls="{panel_id}" aria-label="{toggle_label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div></header>
-            <div id="{panel_id}" class="brand-panel" role="region" aria-labelledby="{name_id}" aria-hidden="true" hidden inert><div class="brand-panel-inner">{contents}<button type="button" class="brand-collapse" data-brand-collapse aria-label="Collapse {escape(name, quote=True)} products">Collapse <span aria-hidden="true">⌃</span></button></div></div>
+            <div id="{panel_id}" class="brand-panel" role="region" aria-labelledby="{name_id}" aria-hidden="true" hidden inert><div class="brand-panel-inner">{contents}</div></div>
             </article>''')
     return '<section class="brand-browser container" aria-labelledby="brandBrowserTitle"><h2 id="brandBrowserTitle">Browse by Brand</h2><div class="brand-box-grid">' + ''.join(boxes) + '</div></section>'
 
@@ -464,13 +473,19 @@ def brand_page(portfolio):
     products_with_photos = [resolve_brand_product(portfolio, family, record)
                             for family in active_families for record in family['products'] if record.get('enabled', True) and record.get('published', True) and record_manufacturer(portfolio, family, record) == portfolio['brand']]
     slides = products_with_photos
+    hero_visual = slideshow(slides, 'image-brand-hero-photo', portfolio['name'] + ' product photographs')
+    if portfolio.get('hero_placeholder'):
+        hero_visual = f'<figure class="image-brand-hero-photo"><div class="image-photo-placeholder"><span>{escape(portfolio["name"])}</span><p>{escape(active_families[0]["name"])}</p><small>Product photograph to follow</small></div></figure>'
+    brand_story = ''
+    if portfolio.get('story'):
+        brand_story = f'<section class="image-brand-story"><div class="container intro-grid"><h2>{escape(portfolio["story_heading"])}</h2><p>{escape(portfolio["story"])}</p></div></section>'
     values = {
         'brand_id': portfolio['brand'],
         'name': escape(portfolio['name']), 'eyebrow': escape(portfolio['eyebrow']),
         'logo': asset(portfolio.get('logo', brand['image'])), 'heading': escape(portfolio['heading']).replace('Solutions. Built', 'Solutions.<br />Built'),
-        'description': escape(portfolio['description']), 'story_heading': escape(portfolio['story_heading']),
-        'story': escape(portfolio['story']),
-        'hero_visual': slideshow(slides, 'image-brand-hero-photo', portfolio['name'] + ' product photographs'),
+        'intro_copy': ''.join('<p>' + escape(paragraph) + '</p>' for paragraph in portfolio.get('intro_paragraphs', [portfolio['description']])),
+        'brand_story': brand_story,
+        'hero_visual': hero_visual,
         'first_family': active_families[0]['id']
     }
     for key, value in values.items():
@@ -490,9 +505,10 @@ def brand_page(portfolio):
                 visual = f'<img src="{image_url}" alt="{escape(name)}" loading="lazy" width="640" height="440" />'
             else:
                 visual = f'<div class="image-photo-placeholder"><span aria-hidden="true">{escape(portfolio["name"])}</span><p>{escape(name)}</p><small>Product photograph to follow</small></div>'
-            products.append(f'''<article class="image-product-card"><div class="image-product-photo">{visual}</div><div class="image-product-copy"><span class="image-product-brand">{escape(portfolio['name'])}</span><h3>{escape(name)}</h3>{'<p>' + escape(description) + '</p>' if description else ''}<a class="text-link" href="#site-footer" data-enquiry-product="{escape(name, quote=True)}">Enquire {arrow()}</a></div></article>''')
+            products.append(f'''<article class="image-product-card"><a class="image-product-enquiry" {enquiry_attributes(product["id"])}><div class="image-product-photo">{visual}</div><div class="image-product-copy"><span class="image-product-brand">{escape(portfolio['name'])}</span><h3>{escape(name)}</h3>{'<p>' + escape(description) + '</p>' if description else ''}<span class="text-link">Enquire {arrow()}</span></div></a></article>''')
         families.append(f'''<section class="image-family" id="{family['id']}" aria-labelledby="family-{family['id']}"><div class="section-heading-row"><h2 id="family-{family['id']}">{escape(family['name'])}</h2></div><div class="image-product-grid">{''.join(products)}</div></section>''')
-    content += '<div class="container image-portfolio">' + ''.join(families) + '</div>'
+    range_heading = '<h2 class="section-title">' + escape(portfolio['range_heading']) + '</h2>' if portfolio.get('range_heading') else ''
+    content += '<div class="container image-portfolio">' + range_heading + ''.join(families) + '</div>'
     page(brand['url'], portfolio['name'] + ' - ' + portfolio['heading'], portfolio['description'], content, 'products')
 
 
@@ -516,9 +532,21 @@ if __name__ == '__main__':
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/about#team"><title>Meet Our Team — Know Us</title><link rel="canonical" href="/about#team"></head>
 <body><script>window.location.replace('/about#team');</script><a href="/about#team">Meet Our Team on Know Us</a></body></html>
 ''', encoding='utf-8')
+    for product in PRODUCTS:
+        identity = product['slug']
+        destination = enquiry_url(identity)
+        paths = ['/products/' + identity + suffix for suffix in ['', '/', '/index.html']]
+        paths += ['/' + identity + suffix for suffix in ['', '/', '.html', '/index.html']]
+        redirects += [f'{path} {destination} 301' for path in paths]
+        legacy = ROOT / 'products' / identity / 'index.html'
+        legacy.parent.mkdir(parents=True, exist_ok=True)
+        legacy.write_text(f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={escape(destination, quote=True)}"><title>Product enquiry</title><link rel="canonical" href="/products/"></head>
+<body><script>window.location.replace({json.dumps(destination)});</script><a href="{escape(destination, quote=True)}">Enquire about {escape(product['name'])}</a></body></html>
+''', encoding='utf-8')
     for portfolio in DATA['brand_portfolios']:
         name = portfolio['brand']
-        redirects.extend(f'/{name}-brand{suffix} /brands/{name} 301' for suffix in ['', '/', '.html', '/index.html'])
+        redirects.extend(f'/{name}-brand{suffix} {BRANDS[name]["url"]} 301' for suffix in ['', '/', '.html', '/index.html'])
     for route in PAGES:
         if route in ['/', '/thank-you.html']:
             continue
@@ -531,7 +559,7 @@ if __name__ == '__main__':
     (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {DATA["site_url"]}/sitemap.xml\n', encoding='utf-8')
     discovery = ['Chemo Graphic International supplies offset printing consumables, pressroom chemistry, blankets and related printing solutions.', '', 'Primary pages:']
     discovery += [DATA['site_url'] + path for path in ['/', '/about', '/about#team', '/products', '/#partners', '/#site-footer']]
-    discovery += ['', 'Product pages:'] + [DATA['site_url'] + '/products/' + p['slug'] for p in PRODUCTS]
+    discovery += ['', 'Individual product enquiries open the shared form on /products/.']
     discovery += ['', 'Contact:', 'Email: info@chemo.in', 'Phone: +91 96198 88755', 'WhatsApp: https://wa.me/919619888755']
     (ROOT / 'llms.txt').write_text('\n'.join(discovery) + '\n', encoding='utf-8')
     print(f'Built {len(PAGES)} pages using shared navigation, footer, product and team data.')
