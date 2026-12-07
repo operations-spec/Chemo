@@ -5,6 +5,8 @@
       "name": "Prashant Patil",
       "designation": "GM - Technical",
       "photo": "",
+      "email": "prashant@chemo.in",
+      "phone": "9930070753",
       "enabled": true,
       "order": 1,
       "supportAreas": [
@@ -19,6 +21,8 @@
       "name": "Chandhan Jadhav",
       "designation": "Sr. Officer - Technical & Sales",
       "photo": "",
+      "email": "chandhan@chemo.in",
+      "phone": "7021762871",
       "enabled": true,
       "order": 2,
       "supportAreas": [
@@ -33,6 +37,8 @@
       "name": "Dipak Choughale",
       "designation": "Sr. Officer - Technical & Sales",
       "photo": "",
+      "email": "dipak@chemo.in",
+      "phone": "8976896113",
       "enabled": true,
       "order": 3,
       "supportAreas": [
@@ -47,6 +53,8 @@
       "name": "Balakrishna Ghadhge",
       "designation": "Workshop Foreman",
       "photo": "",
+      "email": "workshop@chemo.in",
+      "phone": "9619888757",
       "enabled": true,
       "order": 4,
       "supportAreas": [
@@ -60,6 +68,8 @@
       "name": "Isha Dhindle",
       "designation": "Accounts",
       "photo": "",
+      "email": "isha@chemo.in",
+      "phone": "9930070755",
       "enabled": true,
       "order": 5,
       "supportAreas": [
@@ -72,6 +82,8 @@
       "name": "Shubhangi Ambre",
       "designation": "Customer Support & Logistics",
       "photo": "",
+      "email": "logistics@chemo.in",
+      "phone": "9619888755",
       "enabled": true,
       "order": 6,
       "supportAreas": [
@@ -80,6 +92,10 @@
       ]
     }
   ],
+  "leadershipContacts": {
+    "kirit-bhuta": { "email": "kb@chemo.in", "phone": "9930070750" },
+    "vivek-bhuta": { "email": "vivek@chemo.in", "phone": "9819455005" }
+  },
   "supportAreas": [
     {
       "id": "product-knowledge",

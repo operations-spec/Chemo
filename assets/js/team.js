@@ -3,35 +3,61 @@
     'use strict';
     var directory = document.getElementById('teamDirectory');
     var status = document.getElementById('teamStatus');
-    var supportIndex = document.getElementById('teamSupportIndex');
-    var supportList = document.getElementById('teamSupportList');
     if (!directory) return;
 
     function text(value) { return typeof value === 'string' ? value.trim() : ''; }
-    function supportIcon(area, decorative) {
+    function contactLink(value, type) {
+        var label = text(value);
+        if (!label) return null;
+        var isEmail = type === 'email';
+        var destination = isEmail ? encodeURIComponent(label).replace('%40', '@') : label.replace(/[^\d+]/g, '');
+        if (!destination) return null;
+        var link = document.createElement('a');
+        link.className = 'profile-contact-link';
+        link.href = (isEmail ? 'mailto:' : 'tel:') + destination;
+        var icon = document.createElement('i');
+        icon.className = 'fa-solid ' + (isEmail ? 'fa-envelope' : 'fa-phone');
+        icon.setAttribute('aria-hidden', 'true');
+        var copy = document.createElement('span');
+        copy.textContent = label;
+        link.append(icon, copy);
+        return link;
+    }
+    function renderLeadershipContacts(contacts) {
+        document.querySelectorAll('figcaption[data-leader-contact]').forEach(function (caption) {
+            var contact = contacts && contacts[caption.dataset.leaderContact];
+            if (!contact) return;
+            var email = contactLink(contact.email, 'email');
+            var phone = contactLink(contact.phone, 'phone');
+            if (!email && !phone) return;
+            var row = document.createElement('div');
+            row.className = 'journey-leader-contacts';
+            if (email) row.appendChild(email);
+            if (phone) row.appendChild(phone);
+            caption.appendChild(row);
+        });
+    }
+    function supportIcon(area) {
         var container = document.createElement('span');
         container.className = 'team-support-icon';
+        container.setAttribute('aria-hidden', 'true');
+        function showFallback() {
+            // Lucide Circle Check
+            container.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+        }
+        var path = text(area.icon);
+        if (path.charAt(0) !== '/' || path.charAt(1) === '/') {
+            showFallback();
+            return container;
+        }
         var icon = document.createElement('img');
-        icon.src = area.icon;
-        icon.alt = decorative ? '' : area.label;
-        icon.width = 40;
-        icon.height = 40;
+        icon.alt = '';
+        icon.width = 22;
+        icon.height = 22;
+        icon.addEventListener('error', showFallback, { once: true });
+        icon.src = path;
         container.appendChild(icon);
         return container;
-    }
-    function renderIndex(areas) {
-        if (!supportIndex || !supportList) return;
-        var entries = document.createDocumentFragment();
-        areas.forEach(function (area) {
-            var entry = document.createElement('li');
-            entry.appendChild(supportIcon(area, true));
-            var label = document.createElement('span');
-            label.textContent = area.label;
-            entry.appendChild(label);
-            entries.appendChild(entry);
-        });
-        supportList.replaceChildren(entries);
-        supportIndex.hidden = areas.length === 0;
     }
     function profile(member, areas) {
         var name = text(member.name) || 'Team member';
@@ -58,26 +84,49 @@
             portrait.appendChild(image);
         }
         var copy = document.createElement('div');
+        var email = contactLink(member.email, 'email');
+        var phone = contactLink(member.phone, 'phone');
+        var details = copy;
+        if (email || phone) {
+            var info = document.createElement('div');
+            info.className = 'staff-info';
+            details = document.createElement('div');
+            details.className = 'staff-info-copy';
+            var column = document.createElement('div');
+            column.className = 'staff-contact-column';
+            var contacts = document.createElement('div');
+            contacts.className = 'staff-contact-block';
+            if (email) contacts.appendChild(email);
+            if (phone) contacts.appendChild(phone);
+            column.appendChild(contacts);
+            info.append(details, column);
+            copy.appendChild(info);
+        }
         var heading = document.createElement('h2');
         heading.textContent = name;
-        copy.appendChild(heading);
+        details.appendChild(heading);
         if (text(member.designation)) {
             var designation = document.createElement('p');
             designation.textContent = text(member.designation);
-            copy.appendChild(designation);
+            details.appendChild(designation);
         }
         var assigned = Array.isArray(member.supportAreas) ? member.supportAreas : [];
         var validAreas = areas.filter(function (area) { return assigned.indexOf(area.id) !== -1; });
         if (validAreas.length) {
-            var icons = document.createElement('ul');
-            icons.className = 'team-support-roles';
-            icons.setAttribute('aria-label', 'Support areas');
+            var badges = document.createElement('ul');
+            badges.className = 'team-support-roles';
+            badges.setAttribute('aria-label', 'Support areas');
+            badges.setAttribute('role', 'list');
             validAreas.forEach(function (area) {
                 var item = document.createElement('li');
-                item.appendChild(supportIcon(area, false));
-                icons.appendChild(item);
+                item.className = 'team-support-badge';
+                var label = document.createElement('span');
+                label.textContent = area.label;
+                item.appendChild(supportIcon(area));
+                item.appendChild(label);
+                badges.appendChild(item);
             });
-            copy.appendChild(icons);
+            copy.appendChild(badges);
         }
         row.appendChild(portrait);
         row.appendChild(copy);
@@ -94,7 +143,6 @@
             var seen = new Set();
             var areas = (Array.isArray(data.supportAreas) ? data.supportAreas : []).filter(function (area) {
                 if (!area || !text(area.id) || !text(area.label) || seen.has(area.id)) return false;
-                if (typeof area.icon !== 'string' || area.icon.charAt(0) !== '/' || area.icon.charAt(1) === '/') return false;
                 seen.add(area.id);
                 return true;
             });
@@ -103,7 +151,7 @@
             var fragment = document.createDocumentFragment();
             members.forEach(function (member) { fragment.appendChild(profile(member, areas)); });
             directory.replaceChildren(fragment);
-            renderIndex(areas);
+            renderLeadershipContacts(data.leadershipContacts);
             status.textContent = members.length ? '' : 'Our team directory will be available soon.';
             status.hidden = members.length > 0;
         })

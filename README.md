@@ -261,15 +261,21 @@ omitted; missing order sorts last. No HTML/CSS/JavaScript edits or HTML rebuild 
 for member changes. Upload the updated JSON and photo with the normal site publication;
 local edits cannot change an already published Netlify site until uploaded.
 
-Each member's `supportAreas` array controls the informational icons below their
+Each member's `supportAreas` array controls the labelled badges below their
 designation, for example `["product-knowledge", "product-support"]`. Use one or
 multiple IDs, including any combination of the available areas. The ordered top-level `supportAreas` configuration
-is the single source for both the card icons and Support Areas Index:
+supplies the full labels and icons:
 `product-knowledge` (PK.png), `application-knowhow` (AK.png), `product-support`
 (PS.png), `client-development` (CD.png), `accounts` (AC.png), `customer-support`
 (CS.png), and `logistics` (LG.png). Unknown or duplicate assignments are
-ignored; empty assignments show no icon row. These public support indicators do
+ignored; empty assignments show no badges. These public support indicators do
 not affect permissions or job designations.
+
+To publish staff contact details, fill in the optional `email` and `phone` fields
+on the person's record in `teamMembers`. For the two Our Journey captions,
+edit those fields under `leadershipContacts.kirit-bhuta` or
+`leadershipContacts.vivek-bhuta` in the same JSON file. Leave either field empty
+to omit its link. These values are visible to site visitors.
 
 ### Office QR and Conti MBB
 

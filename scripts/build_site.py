@@ -130,7 +130,8 @@ def intro(eyebrow, title, description, parent=None):
 def team_section():
     return '''<section class="team-section" id="team" aria-labelledby="teamTitle"><div class="container">
         <p class="section-eyebrow">Our Team</p><h2 id="teamTitle">Meet Our Team</h2>
-        <p id="teamStatus" role="status">Loading our team…</p><div class="team-support-layout"><div id="teamDirectory" class="team-directory" data-source="/site/data/team.json" aria-busy="true"></div><aside class="team-support-index" id="teamSupportIndex" aria-labelledby="supportIndexTitle" hidden><h3 id="supportIndexTitle">Support Areas Index</h3><span class="gold-rule" aria-hidden="true"></span><ul id="teamSupportList"></ul></aside></div>
+        <p id="teamStatus" role="status">Loading our team…</p>
+        <div id="teamDirectory" class="team-directory" data-source="/site/data/team.json" aria-busy="true"></div>
         <noscript><p>Please enable JavaScript to view our team directory.</p></noscript></div></section>'''
 
 
