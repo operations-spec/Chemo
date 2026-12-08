@@ -1,4 +1,3 @@
-/images/about/* /public/images/about/:splat 200
 /products.html /products 301
 /assets/css/pages.css /assets/css/style.css 301
 /about/team /about#team 301
@@ -115,17 +114,4 @@
 /marks-3zet-brand/ /brands/m3z/ 301
 /marks-3zet-brand.html /brands/m3z/ 301
 /marks-3zet-brand/index.html /brands/m3z/ 301
-/about /about/index.html 200
-/about/ /about/index.html 200
-/products /products/index.html 200
-/products/ /products/index.html 200
-/brands/image /brands/image/index.html 200
-/brands/image/ /brands/image/index.html 200
-/brands/sigma /brands/sigma/index.html 200
-/brands/sigma/ /brands/sigma/index.html 200
-/brands/macstar /brands/macstar/index.html 200
-/brands/macstar/ /brands/macstar/index.html 200
-/brands/b4p /brands/b4p/index.html 200
-/brands/b4p/ /brands/b4p/index.html 200
-/brands/m3z /brands/m3z/index.html 200
-/brands/m3z/ /brands/m3z/index.html 200
+/images/about/* /public/images/about/:splat 200

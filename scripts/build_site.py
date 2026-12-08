@@ -526,7 +526,7 @@ if __name__ == '__main__':
     about()
     product_pages()
     other_pages()
-    redirects = ['/images/about/* /public/images/about/:splat 200', '/products.html /products 301', '/assets/css/pages.css /assets/css/style.css 301']
+    redirects = ['/products.html /products 301', '/assets/css/pages.css /assets/css/style.css 301']
     redirects += [f'{path} /about#team 301' for path in ['/about/team', '/about/team/', '/about/team/index.html']]
     # A redirect-only file also supports plain local static servers without Netlify rules.
     (ROOT / 'about/team/index.html').write_text('''<!DOCTYPE html>
@@ -548,11 +548,9 @@ if __name__ == '__main__':
     for portfolio in DATA['brand_portfolios']:
         name = portfolio['brand']
         redirects.extend(f'/{name}-brand{suffix} {BRANDS[name]["url"]} 301' for suffix in ['', '/', '.html', '/index.html'])
-    for route in PAGES:
-        if route in ['/', '/thank-you.html']:
-            continue
-        target = route + '/index.html'
-        redirects.extend([f'{route} {target} 200', f'{route}/ {target} 200'])
+    # Hosts resolve directory index pages directly. Keep the legacy image alias
+    # last because Cloudflare counts every rule after the first wildcard as dynamic.
+    redirects.append('/images/about/* /public/images/about/:splat 200')
     (ROOT / '_redirects').write_text('\n'.join(redirects) + '\n', encoding='utf-8')
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += ''.join(f'  <url><loc>{DATA["site_url"]}{route}</loc></url>\n' for route in PAGES if route != '/thank-you.html')
