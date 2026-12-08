@@ -19,7 +19,7 @@
       "label": "Conti MBB (Metalback Blanket) for KBA Genius Machine",
       "image": "Conti MBB.png",
       "description": "Conti MBB (Metalback Blanket) for KBA Genius Machine. Contact our team for product information and availability.",
-      "catalogue": null,
+      "catalogue": "printing-blankets",
       "manufacturer": "continental",
       "catalogue_anchor": "conti-mbb-kba-genius"
     },
@@ -86,17 +86,18 @@
       "slug": "die-punching-rule",
       "name": "Die Punching Rule",
       "label": "Die Punching Rule",
-      "image": "Sigma/Cutting rule.png",
+      "image": "Sigma/Die Rules.png",
+      "homepage_hero_image": "Sigma/Cutting rule.png",
       "description": "Cutting and creasing rules, materials and accessories for die-making and finishing.",
       "catalogue": "die-making-die-cutting-consumables",
       "catalogue_anchor": "die-punching-rule"
     },
     {
       "slug": "litho-perf",
-      "name": "Litho Perf",
-      "label": "Litho Perf",
+      "name": "Litho Perforation Rules",
+      "label": "Litho Perforation Rules",
       "image": "Litho Perf.png",
-      "description": "Litho Perf for your printing and finishing requirements.",
+      "description": "Litho perforation rules for your printing and finishing requirements.",
       "catalogue": null,
       "catalogue_anchor": "litho-perf",
       "manufacturer": "thompson-boyd"
@@ -113,10 +114,10 @@
     },
     {
       "slug": "sponges",
-      "name": "Sponges",
-      "label": "Sponges",
+      "name": "Viskovita Sponge",
+      "label": "Viskovita Sponge",
       "image": "Sponges.png",
-      "description": "Sponges for pressroom cleaning and maintenance.",
+      "description": "Viskovita sponge for pressroom cleaning and maintenance.",
       "catalogue": null,
       "catalogue_anchor": "sponges",
       "manufacturer": "viskovita"
@@ -271,9 +272,9 @@
       "class": "partner",
       "label": "Thompson-Boyd",
       "browser_name": "Thompson-Boyd",
-      "browser_description": "Litho Perf",
+      "browser_description": "Litho Perforation Rules",
       "browser_groups": {
-        "die-making-die-cutting-consumables": "Litho Perf"
+        "die-making-die-cutting-consumables": "Litho Perforation Rules"
       }
     },
     {
@@ -309,9 +310,9 @@
       "class": "partner",
       "label": "Viskovita",
       "browser_name": "Viskovita",
-      "browser_description": "Sponges",
+      "browser_description": "Viskovita Sponge",
       "browser_groups": {
-        "press-room-chemistry": "Sponges"
+        "press-room-chemistry": "Viskovita Sponge"
       }
     },
     {
@@ -437,7 +438,7 @@
           "group": "roller-maintenance-products"
         },
         {
-          "name": "Sponges",
+          "name": "Viskovita Sponge",
           "product_slug": "sponges",
           "anchor": "sponges",
           "id": "sponges",
@@ -483,6 +484,15 @@
           },
           "image": "B4p/Ink Duct Foil.png",
           "id": "ink-duct-foil"
+        },
+        {
+          "name": "Protective Foil",
+          "manufacturer": {
+            "brand": "b4p"
+          },
+          "image": "B4p/Protective Foil.png",
+          "homepage_hero": false,
+          "id": "protective-foil"
         },
         {
           "name": "Tesamol Tape",
@@ -542,7 +552,7 @@
         },
         {
           "brand": "continental",
-          "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset",
+          "url": "https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/conti-air",
           "label": "Continental"
         },
         {
@@ -790,6 +800,11 @@
           "id": "calibrated-underpacking-film"
         },
         {
+          "name": "Polyester Sheets (Adhesive / Non-Adhesive)",
+          "image": "Popk.png",
+          "id": "polyester-sheets"
+        },
+        {
           "name": "Pre-Spahn Sheets",
           "product_slug": "underpacking",
           "id": "pre-spahn-sheets"
@@ -893,7 +908,8 @@
           "manufacturer": {
             "brand": "sigma"
           },
-          "image": "Sigma/Cutting rule.png",
+          "image": "Sigma/Die Rules.png",
+          "homepage_hero_image": "Sigma/Cutting rule.png",
           "id": "cutting-rules"
         },
         {
@@ -901,7 +917,8 @@
           "manufacturer": {
             "brand": "sigma"
           },
-          "image": "Sigma/creasing rules.png",
+          "image": "Sigma/Die Rules.png",
+          "homepage_hero_image": "Sigma/creasing rules.png",
           "id": "creasing-rules"
         },
         {
@@ -921,7 +938,7 @@
           "id": "flatbed-plotter"
         },
         {
-          "name": "Litho Perf",
+          "name": "Litho Perforation Rules",
           "product_slug": "litho-perf",
           "anchor": "litho-perf",
           "id": "litho-perf",
@@ -1162,14 +1179,19 @@
           "category": "press-room-chemistry",
           "products": [
             {
-              "category_item": "Tesamol Tape",
-              "category": "press-room-chemistry",
-              "id": "tesamol-tape"
-            },
-            {
               "category_item": "Ink Duct Foil",
               "category": "press-room-chemistry",
               "id": "ink-duct-foil"
+            },
+            {
+              "category_item": "Protective Foil",
+              "category": "press-room-chemistry",
+              "id": "protective-foil"
+            },
+            {
+              "category_item": "Tesamol Tape",
+              "category": "press-room-chemistry",
+              "id": "tesamol-tape"
             }
           ]
         }
@@ -1204,11 +1226,223 @@
       ]
     }
   ],
+  "category_landings": {
+    "blankets": {
+      "slug": "printing-blankets",
+      "title": "Printing Blankets",
+      "description": "Explore our range of offset printing blankets from established international and specialist manufacturers.",
+      "category": "printing-blankets",
+      "brands": [
+        "image",
+        "mtech",
+        "sava",
+        "continental",
+        "strip-plate"
+      ]
+    },
+    "underpacking": {
+      "slug": "underpacking",
+      "title": "Underpacking Solutions",
+      "description": "Explore calibrated underpacking solutions for the precision requirements of offset printing.",
+      "category": "security-papers-substrates",
+      "brands": [
+        "mpack",
+        "marks-3zet",
+        "pavan"
+      ],
+      "unassigned_ids": [
+        "calibrated-underpacking-paper",
+        "pre-spahn-sheets",
+        "icp-paper"
+      ]
+    },
+    "chemicals": {
+      "slug": "chemicals",
+      "title": "Pressroom Chemicals",
+      "description": "Explore pressroom chemistry solutions and consumables from our manufacturing partners.",
+      "category": "press-room-chemistry",
+      "brands": [
+        "mtech",
+        "eggen-chemicals"
+      ],
+      "unassigned_ids": [
+        "washing-solutions",
+        "fountain-solutions"
+      ]
+    },
+    "roller-maintenance-products": {
+      "slug": "maintenance-products",
+      "title": "Maintenance Products",
+      "description": "Explore products and materials that support printing press maintenance and pressroom care.",
+      "category": "press-room-chemistry",
+      "product_ids": [
+        "roller-maintenance-products"
+      ],
+      "product_group": "roller-maintenance-products",
+      "related": [
+        "autowash-cloth",
+        "sponges"
+      ]
+    },
+    "blanket-bars": {
+      "slug": "blanket-bars",
+      "title": "Blanket Bars",
+      "description": "Explore blanket bars for offset printing.",
+      "product_ids": [
+        "blanket-bars"
+      ]
+    },
+    "polyester-sheets": {
+      "slug": "polyester-sheets",
+      "title": "Polyester Sheets and Films",
+      "description": "Explore polyester sheets, calibrated films and Polipack options.",
+      "product_ids": [
+        "polyester-sheets",
+        "calibrated-underpacking-film",
+        "policrom-polipack-aa",
+        "policrom-polipack-wa"
+      ]
+    },
+    "underlay-blankets": {
+      "slug": "underlay-blankets",
+      "title": "Underlay Blankets",
+      "description": "Explore underlay blankets for offset printing.",
+      "product_ids": [
+        "underlay-blankets"
+      ]
+    },
+    "anti-marking-film": {
+      "slug": "anti-marking-film",
+      "title": "Anti-Marking Film",
+      "description": "Explore anti-marking film for offset printing.",
+      "product_ids": [
+        "anti-marking-film"
+      ]
+    },
+    "autowash-cloth": {
+      "slug": "autowash-cloth",
+      "title": "Autowash Cloth",
+      "description": "Explore dry and wet autowash cloth for pressroom cleaning.",
+      "product_ids": [
+        "autowash-cloth"
+      ]
+    },
+    "sponges": {
+      "slug": "sponges",
+      "title": "Pressroom Sponges",
+      "description": "Explore sponges for pressroom cleaning and maintenance.",
+      "product_ids": [
+        "sponges"
+      ]
+    },
+    "plate-care-products": {
+      "slug": "plate-care-products",
+      "title": "Plate Care Products",
+      "description": "Browse plate care products for the pressroom.",
+      "product_ids": [
+        "plate-care-products"
+      ]
+    },
+    "uv-conventional-coatings": {
+      "slug": "printing-coatings",
+      "title": "Printing Coatings",
+      "description": "Explore UV and conventional printing coatings.",
+      "product_ids": [
+        "uv-conventional-coatings"
+      ]
+    },
+    "anti-set-off-spray-powder": {
+      "slug": "spray-powder",
+      "title": "Spray Powder",
+      "description": "Explore spray powders for offset printing.",
+      "product_ids": [
+        "anti-set-off-spray-powder",
+        "ormag-spray-powder"
+      ]
+    },
+    "ink-duct-foil": {
+      "slug": "ink-duct-foil",
+      "title": "Ink Duct Foil",
+      "description": "Explore ink duct foil for the pressroom.",
+      "product_ids": [
+        "ink-duct-foil"
+      ]
+    },
+    "protective-foil": {
+      "slug": "protective-foil",
+      "title": "Protective Foil",
+      "description": "Explore protective foil for pressroom use.",
+      "product_ids": [
+        "protective-foil"
+      ]
+    },
+    "tesamol-tape": {
+      "slug": "tesamol-tape",
+      "title": "Tesamol Tape",
+      "description": "Explore Tesamol Tape for the pressroom.",
+      "product_ids": [
+        "tesamol-tape"
+      ]
+    },
+    "flatbed-plotter": {
+      "slug": "flatbed-plotter",
+      "title": "Flatbed Plotters",
+      "description": "Explore flatbed plotters and the existing MACstar series.",
+      "product_ids": [
+        "flatbed-plotter",
+        "plotter-a-series",
+        "plotter-g-series"
+      ]
+    },
+    "creasing-matrix": {
+      "slug": "creasing-matrix",
+      "title": "Creasing Matrix",
+      "description": "Explore creasing matrix for print finishing.",
+      "product_ids": [
+        "creasing-matrix"
+      ]
+    },
+    "image-ejection-rubber": {
+      "slug": "ejection-rubber",
+      "title": "Ejection Rubber",
+      "description": "Explore ejection rubber for die cutting.",
+      "product_ids": [
+        "image-ejection-rubber"
+      ]
+    },
+    "die-punching-rule": {
+      "slug": "die-cutting-rules",
+      "title": "Die-Cutting Rules",
+      "description": "Explore die punching, cutting and creasing rules for print finishing.",
+      "product_ids": [
+        "die-punching-rule",
+        "cutting-rules",
+        "creasing-rules"
+      ]
+    },
+    "litho-perf": {
+      "slug": "litho-perf",
+      "title": "Litho Perforation Rules",
+      "description": "Explore litho perforation rules for print finishing.",
+      "product_ids": [
+        "litho-perf"
+      ]
+    },
+    "cutting-sticks": {
+      "slug": "cutting-sticks",
+      "title": "Cutting Sticks",
+      "description": "Explore cutting sticks for print finishing.",
+      "product_ids": [
+        "cutting-sticks"
+      ]
+    }
+  },
   "homepage_product_ids": [
     "blankets",
     "conti-mbb-kba-genius",
     "blanket-bars",
     "underpacking",
+    "polyester-sheets",
     "chemicals",
     "roller-maintenance-products",
     "flatbed-plotter",

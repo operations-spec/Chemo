@@ -187,7 +187,7 @@
     var productInterest = document.getElementById('productInterest');
     var enquiryForm = document.getElementById('contactForm');
     var enquiryMessage = enquiryForm && enquiryForm.querySelector('textarea[name="message"]');
-    function prefillProductEnquiry(product) {
+    function prefillProductEnquiry(product, isRange) {
         if (!product) return;
         if (productInterest) {
             productInterest.value = product;
@@ -195,9 +195,23 @@
         }
         if (enquiryMessage) {
             enquiryMessage.value = 'Hello Chemo Graphic International,\n\n' +
-                'I would like to enquire about ' + product + '. Please share further details about this product.\n\n' +
+                'I would like to enquire about ' + product + '. Please share further details about ' +
+                (isRange ? 'the available products.' : 'this product.') + '\n\n' +
                 'Thank you.';
         }
+    }
+    function showEnquiry(name, queryKey, value) {
+        prefillProductEnquiry(name, queryKey === 'range');
+        var destination = new URL(window.location.href);
+        destination.searchParams.delete('product');
+        destination.searchParams.delete('productId');
+        destination.searchParams.delete('range');
+        destination.searchParams.set(queryKey, value);
+        destination.hash = 'contactForm';
+        try { window.history.replaceState(null, '', destination); } catch (error) { /* Scrolling and prefill still work. */ }
+        requestAnimationFrame(function () {
+            enquiryForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        });
     }
     var productNames = {};
     var productData = document.getElementById('productEnquiryData');
@@ -210,20 +224,21 @@
             window.location.assign('/products/?productId=' + encodeURIComponent(productId) + '#contactForm');
             return true;
         }
-        prefillProductEnquiry(name);
-        var destination = new URL(window.location.href);
-        destination.searchParams.delete('product');
-        destination.searchParams.set('productId', productId);
-        destination.hash = 'contactForm';
-        try { window.history.replaceState(null, '', destination); } catch (error) { /* Scrolling and prefill still work. */ }
-        requestAnimationFrame(function () {
-            enquiryForm.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-        });
+        showEnquiry(name, 'productId', productId);
+        return true;
+    }
+    var rangeLinks = Array.from(document.querySelectorAll('[data-enquiry-range]'));
+    var ranges = new Set(rangeLinks.map(function (link) { return link.dataset.enquiryRange; }));
+    function openRangeEnquiry(range) {
+        if (!enquiryForm || !ranges.has(range)) return false;
+        showEnquiry(range, 'range', range);
         return true;
     }
     var enquiryParams = new URLSearchParams(window.location.search);
     var selectedProduct = enquiryParams.get('productId');
+    var selectedRange = enquiryParams.get('range');
     if (selectedProduct) openProductEnquiry(selectedProduct);
+    else if (selectedRange) openRangeEnquiry(selectedRange);
     else {
         var legacyProduct = enquiryParams.get('product');
         var legacyId = Object.keys(productNames).find(function (id) { return productNames[id] === legacyProduct; });
@@ -269,6 +284,12 @@
         link.addEventListener('click', function (event) {
             if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             if (openProductEnquiry(link.getAttribute('data-enquiry-id'))) event.preventDefault();
+        });
+    });
+    rangeLinks.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+            if (event.button > 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (openRangeEnquiry(link.dataset.enquiryRange)) event.preventDefault();
         });
     });
     /* Route links stay active until the user reaches a shared anchor section. */
@@ -400,9 +421,14 @@
         var heroRemaining = heroInterval;
         var heroGeneration = 0;
         var heroPhotos = {};
+        var categoryInteraction = heroSlideshow.classList.contains('category-slideshow');
+        var categoryHover = false;
+        var categoryFocus = false;
+        var categoryTouch = false;
 
         function heroRunning() {
-            return heroSlides.length > 1 && !heroPaused && !heroMotion.matches && !document.hidden;
+            return heroSlides.length > 1 && !heroPaused && !heroMotion.matches && !document.hidden &&
+                !(categoryHover || categoryFocus || categoryTouch);
         }
 
         function prepareHeroSlide(index) {
@@ -514,6 +540,40 @@
             stopHeroTimer(true);
             scheduleHeroSlide();
         });
+        if (categoryInteraction) {
+            function interactionChanged() {
+                stopHeroTimer(true);
+                scheduleHeroSlide();
+            }
+            heroSlideshow.addEventListener('mouseenter', function () { categoryHover = true; interactionChanged(); });
+            heroSlideshow.addEventListener('mouseleave', function () { categoryHover = false; interactionChanged(); });
+            heroSlideshow.addEventListener('focusin', function () { categoryFocus = true; interactionChanged(); });
+            heroSlideshow.addEventListener('focusout', function (event) {
+                categoryFocus = heroSlideshow.contains(event.relatedTarget);
+                interactionChanged();
+            });
+            var touchStart;
+            heroSlideshow.addEventListener('touchstart', function (event) {
+                var touch = event.touches[0];
+                touchStart = { x: touch.clientX, y: touch.clientY };
+                categoryTouch = true;
+                interactionChanged();
+            }, { passive: true });
+            heroSlideshow.addEventListener('touchend', function (event) {
+                categoryTouch = false;
+                var touch = event.changedTouches[0];
+                var dx = touchStart ? touch.clientX - touchStart.x : 0;
+                var dy = touchStart ? touch.clientY - touchStart.y : 0;
+                touchStart = null;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) navigateHero(dx < 0 ? 1 : -1, event);
+                else interactionChanged();
+            }, { passive: true });
+            heroSlideshow.addEventListener('touchcancel', function () {
+                categoryTouch = false;
+                touchStart = null;
+                interactionChanged();
+            }, { passive: true });
+        }
         prepareHeroSlide(1 % heroSlides.length);
         prepareHeroSlide(heroSlides.length - 1);
         syncHeroPlayback();
