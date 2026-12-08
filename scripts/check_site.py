@@ -112,7 +112,9 @@ def check():
     panels = [a for tag, a in overview_doc.tags if a.get('class') == 'brand-panel']
     assert len(panels) == len(boxes) and all('hidden' in p and p.get('aria-hidden') == 'true' for p in panels)
     toggles = [a for a in overview_doc.elements('button') if 'data-brand-toggle' in a]
-    assert len(toggles) == 2 * len(boxes) and all(a.get('aria-expanded') == 'false' and a.get('aria-controls') for a in toggles)
+    assert len(toggles) == len(boxes)
+    assert all(a.get('class') == 'brand-box-chevron' and a.get('aria-expanded') == 'false' for a in toggles)
+    assert {a.get('aria-controls') for a in toggles} == {p['id'] for p in panels}
     for panel in re.findall(r'<div id="brand-panel-.*?</article>', overview, re.S):
         assert '<img' not in panel and 'brand-view-link' not in panel, 'Photo or View Brand returned to panel'
     assert {box['id'] for box in boxes} == {'browse-' + b['id'] for b in DATA['brands']}
@@ -254,7 +256,7 @@ def check():
     assert 'Calibrated Underpacking Solutions' in m3z and 'M3Z Product Range' in m3z
     assert 'data-enquiry-id="m3z-underpacking"' in m3z
     assert lookup['m3z-underpacking'] == 'M3Z Calibrated Underpacking Paper'
-    assert '/assets/img/M3z.jpg' in m3z and m3z.count('/assets/img/Underpacking.png') >= 2
+    assert '/assets/img/M3z.png' in m3z and m3z.count('/assets/img/Underpacking.png') >= 2
     assert 'Product photograph to follow' not in m3z
     assert 'marks-3zet.de' not in (ROOT / 'site/data.json').read_text(encoding='utf-8')
     assert all('marks-3zet.de' not in file.read_text(encoding='utf-8') for file in pages)
@@ -264,7 +266,7 @@ def check():
     assert brands['policrom']['url'] == 'https://policrom.it/en/products/calibrated-pet/'
     assert 'calibrated-underlay-sheets.html' not in overview and 'calibrated-underlay-sheets.html' not in home
     assert brands['macstar']['image'] == '/assets/img/Macstar.png'
-    assert brands['ormag']['image'] == '/assets/img/ORMAG_LOGO.avif'
+    assert brands['ormag']['image'] == '/assets/img/ORMAG_LOGO.png'
     assert brands['ormag']['url'] == 'https://www.ormag-spa.it/home-eng'
     brochure = next(a for a in Document(overview).elements('a') if a.get('class') == 'btn btn-gold brochure-link')
     assert brochure['href'] == '/assets/img/CGI%20Brochure%202023.pdf' and brochure['target'] == '_blank'

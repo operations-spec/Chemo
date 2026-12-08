@@ -145,8 +145,8 @@ def partner_cards():
     cards = []
     for brand in DATA['brands']:
         external = ' target="_blank" rel="noopener noreferrer"' if brand['url'].startswith('http') else ''
-        cards.append(f'''<a href="{escape(brand['url'], quote=True)}" class="{brand['class']}"{external} aria-label="{escape(brand['label'], quote=True)}">
-            <span class="partner-logo-wrap partner-logo-wrap-light">{brand_visual(brand, brand['logo_class'])}</span>
+        cards.append(f'''<a href="{escape(brand['url'], quote=True)}" class="{brand['class']} partner-brand-{brand['id']}"{external} aria-label="{escape(brand['label'], quote=True)}">
+            <span class="partner-logo-wrap partner-logo-wrap-light"><span class="partner-logo-stage">{brand_visual(brand, brand['logo_class'])}</span></span>
             <span class="partner-name">{escape(brand['name'])}</span></a>''')
     return ''.join(cards)
 
@@ -404,7 +404,7 @@ def brand_browser():
         legacy_targets = {'/products/' + p['slug']: enquiry_url(p['slug']) for p in PRODUCTS}
         anchors = ''.join(f'<a id="{escape(anchor, quote=True)}" class="brand-catalogue-anchor" href="{escape(legacy_targets.get(url, url), quote=True)}" tabindex="-1" aria-hidden="true"></a>' for anchor, url in aliases[brand['id']].items())
         boxes.append(f'''<article class="brand-box" id="browse-{brand['id']}" data-brand-id="{brand['id']}" aria-labelledby="{name_id}">{anchors}
-            <header class="brand-box-header"><button type="button" class="brand-header-toggle" data-brand-toggle aria-expanded="false" aria-controls="{panel_id}" aria-label="{toggle_label}"><span class="brand-box-logo">{brand_visual(brand)}</span><span class="brand-box-copy"><span class="brand-box-name" id="{name_id}">{escape(name)}</span><span>{escape(brand.get('browser_description', 'Printing consumables and accessories'))}</span></span></button>
+            <header class="brand-box-header"><div class="brand-box-logo">{brand_visual(brand, 'brand-banner-image')}</div><div class="brand-box-copy"><span class="brand-box-name" id="{name_id}">{escape(name)}</span><span>{escape(brand.get('browser_description', 'Printing consumables and accessories'))}</span></div>
             <div class="brand-header-actions"><a class="btn btn-ghost brand-view-link" href="{escape(brand['url'], quote=True)}"{link_attributes(brand['url'])}>View Brand {arrow()}</a><button type="button" class="brand-box-chevron" data-brand-toggle aria-expanded="false" aria-controls="{panel_id}" aria-label="{toggle_label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div></header>
             <div id="{panel_id}" class="brand-panel" role="region" aria-labelledby="{name_id}" aria-hidden="true" hidden inert><div class="brand-panel-inner">{contents}</div></div>
             </article>''')

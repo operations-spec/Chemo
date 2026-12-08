@@ -1,10 +1,10 @@
-{
+﻿{
   "teamMembers": [
     {
       "id": "prashant-patil",
       "name": "Prashant Patil",
       "designation": "GM - Technical",
-      "photo": "",
+      "photo": "/public/images/about/Prashant.png",
       "email": "prashant@chemo.in",
       "phone": "9930070753",
       "enabled": true,
@@ -20,7 +20,7 @@
       "id": "chandhan-jadhav",
       "name": "Chandhan Jadhav",
       "designation": "Sr. Officer - Technical & Sales",
-      "photo": "",
+      "photo": "/public/images/about/chandan.jpeg",
       "email": "chandhan@chemo.in",
       "phone": "7021762871",
       "enabled": true,
@@ -36,7 +36,7 @@
       "id": "dipak-choughale",
       "name": "Dipak Choughale",
       "designation": "Sr. Officer - Technical & Sales",
-      "photo": "",
+      "photo": "/public/images/about/dipak.jpeg",
       "email": "dipak@chemo.in",
       "phone": "8976896113",
       "enabled": true,
@@ -52,22 +52,21 @@
       "id": "balakrishna-ghadhge",
       "name": "Balakrishna Ghadhge",
       "designation": "Workshop Foreman",
-      "photo": "",
+      "photo": "/public/images/about/bala.jpeg",
       "email": "workshop@chemo.in",
       "phone": "9619888757",
       "enabled": true,
       "order": 4,
       "supportAreas": [
         "product-knowledge",
-        "application-knowhow",
-        "logistics"
+        "warehouse_management"
       ]
     },
     {
       "id": "isha-dhindle",
       "name": "Isha Dhindle",
-      "designation": "Accounts",
-      "photo": "",
+      "designation": "Asst. Accounts",
+      "photo": "/public/images/about/isha.jpeg",
       "email": "isha@chemo.in",
       "phone": "9930070755",
       "enabled": true,
@@ -81,7 +80,7 @@
       "id": "shubhangi-ambre",
       "name": "Shubhangi Ambre",
       "designation": "Customer Support & Logistics",
-      "photo": "",
+      "photo": "/public/images/about/shubhangi.jpeg",
       "email": "logistics@chemo.in",
       "phone": "9619888755",
       "enabled": true,
@@ -93,8 +92,14 @@
     }
   ],
   "leadershipContacts": {
-    "kirit-bhuta": { "email": "kb@chemo.in", "phone": "9930070750" },
-    "vivek-bhuta": { "email": "vivek@chemo.in", "phone": "9819455005" }
+    "kirit-bhuta": {
+      "email": "kb@chemo.in",
+      "phone": "9930070750"
+    },
+    "vivek-bhuta": {
+      "email": "vivek@chemo.in",
+      "phone": "9819455005"
+    }
   },
   "supportAreas": [
     {
@@ -131,6 +136,11 @@
       "id": "logistics",
       "label": "Logistics",
       "icon": "/assets/img/LG.png"
+    },
+    {
+      "id": "warehouse_management",
+      "label": "Warehouse Management",
+      "icon": "/assets/img/WH.png"
     }
   ]
 }

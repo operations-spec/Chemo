@@ -6,37 +6,6 @@
     if (!directory) return;
 
     function text(value) { return typeof value === 'string' ? value.trim() : ''; }
-    function contactLink(value, type) {
-        var label = text(value);
-        if (!label) return null;
-        var isEmail = type === 'email';
-        var destination = isEmail ? encodeURIComponent(label).replace('%40', '@') : label.replace(/[^\d+]/g, '');
-        if (!destination) return null;
-        var link = document.createElement('a');
-        link.className = 'profile-contact-link';
-        link.href = (isEmail ? 'mailto:' : 'tel:') + destination;
-        var icon = document.createElement('i');
-        icon.className = 'fa-solid ' + (isEmail ? 'fa-envelope' : 'fa-phone');
-        icon.setAttribute('aria-hidden', 'true');
-        var copy = document.createElement('span');
-        copy.textContent = label;
-        link.append(icon, copy);
-        return link;
-    }
-    function renderLeadershipContacts(contacts) {
-        document.querySelectorAll('figcaption[data-leader-contact]').forEach(function (caption) {
-            var contact = contacts && contacts[caption.dataset.leaderContact];
-            if (!contact) return;
-            var email = contactLink(contact.email, 'email');
-            var phone = contactLink(contact.phone, 'phone');
-            if (!email && !phone) return;
-            var row = document.createElement('div');
-            row.className = 'journey-leader-contacts';
-            if (email) row.appendChild(email);
-            if (phone) row.appendChild(phone);
-            caption.appendChild(row);
-        });
-    }
     function supportIcon(area) {
         var container = document.createElement('span');
         container.className = 'team-support-icon';
@@ -84,24 +53,10 @@
             portrait.appendChild(image);
         }
         var copy = document.createElement('div');
-        var email = contactLink(member.email, 'email');
-        var phone = contactLink(member.phone, 'phone');
-        var details = copy;
-        if (email || phone) {
-            var info = document.createElement('div');
-            info.className = 'staff-info';
-            details = document.createElement('div');
-            details.className = 'staff-info-copy';
-            var column = document.createElement('div');
-            column.className = 'staff-contact-column';
-            var contacts = document.createElement('div');
-            contacts.className = 'staff-contact-block';
-            if (email) contacts.appendChild(email);
-            if (phone) contacts.appendChild(phone);
-            column.appendChild(contacts);
-            info.append(details, column);
-            copy.appendChild(info);
-        }
+        copy.className = 'team-card-content';
+        var details = document.createElement('div');
+        details.className = 'staff-info';
+        copy.appendChild(details);
         var heading = document.createElement('h2');
         heading.textContent = name;
         details.appendChild(heading);
@@ -113,9 +68,13 @@
         var assigned = Array.isArray(member.supportAreas) ? member.supportAreas : [];
         var validAreas = areas.filter(function (area) { return assigned.indexOf(area.id) !== -1; });
         if (validAreas.length) {
+            var expertise = document.createElement('div');
+            expertise.className = 'team-expertise';
+            var expertiseHeading = document.createElement('h3');
+            expertiseHeading.className = 'team-expertise-heading';
+            expertiseHeading.textContent = 'Professional Expertise';
             var badges = document.createElement('ul');
             badges.className = 'team-support-roles';
-            badges.setAttribute('aria-label', 'Support areas');
             badges.setAttribute('role', 'list');
             validAreas.forEach(function (area) {
                 var item = document.createElement('li');
@@ -126,7 +85,8 @@
                 item.appendChild(label);
                 badges.appendChild(item);
             });
-            copy.appendChild(badges);
+            expertise.append(expertiseHeading, badges);
+            copy.appendChild(expertise);
         }
         row.appendChild(portrait);
         row.appendChild(copy);
@@ -151,7 +111,6 @@
             var fragment = document.createDocumentFragment();
             members.forEach(function (member) { fragment.appendChild(profile(member, areas)); });
             directory.replaceChildren(fragment);
-            renderLeadershipContacts(data.leadershipContacts);
             status.textContent = members.length ? '' : 'Our team directory will be available soon.';
             status.hidden = members.length > 0;
         })
