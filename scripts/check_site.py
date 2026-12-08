@@ -7,7 +7,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "site/data.json").read_text(encoding="utf-8"))
-TEAM = json.loads((ROOT / 'site/data/team.json').read_text(encoding='utf-8'))['teamMembers']
+TEAM = json.loads((ROOT / 'site/data/team.json').read_text(encoding='utf-8-sig'))['teamMembers']
 for category in DATA['categories']:
     for item in category['items']:
         if 'name' not in item:
