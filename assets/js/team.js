@@ -32,6 +32,8 @@
         var name = text(member.name) || 'Team member';
         var row = document.createElement('article');
         row.className = 'team-entry';
+        var expertiseLabels = member.expertiseLabels;
+        if (expertiseLabels) row.classList.add('team-entry-featured');
         var portrait = document.createElement('div');
         portrait.className = 'team-portrait';
         var placeholder = document.createElement('span');
@@ -57,7 +59,7 @@
         var details = document.createElement('div');
         details.className = 'staff-info';
         copy.appendChild(details);
-        var heading = document.createElement('h2');
+        var heading = document.createElement('h4');
         heading.textContent = name;
         details.appendChild(heading);
         if (text(member.designation)) {
@@ -70,9 +72,9 @@
         if (validAreas.length) {
             var expertise = document.createElement('div');
             expertise.className = 'team-expertise';
-            var expertiseHeading = document.createElement('h3');
+            var expertiseHeading = document.createElement('h5');
             expertiseHeading.className = 'team-expertise-heading';
-            expertiseHeading.textContent = 'Professional Expertise';
+            expertiseHeading.textContent = expertiseLabels ? 'Expertise' : 'Professional Expertise';
             var badges = document.createElement('ul');
             badges.className = 'team-support-roles';
             badges.setAttribute('role', 'list');
@@ -80,7 +82,7 @@
                 var item = document.createElement('li');
                 item.className = 'team-support-badge';
                 var label = document.createElement('span');
-                label.textContent = area.label;
+                label.textContent = text(expertiseLabels && expertiseLabels[area.id]) || area.label;
                 item.appendChild(supportIcon(area));
                 item.appendChild(label);
                 badges.appendChild(item);
@@ -109,7 +111,22 @@
             var members = data.teamMembers.filter(function (member) { return member && member.enabled === true; });
             members.sort(function (a, b) { return order(a) - order(b); });
             var fragment = document.createDocumentFragment();
-            members.forEach(function (member) { fragment.appendChild(profile(member, areas)); });
+            var groupGrids = new Map();
+            (Array.isArray(data.groups) ? data.groups : []).forEach(function (group) {
+                if (!members.some(function (member) { return member.group === group.id; })) return;
+                var section = document.createElement('section');
+                var heading = document.createElement('h3');
+                heading.className = 'team-group-heading';
+                heading.textContent = group.label;
+                var grid = document.createElement('div');
+                grid.className = 'team-group-grid';
+                section.append(heading, grid);
+                fragment.appendChild(section);
+                groupGrids.set(group.id, grid);
+            });
+            members.forEach(function (member) {
+                (groupGrids.get(member.group) || fragment).appendChild(profile(member, areas));
+            });
             directory.replaceChildren(fragment);
             status.textContent = members.length ? '' : 'Our team directory will be available soon.';
             status.hidden = members.length > 0;
