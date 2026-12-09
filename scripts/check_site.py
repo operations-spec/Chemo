@@ -321,7 +321,7 @@ def check():
                   'Print Master Green': 'Image/PMGR.png', 'Web Master Green': 'Image/PMGR.png',
                   'Underlay Blankets': 'Image/Underlay.png', 'Creasing Matrix': 'Image/creasing matrix.jpeg',
                   'Anti Set-Off Spray Powder': 'Image/Anti Setoff.png', 'Ejection Rubber': 'Image/Ejection Rubber.png'},
-        'sigma': {'Creasing Rules': 'Sigma/Die Rules.png', 'Cutting Rules': 'Sigma/Die Rules.png'},
+        'sigma': {'Creasing Rules': 'Sigma/creasing rules.png', 'Cutting Rules': 'Sigma/Cutting rule.png'},
         'macstar': {'Plotter A Series': 'Macstar/Plotter A.png', 'Plotter G Series': 'Macstar/Plotter G.png'},
         'b4p': {'Tesamol Tape': 'B4p/Tessamol.png', 'Ink Duct Foil': 'B4p/Ink Duct Foil.png',
                 'Protective Foil': 'B4p/Protective Foil.png'}}
@@ -418,7 +418,13 @@ def check():
             continue
         settings = next(a for _, a in brand_doc.tags if 'data-slides' in a)
         brand_slides = json.loads(settings['data-slides'])
-        assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families'])
+        assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families']) + bool(portfolio.get('hero_lead_product'))
+        if portfolio['brand'] == 'sigma':
+            assert [unquote(slide['src']) for slide in brand_slides] == [
+                '/assets/img/Sigma/Die Rules.png', '/assets/img/Sigma/creasing rules.png',
+                '/assets/img/Sigma/Cutting rule.png']
+            assert any(img.get('src') == brand_slides[0]['src'] and 'is-active' in img.get('class', '').split()
+                       for img in brand_doc.elements('img'))
         assert {s['id'] for s in brand_slides} <= expected_ids
         local_images.update(s['src'] for s in brand_slides)
     for path in local_images:

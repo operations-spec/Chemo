@@ -646,7 +646,8 @@ def brand_page(portfolio):
     active_families = [f for f in portfolio['families'] if f.get('enabled', True) and f.get('published', True)]
     products_with_photos = [resolve_brand_product(portfolio, family, record)
                             for family in active_families for record in family['products'] if record.get('enabled', True) and record.get('published', True) and record_manufacturer(portfolio, family, record) == portfolio['brand']]
-    slides = products_with_photos
+    lead_product = portfolio.get('hero_lead_product')
+    slides = ([next(p for p in PRODUCTS if p['slug'] == lead_product)] if lead_product else []) + products_with_photos
     hero_visual = slideshow(slides, 'image-brand-hero-photo', portfolio['name'] + ' product photographs')
     if portfolio.get('hero_placeholder'):
         hero_visual = f'<figure class="image-brand-hero-photo"><div class="image-photo-placeholder"><span>{escape(portfolio["name"])}</span><p>{escape(active_families[0]["name"])}</p><small>Product photograph to follow</small></div></figure>'

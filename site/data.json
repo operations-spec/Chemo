@@ -87,7 +87,6 @@
       "name": "Die Punching Rule",
       "label": "Die Punching Rule",
       "image": "Sigma/Die Rules.png",
-      "homepage_hero_image": "Sigma/Cutting rule.png",
       "description": "Cutting and creasing rules, materials and accessories for die-making and finishing.",
       "catalogue": "die-making-die-cutting-consumables",
       "catalogue_anchor": "die-punching-rule"
@@ -731,6 +730,8 @@
           "manufacturer": {
             "brand": "strip-plate"
           },
+          "image": "Stripping Blanket.png",
+          "homepage_hero": false,
           "anchor": "strip-plate"
         },
         {
@@ -908,8 +909,7 @@
           "manufacturer": {
             "brand": "sigma"
           },
-          "image": "Sigma/Die Rules.png",
-          "homepage_hero_image": "Sigma/Cutting rule.png",
+          "image": "Sigma/Cutting rule.png",
           "id": "cutting-rules"
         },
         {
@@ -917,8 +917,7 @@
           "manufacturer": {
             "brand": "sigma"
           },
-          "image": "Sigma/Die Rules.png",
-          "homepage_hero_image": "Sigma/creasing rules.png",
+          "image": "Sigma/creasing rules.png",
           "id": "creasing-rules"
         },
         {
@@ -1086,6 +1085,7 @@
     },
     {
       "brand": "sigma",
+      "hero_lead_product": "die-punching-rule",
       "name": "SIGMA",
       "eyebrow": "OUR BRAND PORTFOLIO",
       "heading": "Die-Cutting & Creasing Solutions",
