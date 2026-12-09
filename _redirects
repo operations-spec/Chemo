@@ -1,5 +1,8 @@
 /products.html /products 301
 /assets/css/pages.css /assets/css/style.css 301
+/products/strip-plate /products/strip-coat-poly-plate/ 301
+/products/strip-plate/ /products/strip-coat-poly-plate/ 301
+/products/strip-plate/index.html /products/strip-coat-poly-plate/ 301
 /brands/continental https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/conti-air 301
 /brands/continental/ https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/conti-air 301
 /brands/continental/index.html https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/conti-air 301

@@ -726,12 +726,10 @@
         },
         {
           "id": "strip-plate",
-          "name": "Strip Plate",
-          "manufacturer": {
-            "brand": "strip-plate"
-          },
+          "name": "Strip Coat Poly Plate",
+          "associated_brands": ["mtech", "strip-plate"],
+          "description": "Strip Coat Poly Plate is a coating plate supplied in association with M-Tech and Strip Plate.",
           "image": "Stripping Blanket.png",
-          "homepage_hero": false,
           "anchor": "strip-plate"
         },
         {
@@ -1044,7 +1042,7 @@
             },
             {
               "name": "Web Master Green",
-              "image": "Image/PMGR.png",
+              "image": "Image/WBGR.png",
               "id": "image-web-master-green"
             },
             {
