@@ -1,0 +1,11 @@
+{
+  "name": "chemo-home",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "python3 scripts/build_site.py && python3 scripts/check_site.py"
+  },
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash"
+  }
+}

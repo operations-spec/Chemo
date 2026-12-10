@@ -1,12 +1,12 @@
 Chemo Graphic International supplies offset printing consumables, pressroom chemistry, blankets and related printing solutions.
 
 Primary pages:
-https://chemo-graphic-int.netlify.app/
-https://chemo-graphic-int.netlify.app/about
-https://chemo-graphic-int.netlify.app/about#team
-https://chemo-graphic-int.netlify.app/products
-https://chemo-graphic-int.netlify.app/#partners
-https://chemo-graphic-int.netlify.app/#site-footer
+https://cg-int.online/
+https://cg-int.online/about/
+https://cg-int.online/about/#team
+https://cg-int.online/products/
+https://cg-int.online/#partners
+https://cg-int.online/#site-footer
 
 Individual product enquiries open the shared form on /products/.
 

@@ -1,0 +1,470 @@
+{
+  "/assets/img/AC.png": {
+    "height": 1024,
+    "source_sha256": "abdf77a014b57f58168c27d0a737abda56737ae4ceb2c1cd7d615f3079266de5",
+    "srcset": "/assets/optimized/ac-64-934e95630172f641.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/AK.png": {
+    "height": 1024,
+    "source_sha256": "b9579364023694cdf436f14232753c0a4483af6ccb0e91bd4b43f9c955863987",
+    "srcset": "/assets/optimized/ak-64-4a38b4c0fc51298e.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/AWC.png": {
+    "height": 896,
+    "source_sha256": "a697e0e0075b58485e3726b306e1c2fc75d054280660021d4448c78fa11b214b",
+    "srcset": "/assets/optimized/awc-320-70cab261bb664f63.webp 320w, /assets/optimized/awc-640-a8e3820022f4a1e0.webp 640w, /assets/optimized/awc-960-f26436462cd84c43.webp 960w, /assets/optimized/awc-1200-c1c728abb207d0e8.webp 1200w",
+    "width": 1200
+  },
+  "/assets/img/B4P.png": {
+    "height": 864,
+    "source_sha256": "da00697b71768f3bc973766465d71ff60003ab6f75885e1efbb94a85721001d3",
+    "srcset": "/assets/optimized/b4p-320-6494c0fe693fa029.webp 320w, /assets/optimized/b4p-640-987d889b7073f98f.webp 640w",
+    "width": 1355
+  },
+  "/assets/img/B4p/Ink Duct Foil.png": {
+    "height": 864,
+    "source_sha256": "2eb71b34bbd1f1dcc2676f73f78e1f3a160bf75ebcbb87b64516ab9c7c34b896",
+    "srcset": "/assets/optimized/ink-duct-foil-320-b38e24f4ac2ccb2a.webp 320w, /assets/optimized/ink-duct-foil-640-0450f530ccd06abb.webp 640w, /assets/optimized/ink-duct-foil-960-be88755b030155a1.webp 960w, /assets/optimized/ink-duct-foil-1152-5667f107a0eac0ed.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/B4p/Protective Foil.png": {
+    "height": 864,
+    "source_sha256": "cbe00718042a5709f24612309cf95eb357cfec2760439d95ddc99f1168487206",
+    "srcset": "/assets/optimized/protective-foil-320-236e432acdd79805.webp 320w, /assets/optimized/protective-foil-640-767517ae3a65733a.webp 640w, /assets/optimized/protective-foil-960-dc7af9a29e4cd91a.webp 960w, /assets/optimized/protective-foil-1152-aeb5a8945a1803c0.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/B4p/Tessamol.png": {
+    "height": 864,
+    "source_sha256": "af1b532afd7f04a0c26409154974c41724687adb1f701b075e137722a6054a2f",
+    "srcset": "/assets/optimized/tessamol-320-e6c611413c340e9f.webp 320w, /assets/optimized/tessamol-640-0e63dd7700eadd09.webp 640w, /assets/optimized/tessamol-960-462569796060adb8.webp 960w, /assets/optimized/tessamol-1152-0ef2ba2ee9ba9320.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Bar.png": {
+    "height": 864,
+    "source_sha256": "5c44510038f1f52bb448aac790410f5f6f74ca0636d96b533e98e4cb072466d7",
+    "srcset": "/assets/optimized/bar-320-7c86c5aaf8e0a92d.webp 320w, /assets/optimized/bar-640-e6613f13db1b7cb3.webp 640w, /assets/optimized/bar-960-56df2fb65fc51ad1.webp 960w, /assets/optimized/bar-1152-7de3c9a1c435a7c5.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/CD.png": {
+    "height": 1024,
+    "source_sha256": "8a3ce0170159ecaf3a1479b2b4904204f9db29ef135a4fbd5d3aaf40f64c6e51",
+    "srcset": "/assets/optimized/cd-64-d58b0ac8e39841d7.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/CS.png": {
+    "height": 1024,
+    "source_sha256": "4c6d5e5fddee96d7a18255bbaea258a360e2cfcb6ed1dadcc1c7ac7b804eeaab",
+    "srcset": "/assets/optimized/cs-64-dddc8bc8ff0ff1e6.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/Chemo Map.png": {
+    "height": 1000,
+    "source_sha256": "cd1cbcb5480f4e2261d38caf078bee70bf45d3cb3f32e4dc6f4abd9439314b7d",
+    "srcset": "/assets/optimized/chemo-map-320-4469f1dfc557dc83.webp 320w, /assets/optimized/chemo-map-640-8fe87741e8e1a29a.webp 640w, /assets/optimized/chemo-map-1000-6fe46c7a90f73deb.webp 1000w",
+    "width": 1000
+  },
+  "/assets/img/Chemo.png": {
+    "height": 613,
+    "source_sha256": "6695184128c99635731e07be5fa210a607d98608bd4d5e895ea5c2aae83fd9ac",
+    "srcset": "/assets/optimized/chemo-320-8618b155b5f6641a.webp 320w, /assets/optimized/chemo-613-738534d7c4d8181d.webp 613w",
+    "width": 613
+  },
+  "/assets/img/Conti MBB.png": {
+    "height": 864,
+    "source_sha256": "04eab87e82b6dc78033e121699824bd92e5d2cb3335e4cb14c34578862973865",
+    "srcset": "/assets/optimized/conti-mbb-320-19b39cbc28e39fe0.webp 320w, /assets/optimized/conti-mbb-640-b3fa35e14999d350.webp 640w, /assets/optimized/conti-mbb-960-cbc96de4ce6ec03b.webp 960w, /assets/optimized/conti-mbb-1152-a25b2457d58923e1.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Conti.png": {
+    "height": 736,
+    "source_sha256": "017e63d9daf84bc50720882d4f8358bd84aa778430078cc3e6c86457ccb2750f",
+    "srcset": "/assets/optimized/conti-320-7fdf711af89950cb.webp 320w, /assets/optimized/conti-639-ca3e756d12135e76.webp 639w",
+    "width": 1311
+  },
+  "/assets/img/Cutting Sticks.png": {
+    "height": 864,
+    "source_sha256": "4600ba96503e532f3bfbe9eea420be169b0fa034d57e10ddfb3c88cbda762e91",
+    "srcset": "/assets/optimized/cutting-sticks-320-7bc75c70f4ffd0d3.webp 320w, /assets/optimized/cutting-sticks-640-073a779d8c811336.webp 640w, /assets/optimized/cutting-sticks-960-131f2a8ee59ba991.webp 960w, /assets/optimized/cutting-sticks-1152-093a80d3e08203ba.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Eggen.png": {
+    "height": 512,
+    "source_sha256": "85cd68186a9ad2d858750d75f2c1ff335bdabdcabd0ae6625fd5f46fe831a0b4",
+    "srcset": "/assets/optimized/eggen-320-a8a0bd7df12353ac.webp 320w, /assets/optimized/eggen-640-adc50b89f9861f42.webp 640w",
+    "width": 1954
+  },
+  "/assets/img/Flatbed Plotter.png": {
+    "height": 896,
+    "source_sha256": "b03f1d88b09bd426ccc87218096605de3557fa5ddc86ca9f6f46245971184763",
+    "srcset": "/assets/optimized/flatbed-plotter-320-4aa54c5f827c2942.webp 320w, /assets/optimized/flatbed-plotter-640-c987360e81814ce2.webp 640w, /assets/optimized/flatbed-plotter-960-d68f408b6a8281e4.webp 960w, /assets/optimized/flatbed-plotter-1200-19d6203a3b2e18d9.webp 1200w",
+    "width": 1200
+  },
+  "/assets/img/Image/Anti MArking Foil.png": {
+    "height": 864,
+    "source_sha256": "282fc886070352eed1a16526fa0e2dfa78d7231d6aa507b3346ab9e5e4e92222",
+    "srcset": "/assets/optimized/anti-marking-foil-320-5815b7dae0fbc87d.webp 320w, /assets/optimized/anti-marking-foil-640-af28f09bc371ae9a.webp 640w, /assets/optimized/anti-marking-foil-960-de5f5396d936b40d.webp 960w, /assets/optimized/anti-marking-foil-1152-f482b19cb8a179b5.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Image/Anti Setoff.png": {
+    "height": 864,
+    "source_sha256": "a3aa012ecedf70a593021880f72efa5d66f766392b5273590a5edff2436f2f53",
+    "srcset": "/assets/optimized/anti-setoff-320-22f4ef719538e001.webp 320w, /assets/optimized/anti-setoff-640-fd378b86d27f2c5a.webp 640w, /assets/optimized/anti-setoff-960-4a80e94863064711.webp 960w, /assets/optimized/anti-setoff-1152-42aca7fc42e09a74.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Image/Ejection Rubber.png": {
+    "height": 864,
+    "source_sha256": "5952857544dcbc3ca4db9c599f5d975957e779a4e923ecb35a3eb2c1f9b8858c",
+    "srcset": "/assets/optimized/ejection-rubber-320-c2eb33959fbd1458.webp 320w, /assets/optimized/ejection-rubber-640-22ad4e4ecd3672f5.webp 640w, /assets/optimized/ejection-rubber-960-efe821b049d411cc.webp 960w, /assets/optimized/ejection-rubber-1152-a1fe66f952ba3c0a.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Image/PMBL.png": {
+    "height": 864,
+    "source_sha256": "aa672d932216fdfb71a6741397e1332414789f7c3e45c477c709dd8ba9f94758",
+    "srcset": "/assets/optimized/pmbl-320-fba63b2040676f7e.webp 320w, /assets/optimized/pmbl-640-0ec40a7dbbeae8ee.webp 640w, /assets/optimized/pmbl-960-230c7523613b5b66.webp 960w, /assets/optimized/pmbl-1152-b634d1f557f19bb9.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Image/PMGR.png": {
+    "height": 864,
+    "source_sha256": "240c6bec68e345a7e836d782a6e8dc11e5dfe3331e1a1d626aa043b61d2319e3",
+    "srcset": "/assets/optimized/pmgr-320-84944a1d5212911a.webp 320w, /assets/optimized/pmgr-640-38428b27f233323b.webp 640w, /assets/optimized/pmgr-960-fdcd6836bcdede48.webp 960w, /assets/optimized/pmgr-1152-ab2907b2bc67cc7c.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Image/Sunrise.png": {
+    "height": 1024,
+    "source_sha256": "b6f56ea08149b5460707861adedf489445a501d1f8a837598d838c064e1c539f",
+    "srcset": "/assets/optimized/sunrise-320-8d169f61d32d3f64.webp 320w, /assets/optimized/sunrise-640-18a63fbbecfc66fa.webp 640w, /assets/optimized/sunrise-960-e72f6fe12dce3d38.webp 960w, /assets/optimized/sunrise-1024-b0ac42edc62e2cec.webp 1024w",
+    "width": 1024
+  },
+  "/assets/img/Image/Underlay.png": {
+    "height": 864,
+    "source_sha256": "cad58d77734ac407c9944aa1109d79c221c5ae744619d13d540196b203d951ef",
+    "srcset": "/assets/optimized/underlay-320-180bf6520018042c.webp 320w, /assets/optimized/underlay-640-9fe7f7d80639da44.webp 640w, /assets/optimized/underlay-960-b9ead9fcb1478235.webp 960w, /assets/optimized/underlay-1152-168e121363729d29.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Image/WBGR.png": {
+    "height": 1024,
+    "source_sha256": "79c169cf94ead465f043b8ffa013f24a1fd852ec7653b66d54f0582df3dd5f21",
+    "srcset": "/assets/optimized/wbgr-320-f37927aece994a58.webp 320w, /assets/optimized/wbgr-640-c6ec41e25824b727.webp 640w, /assets/optimized/wbgr-960-cfb389b21408d4e1.webp 960w, /assets/optimized/wbgr-1024-cb840424562ead47.webp 1024w",
+    "width": 1024
+  },
+  "/assets/img/Image/creasing matrix.jpeg": {
+    "height": 864,
+    "source_sha256": "c3fee990fcfe55cc35126b3c845a92e565571de500eb04a65ccee81ca0fcc9dd",
+    "srcset": "/assets/optimized/creasing-matrix-320-50ccb71630e266fb.webp 320w, /assets/optimized/creasing-matrix-640-a6467037fd4f72e3.webp 640w, /assets/optimized/creasing-matrix-960-650bfa7c472a72d1.webp 960w, /assets/optimized/creasing-matrix-1152-ddc681241dc3f1f9.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/LG.png": {
+    "height": 1024,
+    "source_sha256": "06c515ee789773d5a901a641053349514f486951b7b9a4c22a7eee2783455766",
+    "srcset": "/assets/optimized/lg-64-a1cbb01c757a8a03.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/Litho Perf.png": {
+    "height": 864,
+    "source_sha256": "6cf6fc2e1ff40996bde6c60e9c9dc638291dcef81fca03273e9fbd619b90c9d5",
+    "srcset": "/assets/optimized/litho-perf-320-694df74e08dee112.webp 320w, /assets/optimized/litho-perf-640-b3a2df618520d710.webp 640w, /assets/optimized/litho-perf-960-6fb5b52f62ce2179.webp 960w, /assets/optimized/litho-perf-1158-2f555b3560b6cb5e.webp 1158w",
+    "width": 1158
+  },
+  "/assets/img/M3z.png": {
+    "height": 352,
+    "source_sha256": "67f0e62e4b012037490213435b5c749b112a7ed4faa56b6ec572100bfa60e24a",
+    "srcset": "/assets/optimized/m3z-320-32029db156fd83dd.webp 320w, /assets/optimized/m3z-640-e7b78d1e097f4e95.webp 640w",
+    "width": 2816
+  },
+  "/assets/img/MTech-logo TM.png": {
+    "height": 512,
+    "source_sha256": "50f7d24528f358f5cf1a9c5ee496bf4fb7e6e1cd0284dfe6c3b6a37bc8382756",
+    "srcset": "/assets/optimized/mtech-logo-tm-319-678ccc0ac64e33c1.webp 319w, /assets/optimized/mtech-logo-tm-640-1fa1623a1f8877bd.webp 640w",
+    "width": 1920
+  },
+  "/assets/img/Macstar.png": {
+    "height": 756,
+    "source_sha256": "8573ac45fee60017ebf17c6eeaaa01e082dd36ac59566fe636c2c6e4848aa0f7",
+    "srcset": "/assets/optimized/macstar-320-7d25168cb48088fc.webp 320w, /assets/optimized/macstar-640-3f9bd65e57a3ab6a.webp 640w",
+    "width": 1344
+  },
+  "/assets/img/Macstar/Plotter A.png": {
+    "height": 864,
+    "source_sha256": "2adffbd42b057ef787138680182dccba81d209db4cdab99ec7a560b7d2d8f923",
+    "srcset": "/assets/optimized/plotter-a-320-185103407bbfb57b.webp 320w, /assets/optimized/plotter-a-640-214acf9df0882ee9.webp 640w, /assets/optimized/plotter-a-960-8824169ea24fb167.webp 960w, /assets/optimized/plotter-a-1152-b978b489b9366e2a.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Macstar/Plotter G.png": {
+    "height": 864,
+    "source_sha256": "56ec303e5294c8b16120f18c440ca25610eaefb4ecf02766a254c2df74f82482",
+    "srcset": "/assets/optimized/plotter-g-320-e2c82b2e32395252.webp 320w, /assets/optimized/plotter-g-640-067c1afd46eef0fd.webp 640w, /assets/optimized/plotter-g-960-a00a875cf175cf90.webp 960w, /assets/optimized/plotter-g-1152-f55e7d4547a9d844.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/ORMAG_LOGO.png": {
+    "height": 544,
+    "source_sha256": "83c17b9cafacd8c2dce036a80a465fa9b6b92cf35d8d1913e63ab9ba6fd652e2",
+    "srcset": "/assets/optimized/ormag-logo-319-408f4275ebaaeb40.webp 319w, /assets/optimized/ormag-logo-640-ed2debc2117754e4.webp 640w",
+    "width": 1734
+  },
+  "/assets/img/PK.png": {
+    "height": 1024,
+    "source_sha256": "c534b68c347c12ed50a4170280ae68ccb856073b3647ed96ccf8d581bbeeee1f",
+    "srcset": "/assets/optimized/pk-64-624194d645861015.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/PS.png": {
+    "height": 1024,
+    "source_sha256": "f19cdbf2d1e4c404f58abc7b483a2a8b3c3d5fc95f49d9aff4ac72806a4f4fa3",
+    "srcset": "/assets/optimized/ps-64-3526e8d2fd117e4d.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/Policrom.png": {
+    "height": 480,
+    "source_sha256": "6df4850dd7af24029c3e09e0d36fb01ced79d3e8d8312ef7b5f9683026449731",
+    "srcset": "/assets/optimized/policrom-318-340652001591a51f.webp 318w, /assets/optimized/policrom-640-0298e53d2ca7d0d1.webp 640w",
+    "width": 2035
+  },
+  "/assets/img/Popk.png": {
+    "height": 1085,
+    "source_sha256": "e4c167ff28eb346189b29f4904a2c27a98ef68af0f8b71e1c3655149f6a459f9",
+    "srcset": "/assets/optimized/popk-320-27f25dbf3fe4fd96.webp 320w, /assets/optimized/popk-640-f05c9ca47e62dcf8.webp 640w, /assets/optimized/popk-960-4fc903124ebc8524.webp 960w",
+    "width": 960
+  },
+  "/assets/img/Roller maintainance products.png": {
+    "height": 864,
+    "source_sha256": "eb1f9e3e84067c210afbe0cb502c3348be473d7302caaf717e9a120e6e43ee50",
+    "srcset": "/assets/optimized/roller-maintainance-products-320-4c705ea3fa8fd991.webp 320w, /assets/optimized/roller-maintainance-products-640-268f2e888b51592d.webp 640w, /assets/optimized/roller-maintainance-products-960-5e5bfac8a55ff84f.webp 960w, /assets/optimized/roller-maintainance-products-1152-f7898a846ea77ef4.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Rubber blanket.png": {
+    "height": 1024,
+    "source_sha256": "98c084693126ccb32cd72fc9a90683880b805e254f00d55f7692075a3d854675",
+    "srcset": "/assets/optimized/rubber-blanket-319-0475ac7fcec71eb0.webp 319w, /assets/optimized/rubber-blanket-640-be391b9b9bb938c4.webp 640w, /assets/optimized/rubber-blanket-960-a9584e8ba65e7067.webp 960w, /assets/optimized/rubber-blanket-1440-9b481a63345a184a.webp 1440w",
+    "width": 1536
+  },
+  "/assets/img/Sava.png": {
+    "height": 832,
+    "source_sha256": "002273eb733e83b3611a4d3ed3e4847a4e6461861fbee3ad813de45f25c862b9",
+    "srcset": "/assets/optimized/sava-320-f7d2631202036653.webp 320w, /assets/optimized/sava-639-6dd5dbc1dcc5b176.webp 639w",
+    "width": 1201
+  },
+  "/assets/img/Sigma.png": {
+    "height": 205,
+    "source_sha256": "51134cd93e2d59061334f2d0f596bdd77ee8bc594acade4e480dbb06501e9984",
+    "srcset": "/assets/optimized/sigma-320-48ed82bb7eb9e28c.webp 320w, /assets/optimized/sigma-357-4775187d600f1536.webp 357w",
+    "width": 357
+  },
+  "/assets/img/Sigma/Cutting rule.png": {
+    "height": 756,
+    "source_sha256": "57b6ee60be2515f09abaa37f4254545e5e554f54f2bda908be217945b25bfddb",
+    "srcset": "/assets/optimized/cutting-rule-320-cf35ba966329b3dd.webp 320w, /assets/optimized/cutting-rule-640-bed3cc49fb6c8be0.webp 640w, /assets/optimized/cutting-rule-960-340ddc9e69f74937.webp 960w, /assets/optimized/cutting-rule-1344-9e2627dfea18d60a.webp 1344w",
+    "width": 1344
+  },
+  "/assets/img/Sigma/Die Rules.png": {
+    "height": 864,
+    "source_sha256": "82145f1ecb07acd0610cc25d84531bb1d2e2979834e898710cb88121f2bae19e",
+    "srcset": "/assets/optimized/die-rules-320-a973e33752eb068d.webp 320w, /assets/optimized/die-rules-640-bafc687f9aafb3dc.webp 640w, /assets/optimized/die-rules-960-ca4fa4609ce4cd12.webp 960w, /assets/optimized/die-rules-1152-27aade2831ee17f5.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/Sigma/creasing rules.png": {
+    "height": 756,
+    "source_sha256": "3f31098fb8081c4a4bd69335dad51c391cb25182d676e330ca529ce32775064d",
+    "srcset": "/assets/optimized/creasing-rules-320-9c63e3d92c9735a7.webp 320w, /assets/optimized/creasing-rules-640-92bc50bd2c9da35c.webp 640w, /assets/optimized/creasing-rules-960-c4f4eb7a4d26213e.webp 960w, /assets/optimized/creasing-rules-1344-269c6931c2e53b24.webp 1344w",
+    "width": 1344
+  },
+  "/assets/img/Sponges.png": {
+    "height": 896,
+    "source_sha256": "6cc37b903dd85884991da1e7fe11e50d3ceb6390ae6130163c13c2d3d04ea44b",
+    "srcset": "/assets/optimized/sponges-320-89fecc59660b9e5c.webp 320w, /assets/optimized/sponges-640-4c0eb6abf1ea429b.webp 640w, /assets/optimized/sponges-960-4704a79289b1e72b.webp 960w, /assets/optimized/sponges-1200-a8afbf90e8848402.webp 1200w",
+    "width": 1200
+  },
+  "/assets/img/Stripping Blanket.png": {
+    "height": 1024,
+    "source_sha256": "ba0586414a997a58c8f7c5ea2ba30923cfa8c629258b8f66151410299322f0ab",
+    "srcset": "/assets/optimized/stripping-blanket-320-e9e2ec5cccefc0c7.webp 320w, /assets/optimized/stripping-blanket-640-50774dfb6327f3da.webp 640w, /assets/optimized/stripping-blanket-960-7583b80aa151e466.webp 960w, /assets/optimized/stripping-blanket-1024-a2b4abdaef5b729d.webp 1024w",
+    "width": 1024
+  },
+  "/assets/img/Underpacking.png": {
+    "height": 864,
+    "source_sha256": "fa586af8ddbe42b7baf3cdffb4258a0ff9dc2b95c093ca083e9f7af9ee990604",
+    "srcset": "/assets/optimized/underpacking-320-48f1880ea5292b8d.webp 320w, /assets/optimized/underpacking-640-d30ac494519790e5.webp 640w, /assets/optimized/underpacking-960-dd6d740bdcd25d11.webp 960w, /assets/optimized/underpacking-1158-dbe769d87951fddb.webp 1158w",
+    "width": 1158
+  },
+  "/assets/img/WH.png": {
+    "height": 1024,
+    "source_sha256": "a60bf7a556a2cdf559198f945902389a29a0ae8fb37e7c43b523c8e197e8900f",
+    "srcset": "/assets/optimized/wh-64-f671a5638bc80bfc.webp 64w",
+    "width": 1024
+  },
+  "/assets/img/chemicals.png": {
+    "height": 864,
+    "source_sha256": "5ac78c6bc8851a52b1e2cd4702961d8ca0f5cad69fbd0d7eac7aa0d1e0285617",
+    "srcset": "/assets/optimized/chemicals-320-53fc4361e9f69d7b.webp 320w, /assets/optimized/chemicals-640-bcd13f84138b98d5.webp 640w, /assets/optimized/chemicals-960-9c6e690f6a29ce16.webp 960w, /assets/optimized/chemicals-1152-b791478411c10c5f.webp 1152w",
+    "width": 1152
+  },
+  "/assets/img/image-logo-transparent.png": {
+    "height": 1024,
+    "source_sha256": "90b0f42e2dce516bde0c844c2eafdc8d2c526b23c64731ba536cb29efb26ec40",
+    "srcset": "/assets/optimized/image-logo-transparent-320-57f4bf9b962d35ca.webp 320w, /assets/optimized/image-logo-transparent-640-640d660d1cdb9d95.webp 640w",
+    "width": 1024
+  },
+  "/assets/img/logo-pavan.png": {
+    "height": 983,
+    "source_sha256": "dd07d7a33473340b1cfb3ca8f6a5839716f5e9d02a2fde71bbacf64e89a4d650",
+    "srcset": "/assets/optimized/logo-pavan-320-ea8bb736e587aaa7.webp 320w, /assets/optimized/logo-pavan-640-5e7d27df90a567cf.webp 640w",
+    "width": 1024
+  },
+  "/assets/img/mpack.png": {
+    "height": 477,
+    "source_sha256": "042e910032d3a0007946cc2e7d821455b4e5998dbaff2c19a3eea580ca42772a",
+    "srcset": "/assets/optimized/mpack-319-6a1b903bbba7274d.webp 319w, /assets/optimized/mpack-638-4423ed6e1d9e3422.webp 638w",
+    "width": 2144
+  },
+  "/assets/img/ohden.webp": {
+    "height": 70,
+    "source_sha256": "ddac11eabc570419658c665b44c899f28a1029c7c6fa4884f7d0f0e0cdc10255",
+    "srcset": "",
+    "width": 250
+  },
+  "/assets/img/strip-plate.png": {
+    "height": 631,
+    "source_sha256": "c872e7931bb692ad1ec816e8532d29fec5ca3b17021ba0c37bd56a7e214d0de5",
+    "srcset": "/assets/optimized/strip-plate-319-a95da7b3db95e521.webp 319w, /assets/optimized/strip-plate-639-4f949c1a107b0dd1.webp 639w",
+    "width": 1600
+  },
+  "/assets/img/thompson_manufacturing_co_logo.png": {
+    "height": 1024,
+    "source_sha256": "019e25d95556c9b04a48a1c6df507d7896a62ef47d926763a6617b75d552da96",
+    "srcset": "/assets/optimized/thompson-manufacturing-co-logo-320-7ed69244573d0e7e.webp 320w, /assets/optimized/thompson-manufacturing-co-logo-640-d773064966811dca.webp 640w",
+    "width": 1024
+  },
+  "/assets/img/viskovita-logo.png": {
+    "height": 479,
+    "source_sha256": "a37e46310055adacfab110d3882874ebf67dda326dcb7a4ddb6ae57a227b4117",
+    "srcset": "/assets/optimized/viskovita-logo-318-6c09103056f2764d.webp 318w, /assets/optimized/viskovita-logo-640-8ba680a0b62293e6.webp 640w",
+    "width": 2144
+  },
+  "/company-testimonials/logos/Brilliant printers.jpg": {
+    "height": 200,
+    "source_sha256": "2f81b68d4a5d3fde78ec1be11ccb1cc783d52d2f78e1a50bfb8edf6d8dcb8934",
+    "srcset": "",
+    "width": 200
+  },
+  "/company-testimonials/logos/Eenadu.jpg": {
+    "height": 210,
+    "source_sha256": "7885f53a07f1cf4b5452c12a12fca517621052f68404d6c8a765fda552dff8c9",
+    "srcset": "/assets/optimized/eenadu-320-0e936a16fb1e1d53.webp 320w, /assets/optimized/eenadu-640-8b30c65490c89d02.webp 640w",
+    "width": 738
+  },
+  "/company-testimonials/logos/HT-Media-Group-logo-white.webp": {
+    "height": 56,
+    "source_sha256": "e79626a8f96d851576fdf90e19c746cb4fc4229273efc5cf64e4942f2be10b7c",
+    "srcset": "",
+    "width": 146
+  },
+  "/company-testimonials/logos/JK Paper.webp": {
+    "height": 100,
+    "source_sha256": "72f21c0436ff7ba74e4b97e74cc252d361a10a89a31fb9fd9ba9683b3b7d53e6",
+    "srcset": "",
+    "width": 180
+  },
+  "/company-testimonials/logos/Jagran Group.png": {
+    "height": 238,
+    "source_sha256": "7555822d98c2467aebdd551efd4bafe69d881a66d5b73a33326d5bf30fe571e8",
+    "srcset": "",
+    "width": 412
+  },
+  "/company-testimonials/logos/Manipal Group.jpg": {
+    "height": 200,
+    "source_sha256": "329f36d4546b74c32423f9bed005b866d998303cd386660fd18ffa49896197fe",
+    "srcset": "",
+    "width": 200
+  },
+  "/company-testimonials/logos/Manipal Payments.png": {
+    "height": 76,
+    "source_sha256": "c17b6eb89d7168ce358f8351206de4d818380ef2233ffb23008c4d789df2fbb8",
+    "srcset": "",
+    "width": 246
+  },
+  "/company-testimonials/logos/Shree Pack Containers.png": {
+    "height": 100,
+    "source_sha256": "cf5ebd423a3cd088bb288987ddcf64699799ae318d24de225506ea7c592b5b3a",
+    "srcset": "/assets/optimized/shree-pack-containers-320-9b15b5d112c12305.webp 320w, /assets/optimized/shree-pack-containers-340-2ad7564014b88601.webp 340w",
+    "width": 340
+  },
+  "/company-testimonials/logos/TCPL.jpg": {
+    "height": 168,
+    "source_sha256": "5721a4cba06f8a92bd633248111382795ea662e210f663ffcbcde7fbe6d52c7d",
+    "srcset": "",
+    "width": 299
+  },
+  "/company-testimonials/logos/Uttar Banga.png": {
+    "height": 59,
+    "source_sha256": "095a3e030e90d45090c497172ddfe09869220c327937e1f91675ff936004f064",
+    "srcset": "",
+    "width": 269
+  },
+  "/company-testimonials/logos/dainik-logo.png": {
+    "height": 79,
+    "source_sha256": "e001a8352648ad5a8eae8244f3866bae771cbc01f475f491d7da3ac28f5693b8",
+    "srcset": "",
+    "width": 243
+  },
+  "/company-testimonials/logos/indian-express-logo.jpg": {
+    "height": 134,
+    "source_sha256": "e247e8634a8ed13eb5a83eb294053234c57387915740b3eadcb78909fedfb581",
+    "srcset": "/assets/optimized/indian-express-logo-320-5603b577f5416f84.webp 320w, /assets/optimized/indian-express-logo-640-42824e3923d02c4c.webp 640w",
+    "width": 1347
+  },
+  "/company-testimonials/logos/parksons.png": {
+    "height": 105,
+    "source_sha256": "b044b55805fbc276a853e4bc24eb77c249b85ce8c4c6ef4c3a3332d2eacd7e90",
+    "srcset": "/assets/optimized/parksons-370-6a74726585f283d5.webp 370w",
+    "width": 370
+  },
+  "/public/images/about/Kdb sir.jpeg": {
+    "height": 1431,
+    "source_sha256": "d69a0a65e35951b2097dd1740450cd094cb55baa5693c38f11414c826f49eea2",
+    "srcset": "/assets/optimized/kdb-sir-320-97e36b0a51ec6efb.webp 320w, /assets/optimized/kdb-sir-640-36b0dcb3c6e3551f.webp 640w",
+    "width": 1099
+  },
+  "/public/images/about/Prashant.png": {
+    "height": 1254,
+    "source_sha256": "156b52bb7223d72026bc938241c905274b745a6d80e265f66861019e876a07a2",
+    "srcset": "/assets/optimized/prashant-320-f01f8600b6b91477.webp 320w, /assets/optimized/prashant-640-6e946f3c5cda7b6c.webp 640w",
+    "width": 1254
+  },
+  "/public/images/about/Vvk sir.jpeg": {
+    "height": 1254,
+    "source_sha256": "737a787da49520b9924bf49ad5c89e0a8580a247d82e51a312da049181a8e061",
+    "srcset": "/assets/optimized/vvk-sir-320-f615fe817dbbb006.webp 320w, /assets/optimized/vvk-sir-640-5e49bfeae07cd364.webp 640w",
+    "width": 1254
+  },
+  "/public/images/about/bala.jpeg": {
+    "height": 1254,
+    "source_sha256": "7b684d3412cf4473d5ed322b1472d316a12e5dc5d213a920d1c0f400047d4fe0",
+    "srcset": "/assets/optimized/bala-320-58eb6f589b33291a.webp 320w, /assets/optimized/bala-640-d07d3ab8bc7dc63c.webp 640w",
+    "width": 1254
+  },
+  "/public/images/about/chandan.jpeg": {
+    "height": 1254,
+    "source_sha256": "afa5a4e11ec01fc8659edcffdbffd6d14e02afc31394ca57ef6fcef10d1f0eac",
+    "srcset": "/assets/optimized/chandan-320-59b09239869bc189.webp 320w, /assets/optimized/chandan-640-c9b871a245e93bcc.webp 640w",
+    "width": 1254
+  },
+  "/public/images/about/dipak.jpeg": {
+    "height": 1254,
+    "source_sha256": "74c565b897e87cc9735b77bd9151abf6c27a5ba65ce8f055d3cfff4357066de3",
+    "srcset": "/assets/optimized/dipak-320-f8c713f71a9ef264.webp 320w, /assets/optimized/dipak-640-49b53e5e357c316c.webp 640w",
+    "width": 1254
+  },
+  "/public/images/about/isha.jpeg": {
+    "height": 1254,
+    "source_sha256": "6fda42230ca1a0e5ee78d802328e76cfbd05815244aeecfb2d8527c8002c3554",
+    "srcset": "/assets/optimized/isha-320-7a4a471273fd5257.webp 320w, /assets/optimized/isha-640-2c783ba9c9aa8876.webp 640w",
+    "width": 1254
+  },
+  "/public/images/about/shubhangi.jpeg": {
+    "height": 1254,
+    "source_sha256": "7dfc1f6d997e5b07eee2d17aa2a91edc29d61a2a3d5dfa5772c3f041bc5e0c03",
+    "srcset": "/assets/optimized/shubhangi-320-d1214a7b33fadb8d.webp 320w, /assets/optimized/shubhangi-640-7a6af79eb33e2801.webp 640w",
+    "width": 1254
+  }
+}

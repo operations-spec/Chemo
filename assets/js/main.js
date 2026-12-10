@@ -339,6 +339,7 @@
     /* Customer cards use native scrolling with hover and touch handling. */
     var customerTrack = document.getElementById('customerTrack');
     if (customerTrack && window.fetch) {
+        var customerImages = JSON.parse(customerTrack.dataset.images || '{}');
         fetch('/company-testimonials/testimonials.json')
             .then(function (res) {
                 if (!res.ok) throw new Error('Customer logos not found');
@@ -354,8 +355,19 @@
                         var logoContainer = document.createElement('div');
                         logoContainer.className = 'customer-logo';
                         var logo = document.createElement('img');
-                        logo.src = item.logo;
                         logo.alt = '';
+                        logo.loading = 'lazy';
+                        logo.decoding = 'async';
+                        var photo = customerImages[item.logo];
+                        if (photo) {
+                            logo.width = photo.width;
+                            logo.height = photo.height;
+                            if (photo.srcset) {
+                                logo.sizes = 'auto, 110px';
+                                logo.srcset = photo.srcset;
+                            }
+                        }
+                        logo.src = item.logo;
                         logoContainer.appendChild(logo);
                         var copy = document.createElement('div');
                         copy.className = 'customer-copy';
@@ -421,6 +433,12 @@
         var heroRemaining = heroInterval;
         var heroGeneration = 0;
         var heroPhotos = {};
+        var heroSizes = heroSlideshow.dataset.slideSizes;
+        var initialPhoto = heroCurrent;
+        heroPhotos[0] = {
+            photo: initialPhoto,
+            ready: initialPhoto.decode().then(function () { return true; }, function () { return false; })
+        };
         var categoryInteraction = heroSlideshow.classList.contains('category-slideshow');
         var categoryHover = false;
         var categoryFocus = false;
@@ -442,7 +460,11 @@
                 };
                 photo.onerror = function () { resolve(false); };
             });
-            photo.fetchPriority = index === (heroIndex + 1) % heroSlides.length ? 'high' : 'low';
+            photo.fetchPriority = 'low';
+            if (heroSlides[index].srcset) {
+                photo.sizes = heroSizes;
+                photo.srcset = heroSlides[index].srcset;
+            }
             photo.src = heroSlides[index].src;
             heroPhotos[index] = { photo: photo, ready: ready };
             return heroPhotos[index];
@@ -470,6 +492,7 @@
                     var previous = heroCurrent;
                     var photo = prepared.photo.cloneNode();
                     photo.className = 'hero-slide';
+                    photo.fetchPriority = 'auto';
                     photo.alt = heroSlides[index].name;
                     photo.width = 800;
                     photo.height = 640;
@@ -481,8 +504,7 @@
                     heroIndex = index;
                     if (heroMotion.matches) previous.remove();
                     else window.setTimeout(function () { previous.remove(); }, 320);
-                    prepareHeroSlide((index + 1) % heroSlides.length);
-                    prepareHeroSlide((index + heroSlides.length - 1) % heroSlides.length);
+                    if (heroRunning()) prepareHeroSlide((index + 1) % heroSlides.length);
                 }
                 return true;
             });
@@ -574,8 +596,9 @@
                 interactionChanged();
             }, { passive: true });
         }
-        prepareHeroSlide(1 % heroSlides.length);
-        prepareHeroSlide(heroSlides.length - 1);
+        heroPhotos[0].ready.then(function () {
+            if (heroRunning()) prepareHeroSlide(1 % heroSlides.length);
+        });
         syncHeroPlayback();
         scheduleHeroSlide();
     });

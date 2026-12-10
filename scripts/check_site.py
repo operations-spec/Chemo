@@ -2,10 +2,11 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
+from xml.etree import ElementTree
 import json
 import re
 from build_site import (CONTI_MBB_ID, CONTI_MBB_ROUTE, PRODUCT_DETAIL_ROUTES, STRIP_COAT_ID, STRIP_COAT_ROUTE,
-                        brand_destination, category_products, category_photos)
+                        brand_destination, canonical_route, category_products, category_photos)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "site/data.json").read_text(encoding="utf-8"))
@@ -266,7 +267,7 @@ def check():
     assert 'id="team"' in about and 'class="team-preview"' not in about
     team = about
     legacy_team = (ROOT / 'about/team/index.html').read_text(encoding='utf-8')
-    assert "location.replace('/about#team')" in legacy_team and 'teamDirectory' not in legacy_team
+    assert "location.replace('/about/#team')" in legacy_team and 'teamDirectory' not in legacy_team
     assert 'id="teamDirectory"' in team and 'data-source="/site/data/team.json"' in team
     assert '/assets/js/team.js' in team and 'class="team-card"' not in team
     assert len({m['id'] for m in TEAM}) == len(TEAM), 'Duplicate team IDs'
@@ -470,7 +471,8 @@ def check():
                 assert '/brands/image' in file.read_text(encoding='utf-8')
     home_links = [a['href'] for a in Document(home).elements('a')]
     assert home.count('id="partners"') == 1
-    assert all(b['url'] in home_links for b in DATA['brands']), 'Homepage manufacturer missing'
+    assert all((canonical_route(b['url']) if b['url'].startswith('/brands/') else b['url']) in home_links
+               for b in DATA['brands']), 'Homepage manufacturer missing'
     assert not (ROOT / 'assets/css/pages.css').exists() and not (ROOT / 'site/legacy').exists()
     redirects = (ROOT / '_redirects').read_text(encoding='utf-8').splitlines()
     sources = [rule.split()[0] for rule in redirects]
@@ -484,13 +486,19 @@ def check():
             if 'continental-industry.com/' in href and '/sava' not in href:
                 assert href == continental_url and link.get('target') == '_blank'
     assert len(sources) == len(set(sources))
-    assert sum('*' in source or ':' in source for source in sources) <= 100
-    sitemap = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
-    assert '/brands/continental' not in sitemap
+    dynamic_sources = [source for source in sources if '*' in source or ':' in source]
+    assert len(dynamic_sources) <= 100 and len(sources) - len(dynamic_sources) <= 2000
+    assert not dynamic_sources or sources[-len(dynamic_sources):] == dynamic_sources
+    assert all(rule.split()[1].split('#')[0].split('?')[0] not in sources for rule in redirects)
+    sitemap = ElementTree.parse(ROOT / 'sitemap.xml')
+    sitemap_urls = {entry.text for entry in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+    assert DATA['site_url'] == 'https://cg-int.online'
+    assert f'Sitemap: {DATA["site_url"]}/sitemap.xml' in (ROOT / 'robots.txt').read_text(encoding='utf-8')
+    assert all(line.startswith(DATA['site_url'] + '/') for line in (ROOT / 'llms.txt').read_text(encoding='utf-8').splitlines()
+               if line.startswith('https://'))
     for route in direct_routes:
         assert all(path not in sources for path in (route, route.rstrip('/'), route + 'index.html'))
-        assert route.rstrip('/') + '</loc>' in sitemap
-    assert '/products.html /products 301' in redirects
+    assert '/products.html /products/ 301' in redirects
     for product in DATA['products']:
         identity = product['slug']
         for prefix in ['/products/', '/']:
@@ -500,16 +508,32 @@ def check():
                 destination = CONTI_MBB_ROUTE if identity == CONTI_MBB_ID else f'/products/?productId={identity}#contactForm'
                 assert f'{prefix}{identity}{suffix} {destination} 301' in redirects
         if f'/products/{identity}/' not in direct_routes:
-            assert '/products/' + identity + '</loc>' not in sitemap
+            assert DATA['site_url'] + '/products/' + identity + '/' not in sitemap_urls
 
     for suffix in ['', '/', '/index.html']:
-        assert f'/about/team{suffix} /about#team 301' in redirects
+        assert f'/about/team{suffix} /about/#team 301' in redirects
     for brand in ['image', 'sigma', 'macstar', 'b4p']:
         for suffix in ['', '/', '.html', '/index.html']:
-            assert f'/{brand}-brand{suffix} /brands/{brand} 301' in redirects
-    for doc in docs.values():
+            assert f'/{brand}-brand{suffix} /brands/{brand}/ 301' in redirects
+    canonicals = set()
+    for file, doc in docs.items():
+        path = '/' + file.relative_to(ROOT).as_posix()
+        expected_url = DATA['site_url'] + canonical_route(path.removesuffix('index.html'))
+        canonical = [a['href'] for a in doc.elements('link') if a.get('rel') == 'canonical']
+        assert canonical == [expected_url]
+        assert [a['content'] for a in doc.elements('meta') if a.get('property') == 'og:url'] == canonical
+        if file.name != 'thank-you.html':
+            canonicals.add(expected_url)
         styles = [a['href'] for a in doc.elements('link') if a.get('rel') == 'stylesheet' and a.get('href', '').startswith('/')]
         assert styles == ['/assets/css/style.css'], 'More than one local stylesheet returned'
+        for image in doc.elements('img'):
+            if 'srcset' in image:
+                assert image.get('sizes') and int(image['width']) > 0 and int(image['height']) > 0
+                for candidate in image['srcset'].split(', '):
+                    assert resolve(candidate.split()[0]).is_file(), candidate
+            if image.get('fetchpriority') == 'high':
+                assert image.get('loading') != 'lazy'
+    assert sitemap_urls == canonicals
     print(f'PASS: {len(pages)} HTML entrypoints, all local routes/assets, headings, metadata and external-link attributes.')
     print('PASS: shared product range, catalogue and story content, JSON team directory, homepage manufacturer links and shared Formspree contact forms.')
 

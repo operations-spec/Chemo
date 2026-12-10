@@ -24,8 +24,9 @@ assets/js/main.js          Navigation, marquees, slideshows and enquiries
 assets/img/                Original artwork and product photography
 ```
 
-Static HTML site, built with Python's standard library. Fonts (Cormorant Garamond + Jost)
-and Font Awesome icons are loaded from CDNs. No JavaScript framework or package installation is needed.
+Static HTML site, built with Python's standard library. Cormorant Garamond, Jost,
+and the Font Awesome 6.5.1 icon subsets are served locally. Their licenses are in
+`assets/licenses/`. The production build requires no frontend packages.
 
 ## Editing and building the multi-page site
 
@@ -43,8 +44,41 @@ python scripts/build_site.py
 - `assets/css/style.css`: shared theme, responsive layouts and components in one stylesheet.
 
 The build writes the homepage, Know Us with its Team section, the Products-by-Brand browser, legacy product redirect stubs,
-the existing brand pages and thank-you page. It also updates Netlify `_redirects`,
+the existing brand pages and thank-you page. It also updates Cloudflare `_redirects`,
 `sitemap.xml` and `robots.txt`. Each route has one canonical HTML file. `/products` uses `products/index.html`.
+
+### Cloudflare Workers
+
+The production site is `https://cg-int.online`. The repository configuration in
+`wrangler.jsonc` targets the existing `chemo-home` Worker, serves static assets from
+the repository root, and runs:
+
+```bash
+python3 scripts/build_site.py && python3 scripts/check_site.py
+```
+
+In Cloudflare, open **Workers & Pages → chemo-home → Settings → Build**.
+Leave **Build command** blank and set **Deploy command** to `npx wrangler deploy`.
+Use the repository root as **Root directory** and `main` as **Production branch**.
+Wrangler then runs the repository build command once before packaging. Apply the
+same rule to any preview command that invokes Wrangler. The Git connection, custom
+domain, and preview enablement are managed in Cloudflare.
+Keep `_redirects` for old URLs and `_headers` for immutable, fingerprinted media and
+fonts. HTML, CSS, JavaScript and unversioned data use Cloudflare's default revalidation.
+The former Netlify configuration was removed during the migration.
+
+For new or replaced photographs, keep the original asset and optionally regenerate
+the responsive WebP variants locally:
+
+```bash
+python scripts/build_site.py
+python scripts/optimize_images.py
+python scripts/build_site.py
+python scripts/check_site.py
+```
+
+The optimization command requires Pillow. Deployments use the checked-in variants
+and manifest, so the Cloudflare build does not need Pillow or an external image service.
 
 ### Replacing the hero placeholder
 
@@ -130,7 +164,7 @@ after Formspree returns a successful JSON response. Failed submissions retain
 the entered values. With JavaScript disabled, the native form posts directly
 to Formspree. The legacy `/thank-you.html` page is independent of submission.
 
-Netlify still builds and hosts the static site using `netlify.toml`.
+Cloudflare serves the static site.
 Formspree is the only submission processor.
 
 In the Formspree dashboard, verify that the form's Email action or Target Email
@@ -167,7 +201,7 @@ python -m http.server 8123
 
 Canonical routes are `/brands/image`, `/brands/sigma`, `/brands/macstar` and
 `/brands/b4p`. The old `/{brand}-brand`, `/{brand}-brand.html` and `/{brand}-brand/index.html`
-URLs redirect to canonical routes through Netlify rules. Their duplicate physical
+URLs redirect to canonical routes through Cloudflare's `_redirects`. Their duplicate physical
 HTML files have been removed. Use canonical routes with a local static server.
 
 Sigma displays only Creasing Rules and Cutting Rules, each with its own photo.
@@ -208,8 +242,8 @@ supported. Unknown IDs do not resolve to unrelated products. No click auto-submi
 Name, Email and Company remain editable and untouched. Formspree receives the same message shown in the form.
 
 All 13 old `/products/<slug>` routes are redirect-only HTML files, with matching
-Netlify rules for trailing slashes and `index.html`. Root-level `/<slug>` aliases
-(including `/underpacking/` and `/litho-perf/`) also redirect on Netlify. These
+Cloudflare rules for trailing slashes and `index.html`. Root-level `/<slug>` aliases
+(including `/underpacking/` and `/litho-perf/`) also redirect through `_redirects`. These
 redirects preserve each actual product ID; they are excluded from sitemap and
 product-page discovery listings. Keep these small redirect stubs for bookmarks,
 not individual detail-page content. Brand pages, View Brand, View More, and
@@ -252,14 +286,14 @@ are decoded asynchronously before display, with neighbouring slides preloaded.
 ### Maintaining the team directory
 
 Edit `site/data/team.json`. Its `teamMembers` array is fetched at `/site/data/team.json`
-on every Know Us page load with caching disabled, in its `/about#team` section. Add a member object with a unique `id`,
+on Know Us page loads with normal HTTP revalidation, in its `/about/#team` section. Add a member object with a unique `id`,
 `name`, `designation`, root-relative `photo` path, `enabled: true` and numeric `order`.
 Change `designation` to update a role, or `photo` to replace a portrait. Keep filenames
 and folder case exact. Missing/failed photos show initials. Set `enabled: false` to hide
 someone, and use smaller `order` numbers to list them first. Missing designations are
 omitted; missing order sorts last. No HTML/CSS/JavaScript edits or HTML rebuild are needed
 for member changes. Upload the updated JSON and photo with the normal site publication;
-local edits cannot change an already published Netlify site until uploaded.
+local edits appear in production after the Cloudflare deployment.
 
 Each member's `supportAreas` array controls the labelled badges below their
 designation, for example `["product-knowledge", "product-support"]`. Use one or
@@ -322,7 +356,7 @@ The six-member JSON directory is directly after Our Journey on `/about#team`. Po
 frames are 96 x 120 px, above each member's name and designation, in three/two/one-column
 cards. Existing leadership story and photographs remain independent of employee data.
 `/about/team`, `/about/team/` and `/about/team/index.html` redirect to `/about#team` through
-Netlify 301 rules. A redirect-only HTML file supports ordinary local static servers too;
+Cloudflare 301 rules. A redirect-only HTML file supports ordinary local static servers too;
 the old route is not a separate content page or sitemap entry.
 
 ### Products by Brand

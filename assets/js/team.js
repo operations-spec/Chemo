@@ -4,6 +4,7 @@
     var directory = document.getElementById('teamDirectory');
     var status = document.getElementById('teamStatus');
     if (!directory) return;
+    var variants = JSON.parse(directory.dataset.images || '{}');
 
     function text(value) { return typeof value === 'string' ? value.trim() : ''; }
     function supportIcon(area) {
@@ -23,6 +24,12 @@
         icon.alt = '';
         icon.width = 22;
         icon.height = 22;
+        icon.loading = 'lazy';
+        icon.decoding = 'async';
+        if (variants[path] && variants[path].srcset) {
+            icon.sizes = '22px';
+            icon.srcset = variants[path].srcset;
+        }
         icon.addEventListener('error', showFallback, { once: true });
         icon.src = path;
         container.appendChild(icon);
@@ -48,9 +55,16 @@
             image.alt = name;
             image.width = 240;
             image.height = 300;
-            image.hidden = true;
-            image.addEventListener('load', function () { image.hidden = false; placeholder.hidden = true; });
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            image.style.opacity = '0';
+            image.addEventListener('load', function () { image.style.opacity = ''; placeholder.hidden = true; });
             image.addEventListener('error', function () { image.remove(); placeholder.hidden = false; });
+            var variant = variants[photo];
+            if (variant && variant.srcset) {
+                image.sizes = 'auto, 320px';
+                image.srcset = variant.srcset;
+            }
             image.src = photo;
             portrait.appendChild(image);
         }
@@ -95,7 +109,7 @@
         return row;
     }
     function order(member) { return typeof member.order === 'number' && Number.isFinite(member.order) ? member.order : Number.MAX_SAFE_INTEGER; }
-    fetch(directory.getAttribute('data-source'), { cache: 'no-store' })
+    fetch(directory.getAttribute('data-source'))
         .then(function (response) {
             if (!response.ok) throw new Error('Team directory unavailable');
             return response.json();

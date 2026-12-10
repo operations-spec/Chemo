@@ -1,0 +1,13 @@
+.agents/
+.git/
+.gitignore
+.wrangler/
+node_modules/
+scripts/
+site/content/
+site/partials/
+site/data.json
+site/image-variants.json
+README.md
+company-testimonials/README.md
+wrangler.jsonc
