@@ -7,6 +7,7 @@ scripts/
 site/content/
 site/partials/
 site/data.json
+site/data/tds.json
 site/image-variants.json
 README.md
 company-testimonials/README.md

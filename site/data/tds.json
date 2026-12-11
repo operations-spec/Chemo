@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "1.0",
+  "documents": [
+    {
+      "productId": "image-image-sunrise",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Sunrise E_CO_FL.pdf",
+      "displayName": "IMAGE Sunrise E-CO Technical Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-image-print-master-blue",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Image Print Master BL_FL.pdf",
+      "displayName": "IMAGE Print Master Blue Technical Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-print-master-green",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Image Print Master GR_FL.pdf",
+      "displayName": "IMAGE Print Master Green Technical Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-web-master-green",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Image Web Master GR_FL.pdf",
+      "displayName": "IMAGE Web Master Green Technical Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "creasing-matrix",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Creasing Matrix Product Details.pdf",
+      "displayName": "IMAGE Creasing Matrix Product Details",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-ejection-rubber",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/IMAGE Ejection Rubber TDS.pdf",
+      "displayName": "IMAGE Ejection Rubber Technical Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "anti-set-off-spray-powder",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/spray powder.pdf",
+      "displayName": "IMAGE Anti Set-Off Spray Powder Data Sheet (PX 100, PX 200 and PX 300)",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-px-100",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/spray powder.pdf",
+      "displayName": "IMAGE Anti Set-Off Spray Powder Data Sheet (PX 100, PX 200 and PX 300)",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-px-200",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/spray powder.pdf",
+      "displayName": "IMAGE Anti Set-Off Spray Powder Data Sheet (PX 100, PX 200 and PX 300)",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-px-300",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/spray powder.pdf",
+      "displayName": "IMAGE Anti Set-Off Spray Powder Data Sheet (PX 100, PX 200 and PX 300)",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "plotter-a-series",
+      "brandId": "macstar",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/A Series.pdf",
+      "displayName": "MACstar A Series Product Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "plotter-g-series",
+      "brandId": "macstar",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/G Series.pdf",
+      "displayName": "MACstar G Series Product Data Sheet",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "cutting-rules",
+      "brandId": "sigma",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Sigma Rules.pdf",
+      "displayName": "Sigma Cutting and Creasing Rules",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "creasing-rules",
+      "brandId": "sigma",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Sigma Rules.pdf",
+      "displayName": "Sigma Cutting and Creasing Rules",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "m3z-underpacking",
+      "brandId": "marks-3zet",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Calibrated Sheets M3Z.pdf",
+      "displayName": "M3Z Calibrated Underpacking Paper",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "strip-plate",
+      "brandId": "mtech",
+      "tdsAvailable": true,
+      "url": "https://www.moneda-tech.com/know-our-products-coating-plates",
+      "displayName": "Strip Coat Poly Plate",
+      "fileType": "text/html"
+    },
+    {
+      "productId": "conti-mbb-kba-genius",
+      "brandId": "continental",
+      "tdsAvailable": true,
+      "url": "https://delivery-p121861-e1559002.adobeaemcloud.com/adobe/assets/urn:aaid:aem:ab3bbf16-8c51-4564-86db-93a74acf695d/original/as/CA_PI_Steel_UV_Black_SP_2025-06.pdf",
+      "displayName": "Continental Steel UV Black SP",
+      "fileType": "application/pdf"
+    }
+  ]
+}

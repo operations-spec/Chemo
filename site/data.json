@@ -8,6 +8,7 @@
       "slug": "blankets",
       "name": "Printing Blankets",
       "label": "Printing Blankets",
+      "homepage_hero_category_title": true,
       "image": "Rubber blanket.png",
       "description": "High-performance offset rubber blankets for commercial, security and web printing applications.",
       "catalogue": "printing-blankets",
@@ -25,10 +26,9 @@
     },
     {
       "slug": "blanket-bars",
-      "name": "Blanket Bars",
-      "label": "Blanket Bars",
+      "name": "Aluminium, Steel & Special Blanket Bars",
       "image": "Bar.png",
-      "description": "Blanket bars for your offset printing blanket requirements.",
+      "description": "Aluminium, steel and special blanket bars for offset printing applications.",
       "catalogue": null,
       "manufacturer": "b4p",
       "catalogue_anchor": "blanket-bars"
@@ -156,12 +156,12 @@
       "browser_name": "M-Tech",
       "browser_description": "Blankets & Pressroom Chemistry",
       "browser_groups": {
-        "printing-blankets": "Printing Blankets",
-        "press-room-chemistry": "Pressroom Chemicals"
+        "printing-blankets": ["blankets", "strip-plate"],
+        "press-room-chemistry": ["chemicals"]
       },
       "browser_group_order": [
-        "Printing Blankets",
-        "Pressroom Chemicals"
+        ["blankets", "strip-plate"],
+        ["chemicals"]
       ]
     },
     {
@@ -175,7 +175,7 @@
       "browser_name": "Continental",
       "browser_description": "Offset Printing Blanket Solutions",
       "browser_groups": {
-        "printing-blankets": "Printing Blankets"
+        "printing-blankets": ["blankets"]
       }
     },
     {
@@ -189,7 +189,7 @@
       "browser_name": "Sava",
       "browser_description": "Specialist Printing Blanket Solutions",
       "browser_groups": {
-        "printing-blankets": "Printing Blankets"
+        "printing-blankets": ["blankets"]
       }
     },
     {
@@ -201,9 +201,9 @@
       "class": "partner",
       "label": "Strip Plate (opens in a new tab)",
       "browser_name": "Strip Plate",
-      "browser_description": "Coating Plates & Blankets",
+      "browser_description": ["strip-plate", "blankets"],
       "browser_groups": {
-        "printing-blankets": "Coating Plates & Blankets"
+        "printing-blankets": ["strip-plate", "blankets"]
       }
     },
     {
@@ -215,9 +215,9 @@
       "class": "partner",
       "label": "MPack",
       "browser_name": "MPack",
-      "browser_description": "Underpacking Solutions",
+      "browser_description": ["underpacking"],
       "browser_groups": {
-        "security-papers-substrates": "Underpacking Solutions"
+        "security-papers-substrates": ["underpacking"]
       }
     },
     {
@@ -231,7 +231,7 @@
       "browser_name": "Pavan",
       "browser_description": "Superpack Underpacking Material",
       "browser_groups": {
-        "security-papers-substrates": "Underpacking Solutions"
+        "security-papers-substrates": ["underpacking"]
       }
     },
     {
@@ -243,9 +243,9 @@
       "class": "partner",
       "label": "Marks.3zet",
       "browser_name": "marks.3zet",
-      "browser_description": "Underpacking Solutions",
+      "browser_description": ["underpacking"],
       "browser_groups": {
-        "security-papers-substrates": "Underpacking Solutions"
+        "security-papers-substrates": ["underpacking"]
       }
     },
     {
@@ -257,9 +257,9 @@
       "class": "partner",
       "label": "Eggen - OEM Approved (opens in a new tab)",
       "browser_name": "Eggen - OEM Approved",
-      "browser_description": "Pressroom Chemicals",
+      "browser_description": ["chemicals"],
       "browser_groups": {
-        "press-room-chemistry": "Pressroom Chemicals"
+        "press-room-chemistry": ["chemicals"]
       }
     },
     {
@@ -271,9 +271,9 @@
       "class": "partner",
       "label": "Thompson-Boyd",
       "browser_name": "Thompson-Boyd",
-      "browser_description": "Litho Perforation Rules",
+      "browser_description": ["litho-perf"],
       "browser_groups": {
-        "die-making-die-cutting-consumables": "Litho Perforation Rules"
+        "die-making-die-cutting-consumables": ["litho-perf"]
       }
     },
     {
@@ -285,7 +285,7 @@
       "class": "partner partner-inhouse",
       "label": "Sigma in-house brand",
       "browser_name": "SIGMA",
-      "browser_description": "Die-Cutting & Creasing Solutions",
+      "browser_description": ["die-punching-rule"],
       "browser_groups": {}
     },
     {
@@ -323,9 +323,9 @@
       "class": "partner",
       "label": "Ohden (opens in a new tab)",
       "browser_name": "Ohden",
-      "browser_description": "Anti-Marking Film",
+      "browser_description": ["anti-marking-film"],
       "browser_groups": {
-        "security-papers-substrates": "Anti-Marking Film"
+        "security-papers-substrates": ["anti-marking-film"]
       }
     },
     {
@@ -351,9 +351,9 @@
       "class": "partner",
       "label": "Macstar brand",
       "browser_name": "MACSTAR",
-      "browser_description": "Plotter Solutions",
+      "browser_description": ["flatbed-plotter"],
       "browser_groups": {
-        "die-making-die-cutting-consumables": "Plotter Solutions"
+        "die-making-die-cutting-consumables": ["flatbed-plotter"]
       }
     },
     {
@@ -365,9 +365,9 @@
       "class": "partner",
       "label": "POLICROM (opens in a new tab)",
       "browser_name": "POLICROM",
-      "browser_description": "Underpacking Solutions",
+      "browser_description": ["polyester-sheets"],
       "browser_groups": {
-        "security-papers-substrates": "Underpacking Solutions"
+        "security-papers-substrates": ["polyester-sheets"]
       }
     }
   ],
@@ -411,28 +411,34 @@
       "items": [
         {
           "name": "Washing Solutions",
+          "description": "Cleaning solutions for routine offset pressroom washups.",
           "id": "washing-solutions"
         },
         {
           "name": "Fountain Solutions",
+          "description": "Solutions used in the dampening system of an offset press.",
           "id": "fountain-solutions"
         },
         {
           "name": "Blanket & Roller Washes",
+          "description": "Wash products for cleaning printing blankets and rollers.",
           "id": "blanket-roller-washes",
           "group": "roller-maintenance-products"
         },
         {
           "name": "Plate Care Products",
+          "description": "Products for cleaning and caring for offset printing plates.",
           "id": "plate-care-products"
         },
         {
           "name": "Plate Cleaners & Conditioners",
           "show_in_portfolio": false,
+          "description": "Cleaning and conditioning products for offset printing plates.",
           "id": "plate-cleaners-conditioners"
         },
         {
           "name": "Maintenance Solutions",
+          "description": "Products for routine printing press maintenance.",
           "id": "maintenance-solutions",
           "group": "roller-maintenance-products"
         },
@@ -464,7 +470,32 @@
           "id": "anti-set-off-spray-powder"
         },
         {
+          "id": "image-px-100",
+          "name": "PX 100",
+          "manufacturer": { "brand": "image" },
+          "image": "Image/Anti Setoff.png",
+          "homepage_hero": false,
+          "description": "Anti set-off spray powder for offset printing."
+        },
+        {
+          "id": "image-px-200",
+          "name": "PX 200",
+          "manufacturer": { "brand": "image" },
+          "image": "Image/Anti Setoff.png",
+          "homepage_hero": false,
+          "description": "Anti set-off spray powder for offset printing."
+        },
+        {
+          "id": "image-px-300",
+          "name": "PX 300",
+          "manufacturer": { "brand": "image" },
+          "image": "Image/Anti Setoff.png",
+          "homepage_hero": false,
+          "description": "Anti set-off spray powder for offset printing."
+        },
+        {
           "name": "UV & Conventional Coatings",
+          "description": "Coating products for UV and conventional print finishing applications.",
           "id": "uv-conventional-coatings"
         },
         {
@@ -482,6 +513,7 @@
             "brand": "b4p"
           },
           "image": "B4p/Ink Duct Foil.png",
+          "description": "Foil used to line the ink duct on a printing press.",
           "id": "ink-duct-foil"
         },
         {
@@ -491,6 +523,7 @@
           },
           "image": "B4p/Protective Foil.png",
           "homepage_hero": false,
+          "description": "Protective foil for pressroom applications.",
           "id": "protective-foil"
         },
         {
@@ -499,9 +532,11 @@
             "brand": "b4p"
           },
           "image": "B4p/Tessamol.png",
+          "description": "Tape for pressroom use.",
           "id": "tesamol-tape"
         },
         {
+          "description": "M-Tech wash solution for pressroom cleaning.",
           "id": "mtech-wash-nw",
           "name": "Wash NW",
           "manufacturer": {
@@ -510,6 +545,7 @@
           "anchor": "mtech-wash-nw"
         },
         {
+          "description": "M-Tech fountain solution for offset press dampening.",
           "id": "mtech-fount-nw",
           "name": "Fount NW",
           "manufacturer": {
@@ -518,6 +554,7 @@
           "anchor": "mtech-fount-nw"
         },
         {
+          "description": "Anti set-off spray powder for offset printing.",
           "id": "ormag-spray-powder",
           "name": "Spray Powder",
           "manufacturer": {
@@ -528,6 +565,7 @@
       ],
       "groups": [
         {
+          "description": "Pressroom products for cleaning and conditioning printing rollers.",
           "id": "roller-maintenance-products",
           "name": "Roller Maintenance Products",
           "image": "Roller maintainance products.png"
@@ -581,7 +619,6 @@
           "id": "conti-mbb-kba-genius"
         },
         {
-          "name": "Blanket Bar",
           "product_slug": "blanket-bars",
           "manufacturer": {
             "brand": "b4p"
@@ -675,6 +712,7 @@
           "id": "blankets"
         },
         {
+          "description": "M-Tech printing blanket for offset printing.",
           "id": "mtech-active-sf",
           "name": "MTech Active SF",
           "manufacturer": {
@@ -683,6 +721,7 @@
           "anchor": "mtech-active-sf"
         },
         {
+          "description": "M-Tech printing blanket in the Magnum range.",
           "id": "mtech-magnum-sf",
           "name": "Magnum SF",
           "manufacturer": {
@@ -691,6 +730,7 @@
           "anchor": "mtech-magnum-sf"
         },
         {
+          "description": "M-Tech printing blanket in the Active range.",
           "id": "mtech-active-prime",
           "name": "Active Prime",
           "manufacturer": {
@@ -700,6 +740,7 @@
           "verified_source": "https://www.moneda-tech.com/sheetfed-blankets"
         },
         {
+          "description": "Offset printing blanket from the Sava Privilege range.",
           "id": "sava-privilege",
           "name": "Sava Privilege",
           "manufacturer": {
@@ -708,6 +749,7 @@
           "anchor": "sava-privilege"
         },
         {
+          "description": "Black printing blanket in the Sava Privilege UV range.",
           "id": "sava-privilege-uv-black",
           "name": "Sava Privilege UV Black",
           "manufacturer": {
@@ -716,6 +758,7 @@
           "anchor": "sava-privilege-uv-black"
         },
         {
+          "description": "Offset printing blanket from the Sava Privilege range.",
           "id": "sava-privilege-topaz",
           "name": "Sava Privilege Topaz",
           "manufacturer": {
@@ -733,6 +776,7 @@
           "anchor": "strip-plate"
         },
         {
+          "description": "Plate used to apply coating to selected areas of a printed sheet.",
           "id": "spot-coating-plate",
           "name": "Spot Coating Plate",
           "manufacturer": {
@@ -741,6 +785,7 @@
           "anchor": "spot-coating-plate"
         },
         {
+          "description": "Blanket used to transfer coating during printing or finishing.",
           "id": "coating-blanket",
           "name": "Coating Blanket",
           "manufacturer": {
@@ -791,32 +836,38 @@
           "name": "Calibrated Underpacking Paper",
           "product_slug": "underpacking",
           "anchor": "underpacking",
+          "description": "Calibrated paper used as underpacking beneath an offset printing blanket.",
           "id": "calibrated-underpacking-paper"
         },
         {
           "name": "Calibrated Underpacking Film",
           "product_slug": "underpacking",
+          "description": "Calibrated film used as underpacking beneath an offset printing blanket.",
           "id": "calibrated-underpacking-film"
         },
         {
           "name": "Polyester Sheets (Adhesive / Non-Adhesive)",
           "image": "Popk.png",
+          "description": "Polyester underpacking sheets offered in adhesive and non-adhesive versions.",
           "id": "polyester-sheets"
         },
         {
           "name": "Pre-Spahn Sheets",
           "product_slug": "underpacking",
+          "description": "Sheet material listed in the underpacking and substrates range.",
           "id": "pre-spahn-sheets"
         },
         {
           "name": "ICP Paper",
           "product_slug": "underpacking",
+          "description": "Paper listed in the underpacking and substrates range.",
           "id": "icp-paper"
         },
         {
           "name": "Anti-Marking Film",
           "product_slug": "underpacking",
           "image": "Image/Anti MArking Foil.png",
+          "description": "Film used on press cylinders to reduce marking on printed sheets.",
           "id": "anti-marking-film",
           "manufacturer": {
             "brand": "ohden"
@@ -829,9 +880,11 @@
             "brand": "image"
           },
           "image": "Image/Underlay.png",
+          "description": "Underlay material placed beneath the printing blanket on an offset press.",
           "id": "underlay-blankets"
         },
         {
+          "description": "M-Pack underpacking material for use beneath an offset printing blanket.",
           "id": "mpack-underpacking",
           "name": "M-Pack Underpacking",
           "manufacturer": {
@@ -846,10 +899,12 @@
             "brand": "marks-3zet"
           },
           "anchor": "m3z-underpacking",
+          "thicknesses_microns": [100, 150, 200, 250, 300, 350, 400, 500],
           "image": "Underpacking.png",
           "description": "Calibrated underpacking paper designed for precision underpacking requirements in offset printing."
         },
         {
+          "description": "Pavan Superpack material for blanket underpacking.",
           "id": "pavan-superpack-underpacking",
           "name": "Superpack Underpacking Material",
           "manufacturer": {
@@ -858,6 +913,7 @@
           "anchor": "pavan-superpack-underpacking"
         },
         {
+          "description": "Adhesive polyester underpacking from the Policrom Polipack range.",
           "id": "policrom-polipack-aa",
           "name": "Polipack AA (Adhesive)",
           "manufacturer": {
@@ -866,6 +922,7 @@
           "anchor": "policrom-polipack-aa"
         },
         {
+          "description": "Non-adhesive polyester underpacking from the Policrom Polipack range.",
           "id": "policrom-polipack-wa",
           "name": "Polipack WA (Non-Adhesive)",
           "manufacturer": {
@@ -908,6 +965,7 @@
             "brand": "sigma"
           },
           "image": "Sigma/Cutting rule.png",
+          "description": "Rules used to cut materials in die-making and die-cutting.",
           "id": "cutting-rules"
         },
         {
@@ -916,6 +974,7 @@
             "brand": "sigma"
           },
           "image": "Sigma/creasing rules.png",
+          "description": "Rules used to form fold lines in material during die-cutting.",
           "id": "creasing-rules"
         },
         {
@@ -955,10 +1014,12 @@
         {
           "name": "Die Boards",
           "show_in_portfolio": false,
+          "description": "Boards used as a base for the cutting and creasing rules in a die.",
           "id": "die-boards"
         },
         {
           "name": "Ejection Rubber",
+          "description": "Rubber fitted around die rules to release material after cutting.",
           "id": "image-ejection-rubber",
           "manufacturer": {
             "brand": "image"
@@ -977,6 +1038,7 @@
         {
           "name": "Die-Cutting Accessories",
           "show_in_portfolio": false,
+          "description": "Accessories used in die preparation and die-cutting operations.",
           "id": "die-cutting-accessories"
         },
         {
@@ -986,24 +1048,27 @@
           },
           "image_product": "die-punching-rule",
           "show_in_portfolio": false,
+          "description": "Rules used for cutting and creasing in die-making.",
           "id": "die-cutting-rules"
         },
         {
-          "name": "Plotter A Series",
+          "name": "A Series",
           "manufacturer": {
             "brand": "macstar"
           },
           "show_in_portfolio": false,
           "image": "Macstar/Plotter A.png",
+          "description": "Macstar flatbed plotter from the A Series.",
           "id": "plotter-a-series"
         },
         {
-          "name": "Plotter G Series",
+          "name": "G Series",
           "manufacturer": {
             "brand": "macstar"
           },
           "show_in_portfolio": false,
           "image": "Macstar/Plotter G.png",
+          "description": "Macstar flatbed plotter from the G Series.",
           "id": "plotter-g-series"
         }
       ]
@@ -1022,26 +1087,32 @@
       "families": [
         {
           "id": "blankets-underlay",
-          "name": "Printing Blankets & Underlay",
+          "name": ["blankets", "underlay-blankets"],
           "category": "printing-blankets",
           "products": [
             {
               "name": "Image Sunrise",
+              "display_name": "Sunrise",
+              "description": "Printing blanket for offset presses.",
               "image": "Image/Sunrise.png",
               "id": "image-image-sunrise"
             },
             {
               "name": "Image Print Master Blue",
+              "display_name": "Print Master Blue",
+              "description": "Blue printing blanket for offset presses.",
               "image": "Image/PMBL.png",
               "id": "image-image-print-master-blue"
             },
             {
               "name": "Print Master Green",
+              "description": "Green printing blanket for offset presses.",
               "image": "Image/PMGR.png",
               "id": "image-print-master-green"
             },
             {
               "name": "Web Master Green",
+              "description": "Green printing blanket from the IMAGE range.",
               "image": "Image/WBGR.png",
               "id": "image-web-master-green"
             },
@@ -1069,13 +1140,20 @@
         },
         {
           "id": "spray-powder",
-          "name": "Anti Set-Off Spray Powder",
+          "name": ["anti-set-off-spray-powder"],
           "category": "press-room-chemistry",
           "products": [
             {
-              "category_item": "Anti Set-Off Spray Powder",
-              "display_name": "Anti Set-Off Spray Powder",
-              "id": "anti-set-off-spray-powder"
+              "category_item": "PX 100",
+              "id": "image-px-100"
+            },
+            {
+              "category_item": "PX 200",
+              "id": "image-px-200"
+            },
+            {
+              "category_item": "PX 300",
+              "id": "image-px-300"
             }
           ]
         }
@@ -1086,14 +1164,14 @@
       "hero_lead_product": "die-punching-rule",
       "name": "SIGMA",
       "eyebrow": "OUR BRAND PORTFOLIO",
-      "heading": "Die-Cutting & Creasing Solutions",
+      "heading": ["die-punching-rule"],
       "description": "Explore Sigma die-cutting and creasing rules through Chemo Graphic International.",
       "story_heading": "Rules for Die-Making & Die-Cutting",
       "story": "Browse the Sigma product range below and contact our team for product information and availability.",
       "families": [
         {
           "id": "rules",
-          "name": "Die-Making & Die-Cutting Solutions",
+          "name": ["die-punching-rule"],
           "category": "die-making-die-cutting-consumables",
           "products": [
             {
@@ -1114,23 +1192,23 @@
       "brand": "macstar",
       "name": "MACSTAR",
       "eyebrow": "OUR BRAND PORTFOLIO",
-      "heading": "Plotter Solutions",
-      "description": "Explore the Macstar plotter range through Chemo Graphic International.",
+      "heading": ["flatbed-plotter"],
+      "description": "Explore Macstar flatbed plotters and sample makers through Chemo Graphic International.",
       "story_heading": "Explore the Macstar Range",
-      "story": "Discover Plotter A Series and Plotter G Series. Contact our team for product information and availability.",
+      "story": "Explore A Series and G Series in the Macstar flatbed plotter and sample maker range.",
       "families": [
         {
           "id": "plotters",
-          "name": "Plotter Solutions",
+          "name": ["flatbed-plotter"],
           "category": "die-making-die-cutting-consumables",
           "products": [
             {
-              "category_item": "Plotter A Series",
+              "category_item": "A Series",
               "category": "die-making-die-cutting-consumables",
               "id": "plotter-a-series"
             },
             {
-              "category_item": "Plotter G Series",
+              "category_item": "G Series",
               "category": "die-making-die-cutting-consumables",
               "id": "plotter-g-series"
             }
@@ -1159,9 +1237,8 @@
               "id": "autowash-cloth"
             },
             {
-              "category_item": "Blanket Bar",
+              "product_slug": "blanket-bars",
               "category": "printing-blankets",
-              "display_name": "Blanket Bars",
               "id": "blanket-bars"
             },
             {
@@ -1199,7 +1276,7 @@
       "brand": "marks-3zet",
       "name": "marks.3zet",
       "eyebrow": "OUR MANUFACTURING PARTNERS",
-      "heading": "Calibrated Underpacking Solutions",
+      "heading": ["underpacking"],
       "description": "M3Z is a German manufacturer and a widely recognised name in calibrated underpacking paper, serving printing professionals and the printing industry worldwide.",
       "intro_paragraphs": [
         "M3Z is a German manufacturer and a widely recognised name in calibrated underpacking paper, serving printing professionals and the printing industry worldwide.",
@@ -1212,7 +1289,7 @@
       "families": [
         {
           "id": "calibrated-underpacking-paper",
-          "name": "Calibrated Underpacking Paper",
+          "name": ["underpacking"],
           "category": "security-papers-substrates",
           "products": [
             {
@@ -1227,9 +1304,11 @@
   "category_landings": {
     "blankets": {
       "slug": "printing-blankets",
-      "title": "Printing Blankets",
+      "title": "Offset Printing Blankets",
       "description": "Explore our range of offset printing blankets from established international and specialist manufacturers.",
       "category": "printing-blankets",
+      "exclude_product_ids": ["strip-plate", "spot-coating-plate"],
+      "featured_photo_ids": ["strip-plate"],
       "brands": [
         "image",
         "mtech",
@@ -1238,9 +1317,16 @@
         "strip-plate"
       ]
     },
+    "strip-plate": {
+      "slug": "coating-plates",
+      "title": "Aqueous / UV Coating Plates",
+      "description": "Explore coating plates for aqueous and UV coating applications.",
+      "detail_product_id": "strip-plate",
+      "product_ids": ["strip-plate", "spot-coating-plate"]
+    },
     "underpacking": {
       "slug": "underpacking",
-      "title": "Underpacking Solutions",
+      "title": "Calibrated Blanket Underpacking Paper",
       "description": "Explore calibrated underpacking solutions for the precision requirements of offset printing.",
       "category": "security-papers-substrates",
       "brands": [
@@ -1256,8 +1342,8 @@
     },
     "chemicals": {
       "slug": "chemicals",
-      "title": "Pressroom Chemicals",
-      "description": "Explore pressroom chemistry solutions and consumables from our manufacturing partners.",
+      "title": "Pressroom Washing Solutions & Fountain Concentrates",
+      "description": "Explore pressroom washing solutions and fountain concentrates from our manufacturing partners.",
       "category": "press-room-chemistry",
       "brands": [
         "mtech",
@@ -1270,7 +1356,7 @@
     },
     "roller-maintenance-products": {
       "slug": "maintenance-products",
-      "title": "Maintenance Products",
+      "title": "Roller Maintenance & Conditioning Products",
       "description": "Explore products and materials that support printing press maintenance and pressroom care.",
       "category": "press-room-chemistry",
       "product_ids": [
@@ -1284,7 +1370,7 @@
     },
     "blanket-bars": {
       "slug": "blanket-bars",
-      "title": "Blanket Bars",
+      "title": "Aluminium, Steel & Special Blanket Bars",
       "description": "Explore blanket bars for offset printing.",
       "product_ids": [
         "blanket-bars"
@@ -1292,8 +1378,8 @@
     },
     "polyester-sheets": {
       "slug": "polyester-sheets",
-      "title": "Polyester Sheets and Films",
-      "description": "Explore polyester sheets, calibrated films and Polipack options.",
+      "title": "Calibrated Adhesive / Non-Adhesive Polyester Underpacking",
+      "description": "Explore calibrated polyester underpacking, including adhesive and non-adhesive Polipack options.",
       "product_ids": [
         "polyester-sheets",
         "calibrated-underpacking-film",
@@ -1311,7 +1397,7 @@
     },
     "anti-marking-film": {
       "slug": "anti-marking-film",
-      "title": "Anti-Marking Film",
+      "title": "Cylinder Anti-Marking Films & Paper",
       "description": "Explore anti-marking film for offset printing.",
       "product_ids": [
         "anti-marking-film"
@@ -1319,7 +1405,7 @@
     },
     "autowash-cloth": {
       "slug": "autowash-cloth",
-      "title": "Autowash Cloth",
+      "title": "Blanket Autowash Cloth",
       "description": "Explore dry and wet autowash cloth for pressroom cleaning.",
       "product_ids": [
         "autowash-cloth"
@@ -1343,7 +1429,7 @@
     },
     "uv-conventional-coatings": {
       "slug": "printing-coatings",
-      "title": "Printing Coatings",
+      "title": "UV & Conventional Printing Coatings",
       "description": "Explore UV and conventional printing coatings.",
       "product_ids": [
         "uv-conventional-coatings"
@@ -1351,10 +1437,13 @@
     },
     "anti-set-off-spray-powder": {
       "slug": "spray-powder",
-      "title": "Spray Powder",
+      "title": "Anti Set-Off Spray Powder",
       "description": "Explore spray powders for offset printing.",
       "product_ids": [
         "anti-set-off-spray-powder",
+        "image-px-100",
+        "image-px-200",
+        "image-px-300",
         "ormag-spray-powder"
       ]
     },
@@ -1384,7 +1473,7 @@
     },
     "flatbed-plotter": {
       "slug": "flatbed-plotter",
-      "title": "Flatbed Plotters",
+      "title": "Flatbed Plotters / Sample Makers",
       "description": "Explore flatbed plotters and the existing MACstar series.",
       "product_ids": [
         "flatbed-plotter",
@@ -1410,7 +1499,7 @@
     },
     "die-punching-rule": {
       "slug": "die-cutting-rules",
-      "title": "Die-Cutting Rules",
+      "title": "Die-Punching, Cutting & Creasing Rules",
       "description": "Explore die punching, cutting and creasing rules for print finishing.",
       "product_ids": [
         "die-punching-rule",
@@ -1420,7 +1509,7 @@
     },
     "litho-perf": {
       "slug": "litho-perf",
-      "title": "Litho Perforation Rules",
+      "title": "Inline Cutting, Creasing, Perforating & Litho Rules",
       "description": "Explore litho perforation rules for print finishing.",
       "product_ids": [
         "litho-perf"

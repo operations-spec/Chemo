@@ -5,8 +5,10 @@ from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree
 import json
 import re
+from html import escape
 from build_site import (CONTI_MBB_ID, CONTI_MBB_ROUTE, PRODUCT_DETAIL_ROUTES, STRIP_COAT_ID, STRIP_COAT_ROUTE,
-                        brand_destination, canonical_route, category_products, category_photos)
+                        asset, brand_browser_data, brand_destination, canonical_route, category_products,
+                        category_photos, range_title, resolve_brand_product, tds_documents)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "site/data.json").read_text(encoding="utf-8"))
@@ -120,7 +122,8 @@ def check():
         'blankets': {'image-image-sunrise', 'image-image-print-master-blue', 'image-print-master-green',
                      'image-web-master-green', 'mtech-active-sf', 'mtech-magnum-sf', 'mtech-active-prime',
                      'sava-privilege', 'sava-privilege-uv-black', 'sava-privilege-topaz',
-                     'conti-mbb-kba-genius', 'strip-plate', 'spot-coating-plate', 'coating-blanket'},
+                     'conti-mbb-kba-genius', 'coating-blanket'},
+        'strip-plate': {'strip-plate', 'spot-coating-plate'},
         'underpacking': {'mpack-underpacking', 'm3z-underpacking', 'pavan-superpack-underpacking'},
         'chemicals': {'mtech-wash-nw', 'mtech-fount-nw', 'chemicals'},
         'roller-maintenance-products': {'roller-maintenance-products', 'blanket-roller-washes', 'maintenance-solutions'},
@@ -135,6 +138,12 @@ def check():
         assert 'View products' not in source and 'category-manufacturer-products' not in source
         logos = [a for a in doc.elements('a') if 'category-manufacturer' in a.get('class', '').split()]
         landing = landings[identity]
+        heading = escape(landing['title'])
+        assert f'<h1>{heading}</h1>' in source
+        assert f'<span aria-current="page">{heading}</span>' in source
+        assert f'<title>{heading} | Chemo Graphic International</title>' in source
+        assert any(a.get('property') == 'og:title' and a.get('content') == landing['title'] + ' | Chemo Graphic International'
+                   for a in doc.elements('meta'))
         photos = category_photos(landing)
         settings = [a for _, a in doc.tags if 'data-slides' in a]
         if len(photos) > 1:
@@ -163,7 +172,11 @@ def check():
         assert all(unquote(a['href']) == f'?range={context}#contactForm'
                    for a, context in zip(range_actions, contexts))
         assert source.count('>Enquire</a>') == len(contexts)
-        assert not any('data-enquiry-id' in a for a in doc.elements('a'))
+        detail_id = landing.get('detail_product_id')
+        assert [a['data-enquiry-id'] for a in doc.elements('a') if 'data-enquiry-id' in a] == (
+            [detail_id] if detail_id else [])
+        if detail_id:
+            assert 'class="product-detail-grid"' in source
         products = {product for group in groups.values() for product in group}
         assert products and expected_products.get(identity, set()) <= products
         assert not seen_products.intersection(products), f'Duplicate catalogue assignment: {route}'
@@ -186,7 +199,7 @@ def check():
     assert unquote(detail_mbb['src']) == '/assets/img/' + mbb['image']
     assert '/assets/img/product-placeholder.svg' not in detail
     assert 'class="product-detail-grid"' in detail and 'class="detail-description"' in detail and 'Enquire About This Product' in detail
-    assert 'href="/products/printing-blankets/">Printing Blankets</a>' in detail
+    assert 'href="/products/printing-blankets/">Offset Printing Blankets</a>' in detail
     assert f'Manufacturer: <a class="text-link" href="{continental_url}" target="_blank" rel="noopener noreferrer">Continental</a>' in detail
     assert 'class="product-detail-brand"' not in detail
     card = re.search(r'<a class="category-manufacturer" href="([^"]+)"([^>]+)>.*?</a>', detail, re.S)
@@ -204,7 +217,8 @@ def check():
         'M-Tech and Strip Coat Poly Plate', 'Strip Plate and Strip Coat Poly Plate']
     assert lookup[STRIP_COAT_ID] == 'Strip Coat Poly Plate'
     assert any(a.get('data-enquiry-id') == STRIP_COAT_ID for a in strip.elements('a'))
-    assert all(STRIP_COAT_ID in category_products(landings['blankets'])[b] for b in ['mtech', 'strip-plate'])
+    assert all(STRIP_COAT_ID in category_products(landings[STRIP_COAT_ID])[b] for b in ['mtech', 'strip-plate'])
+    assert any(a.get('href') == STRIP_COAT_ROUTE for a in docs[resolve(routes[STRIP_COAT_ID])].elements('a'))
     boxes = [a for tag, a in overview_doc.tags if tag == 'article' and a.get('class') == 'brand-box']
     assert len(boxes) == len(DATA['brands'])
     assert 'data-brand-collapse' not in overview and 'class="brand-collapse"' not in overview
@@ -226,7 +240,12 @@ def check():
     assert 'category-catalogue' not in overview and 'Browse the full catalogue by category' not in overview
     names = [item['name'] for category in DATA['categories'] for item in category['items']]
     assert len(names) == len(set(names)), 'Duplicate portfolio product names'
-    required = ['Blanket Bar', 'Calibrated Printing', 'Backing Printing', 'UV Printing', 'Crease Printing', 'Cold Foil Printing', 'House Set Printing', 'Business Forms', 'Die Punching Rule', 'Flatbed Plotter', 'Litho Perforation Rules', 'Cutting Sticks', 'Viskovita Sponge', 'Calibrated Underpacking Paper', 'Calibrated Underpacking Film', 'Pre-Spahn Sheets', 'ICP Paper', 'Anti-Marking Film', 'Underlay Blankets']
+    bars_name = 'Aluminium, Steel & Special Blanket Bars'
+    bars = next(p for p in DATA['products'] if p['slug'] == 'blanket-bars')
+    assert bars['name'] == lookup['blanket-bars'] == bars_name
+    assert bars['manufacturer'] == 'b4p' and bars['image'] == 'Bar.png'
+    assert bars['description'] == 'Aluminium, steel and special blanket bars for offset printing applications.'
+    required = [bars_name, 'Calibrated Printing', 'Backing Printing', 'UV Printing', 'Crease Printing', 'Cold Foil Printing', 'House Set Printing', 'Business Forms', 'Die Punching Rule', 'Flatbed Plotter', 'Litho Perforation Rules', 'Cutting Sticks', 'Viskovita Sponge', 'Calibrated Underpacking Paper', 'Calibrated Underpacking Film', 'Pre-Spahn Sheets', 'ICP Paper', 'Anti-Marking Film', 'Underlay Blankets']
     assert set(required) <= set(names), 'Requested portfolio products missing'
     assert 'Security & Banknote Inks' not in overview and 'Vision & Inspection Systems' not in overview
     assert not (ROOT / 'contact/index.html').exists() and not (ROOT / 'partners/index.html').exists()
@@ -289,15 +308,21 @@ def check():
     image_page = (ROOT / 'brands/image/index.html').read_text(encoding='utf-8')
     assert not (ROOT / 'image-brand.html').exists() and not (ROOT / 'image-brand').exists()
     assert image_page.count('class="image-family"') == 3
-    assert image_page.count('class="image-product-card"') == 8
-    assert image_page.count('class="image-product-brand"') == 8
+    assert image_page.count('class="image-product-card"') == 10
+    assert image_page.count('class="image-product-brand"') == 10
     assert 'View in main catalogue' not in image_page
     assert 'Creasing Matrix &amp; Accessories</h2>' in image_page
     assert '<h3>Creasing Matrix</h3>' in image_page and '<h3>Ejection Rubber</h3>' in image_page
     assert 'Roller Maintenance Products' in home and 'id="roller-maintenance-products"' in overview
-    for name in ['Image Sunrise', 'Image Print Master Blue', 'Print Master Green', 'Web Master Green',
-                 'Underlay Blankets', 'Creasing Matrix', 'Anti Set-Off Spray Powder']:
-        assert name in image_page
+    assert re.findall(r'<h3>(.*?)</h3>', image_page) == [
+        'Sunrise', 'Print Master Blue', 'Print Master Green', 'Web Master Green', 'Underlay Blankets',
+        'Creasing Matrix', 'Ejection Rubber', 'PX 100', 'PX 200', 'PX 300']
+    assert lookup['image-image-sunrise'] == 'Image Sunrise'
+    assert lookup['image-image-print-master-blue'] == 'Image Print Master Blue'
+    for grade in ('100', '200', '300'):
+        identity = 'image-px-' + grade
+        assert lookup[identity] == 'PX ' + grade
+        assert image_page.count(f'data-enquiry-id="{identity}"') == 1
     for name in ['Cutting Rules', 'Creasing Rules', 'Flatbed Plotter']:
         assert name not in re.sub(r'<script id="productEnquiryData".*?</script>', '', image_page, flags=re.S)
     die_category = next(c for c in DATA['categories'] if c['id'] == 'die-making-die-cutting-consumables')
@@ -309,8 +334,8 @@ def check():
     assert items['Die-Cutting Rules']['manufacturer']['brand'] == 'sigma'
     expected_brand_products = {
         'sigma': ['Creasing Rules', 'Cutting Rules'],
-        'macstar': ['Plotter A Series', 'Plotter G Series'],
-        'b4p': ['Autowash Cloth (Dry/Wet)', 'Blanket Bars', 'Cutting Sticks', 'Ink Duct Foil', 'Protective Foil', 'Tesamol Tape']}
+        'macstar': ['A Series', 'G Series'],
+        'b4p': ['Autowash Cloth (Dry/Wet)', escape(bars_name), 'Cutting Sticks', 'Ink Duct Foil', 'Protective Foil', 'Tesamol Tape']}
     for brand_id, expected in expected_brand_products.items():
         source = (ROOT / f'brands/{brand_id}/index.html').read_text(encoding='utf-8')
         assert not (ROOT / f'{brand_id}-brand.html').exists() and not (ROOT / f'{brand_id}-brand').exists()
@@ -329,13 +354,14 @@ def check():
                 item = next(i for i in category['items'] if i['name'] == record['category_item'])
                 assert item['manufacturer']['brand'] == portfolio['brand']
     expected_photos = {
-        'image': {'Image Sunrise': 'Image/Sunrise.png', 'Image Print Master Blue': 'Image/PMBL.png',
+        'image': {'Sunrise': 'Image/Sunrise.png', 'Print Master Blue': 'Image/PMBL.png',
                   'Print Master Green': 'Image/PMGR.png', 'Web Master Green': 'Image/WBGR.png',
                   'Underlay Blankets': 'Image/Underlay.png', 'Creasing Matrix': 'Image/creasing matrix.jpeg',
-                  'Anti Set-Off Spray Powder': 'Image/Anti Setoff.png', 'Ejection Rubber': 'Image/Ejection Rubber.png'},
+                  'PX 100': 'Image/Anti Setoff.png', 'PX 200': 'Image/Anti Setoff.png',
+                  'PX 300': 'Image/Anti Setoff.png', 'Ejection Rubber': 'Image/Ejection Rubber.png'},
         'sigma': {'Creasing Rules': 'Sigma/creasing rules.png', 'Cutting Rules': 'Sigma/Cutting rule.png'},
-        'macstar': {'Plotter A Series': 'Macstar/Plotter A.png', 'Plotter G Series': 'Macstar/Plotter G.png'},
-        'b4p': {'Tesamol Tape': 'B4p/Tessamol.png', 'Ink Duct Foil': 'B4p/Ink Duct Foil.png',
+        'macstar': {'A Series': 'Macstar/Plotter A.png', 'G Series': 'Macstar/Plotter G.png'},
+        'b4p': {bars_name: 'Bar.png', 'Tesamol Tape': 'B4p/Tessamol.png', 'Ink Duct Foil': 'B4p/Ink Duct Foil.png',
                 'Protective Foil': 'B4p/Protective Foil.png'}}
     for brand_id, mappings in expected_photos.items():
         brand_doc = docs[ROOT / f'brands/{brand_id}/index.html']
@@ -358,9 +384,20 @@ def check():
     assert brands['marks-3zet']['url'] == '/brands/m3z/'
     m3z = (ROOT / 'brands/m3z/index.html').read_text(encoding='utf-8')
     assert 'OUR MANUFACTURING PARTNERS' in m3z and 'M3Z is a German manufacturer' in m3z
-    assert 'Calibrated Underpacking Solutions' in m3z and 'M3Z Product Range' in m3z
+    assert landings['underpacking']['title'] in m3z and 'M3Z Product Range' in m3z
     assert 'data-enquiry-id="m3z-underpacking"' in m3z
     assert lookup['m3z-underpacking'] == 'M3Z Calibrated Underpacking Paper'
+    assert 'Available Thicknesses</h4>' in m3z
+    assert re.findall(r'<li>(\d+) µm</li>', m3z) == ['100', '150', '200', '250', '300', '350', '400', '500']
+    macstar = resolve('/brands/macstar/').read_text(encoding='utf-8')
+    assert 'Flatbed Plotters / Sample Makers</h2>' in macstar and 'Plotter Solutions' not in macstar
+    brand_rows = [product for groups in brand_browser_data().values() for group in groups for product in group['products']]
+    assert all(row['description'].strip() for row in brand_rows)
+    assert len(re.findall(r'<small class="brand-product-description">[^<>]+</small>', overview)) == len(brand_rows)
+    for brand_id, groups in brand_browser_data().items():
+        panel = re.search(fr'id="brand-panel-{re.escape(brand_id)}".*?</article>', overview, re.S)[0]
+        titles = re.findall(r'class="brand-category-toggle"[^>]*><span>([^<]+)</span>', panel)
+        assert titles == [escape(group['name']) for group in groups]
     assert '/assets/img/M3z.png' in m3z and m3z.count('/assets/img/Underpacking.png') >= 2
     assert 'Product photograph to follow' not in m3z
     assert 'marks-3zet.de' not in (ROOT / 'site/data.json').read_text(encoding='utf-8')
@@ -429,8 +466,12 @@ def check():
     anchors = {i['id']: i.get('anchor', i['id']) for c in DATA['categories'] for i in c['items']}
     anchors.update({p['slug']: p['catalogue_anchor'] for p in DATA['products']})
     assert [a['href'] for a in Document(range_markup).elements('a')] == [
-        PRODUCT_DETAIL_ROUTES.get(identity) or routes.get(identity, '/products/?productId=' + identity + '#contactForm')
+        routes.get(identity) or PRODUCT_DETAIL_ROUTES.get(identity) or '/products/?productId=' + identity + '#contactForm'
         for identity in DATA['homepage_product_ids']]
+    card_headings = re.findall(r'<h3>(.*?)</h3>', range_markup)
+    for identity, heading in zip(DATA['homepage_product_ids'], card_headings, strict=True):
+        if identity in landings:
+            assert heading.startswith(escape(landings[identity]['title']) + ' ')
     tile_images = {i['alt']: unquote(i['src']) for i in Document(range_markup).elements('img')}
     assert tile_images['Die Punching Rule'] == '/assets/img/Sigma/Die Rules.png'
     assert tile_images['Strip Coat Poly Plate'] == '/assets/img/Stripping Blanket.png'
@@ -442,13 +483,26 @@ def check():
     local_images.update(s['src'] for s in slides)
     for portfolio in DATA['brand_portfolios']:
         brand_url = manufacturers[portfolio['brand']]
-        brand_doc = docs[ROOT / brand_url.strip('/') / 'index.html']
+        brand_file = ROOT / brand_url.strip('/') / 'index.html'
+        brand_doc = docs[brand_file]
+        source = brand_file.read_text(encoding='utf-8')
+        assert [a.get('content') for a in brand_doc.elements('meta') if a.get('property') == 'og:title'] == [
+            f'{portfolio["name"]} - {range_title(portfolio["heading"])} | Chemo Graphic International']
+        assert re.findall(r'<h2 id="family-[^"]+">([^<]+)</h2>', source) == [
+            escape(range_title(family['name'])) for family in portfolio['families']
+            if family.get('enabled', True) and family.get('published', True)]
+        cards = re.findall(r'<div class="image-product-copy">.*?<h3>.*?</h3><p>([^<>]+)</p>',
+                           source)
+        assert len(cards) == sum(a.get('class') == 'image-product-card' for a in brand_doc.elements('article'))
         if portfolio.get('hero_placeholder'):
             assert not any('data-slides' in a for _, a in brand_doc.tags), 'Placeholder hero should not create a slideshow'
             continue
         settings = next(a for _, a in brand_doc.tags if 'data-slides' in a)
         brand_slides = json.loads(settings['data-slides'])
-        assert len(brand_slides) == sum(len(f['products']) for f in portfolio['families']) + bool(portfolio.get('hero_lead_product'))
+        products = [resolve_brand_product(portfolio, family, record)
+                    for family in portfolio['families'] for record in family['products']]
+        expected_slides = {p['image'] or p['id'] for p in products}
+        assert len(brand_slides) == len(expected_slides) + bool(portfolio.get('hero_lead_product'))
         if portfolio['brand'] == 'sigma':
             assert [unquote(slide['src']) for slide in brand_slides] == [
                 '/assets/img/Sigma/Die Rules.png', '/assets/img/Sigma/creasing rules.png',
@@ -534,6 +588,44 @@ def check():
             if image.get('fetchpriority') == 'high':
                 assert image.get('loading') != 'lazy'
     assert sitemap_urls == canonicals
+    registered = tds_documents()
+    category_details = {resolve(routes[identity]): landing['detail_product_id']
+                        for identity, landing in landings.items() if 'detail_product_id' in landing}
+    for file, doc in docs.items():
+        actions = [a for a in doc.elements('a') if 'tds-action' in a.get('class', '').split() or 'data-tds-product' in a]
+        displayed = set()
+        for action in actions:
+            identity = action['data-tds-product']
+            document = registered[identity]
+            assert action['aria-label'].startswith('View TDS')
+            assert 'btn-gold' in action['class'].split()
+            if 'url' in document:
+                assert action['href'] == document['url']
+            else:
+                assert action['href'] == asset(document['file'])
+                check_image_path(action['href'])
+            assert action['type'] == document['fileType']
+            assert action['target'] == '_blank' and 'download' not in action
+            assert {'noopener', 'noreferrer'} <= set(action['rel'].split())
+            assert not any(key.startswith('data-enquiry') for key in action)
+            brand_url = manufacturers[document['brandId']]
+            assert (file == resolve('/products/')
+                    or (brand_url.startswith('/') and file == resolve(brand_url))
+                    or (identity in PRODUCT_DETAIL_ROUTES and file == resolve(PRODUCT_DETAIL_ROUTES[identity]))
+                    or category_details.get(file) == identity)
+            displayed.add(identity)
+        if file == resolve('/products/'):
+            assert displayed == set(registered)
+        if file in category_details:
+            identity = category_details[file]
+            assert displayed == ({identity} if identity in registered else set())
+        for identity, route in PRODUCT_DETAIL_ROUTES.items():
+            if file == resolve(route):
+                assert displayed == ({identity} if identity in registered else set())
+        if displayed and (file in category_details or file in {resolve(route) for route in PRODUCT_DETAIL_ROUTES.values()}):
+            source = file.read_text(encoding='utf-8')
+            assert source.index('Enquire About This Product') < source.index('class="product-detail-tds"')
+    print(f'PASS: TDS registry and links ({len(registered)} product entries).')
     print(f'PASS: {len(pages)} HTML entrypoints, all local routes/assets, headings, metadata and external-link attributes.')
     print('PASS: shared product range, catalogue and story content, JSON team directory, homepage manufacturer links and shared Formspree contact forms.')
 

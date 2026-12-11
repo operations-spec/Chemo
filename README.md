@@ -128,8 +128,8 @@ belong to Sigma. Product photographs live in their original brand folders:
 | Anti Set-Off Spray Powder | `Image/Anti Setoff.png` |
 | Creasing Rules | `Sigma/creasing rules.png` |
 | Cutting Rules | `Sigma/Cutting rule.png` |
-| Plotter A Series | `Macstar/Plotter A.png` |
-| Plotter G Series | `Macstar/Plotter G.png` |
+| A Series | `Macstar/Plotter A.png` |
+| G Series | `Macstar/Plotter G.png` |
 | Tesamol Tape | `B4p/Tessamol.png` (actual file spelling) |
 
 Ink Duct Foil uses `B4p/Ink Duct Foil.png` and replaces Protective Foil in B4P.
@@ -150,6 +150,17 @@ git diff --check
 The local source check validates generated routes, local assets, product coverage,
 shared navigation, headings and the preserved catalogue content, including the
 shared Formspree endpoint and field names.
+
+### Technical data sheets
+
+Store approved product PDFs under `assets/Tds/` and register them in
+`site/data/tds.json` with `productId`, `brandId`, `tdsAvailable`, `file`,
+`displayName`, and `fileType` (`application/pdf`). Use the existing product ID
+and the root-relative path to the actual PDF. For an approved external TDS
+destination, use an HTTPS `url` instead of `file` and set `fileType` to
+`application/pdf` or `text/html`. Partner sheets must match the approved
+product and brand pairs in the build script. Rebuild and validate the site after
+updating the registry.
 
 ### Contact form processing and email delivery
 
@@ -206,8 +217,8 @@ HTML files have been removed. Use canonical routes with a local static server.
 
 Sigma displays only Creasing Rules and Cutting Rules, each with its own photo.
 The legacy Die-Cutting Rules record is retained outside the visible portfolio.
-Macstar displays the separately photographed Plotter A and Plotter G Series.
-B4P has Autowash Cloth (Dry/Wet), Blanket Bars, Cutting Sticks, Tesamol Tape and
+Macstar displays the separately photographed A Series and G Series.
+B4P has Autowash Cloth (Dry/Wet), Aluminium, Steel & Special Blanket Bars, Cutting Sticks, Tesamol Tape and
 Ink Duct Foil. Protective Foil has been replaced, with no duplicate category record. Autowash Cloth
 (Dry/Wet) is a single product, with no separate Wash Cloth entry.
 

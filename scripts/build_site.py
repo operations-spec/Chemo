@@ -6,7 +6,7 @@ from pathlib import Path
 from functools import lru_cache
 from hashlib import sha256
 from html import escape, unescape
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlsplit
 import json
 import re
 
@@ -24,6 +24,16 @@ CONTI_MBB_ROUTE = f'/products/{CONTI_MBB_ID}/'
 STRIP_COAT_ID = 'strip-plate'
 STRIP_COAT_ROUTE = '/products/strip-coat-poly-plate/'
 PRODUCT_DETAIL_ROUTES = {CONTI_MBB_ID: CONTI_MBB_ROUTE, STRIP_COAT_ID: STRIP_COAT_ROUTE}
+TDS_BRANDS = {'image', 'b4p'}
+TDS_PARTNER_PRODUCTS = {
+    'plotter-a-series': 'macstar',
+    'plotter-g-series': 'macstar',
+    'cutting-rules': 'sigma',
+    'creasing-rules': 'sigma',
+    'm3z-underpacking': 'marks-3zet',
+    STRIP_COAT_ID: 'mtech',
+    CONTI_MBB_ID: 'continental',
+}
 for category in CATEGORIES:
     for item in category['items']:
         if 'name' not in item:
@@ -97,6 +107,11 @@ def category_url(landing):
     return f'/products/{landing["slug"]}/'
 
 
+def range_title(value):
+    """Resolve catalogue category references and retain labels for mixed brand ranges."""
+    return ' & '.join(CATEGORY_LANDINGS[key]['title'] for key in value) if isinstance(value, list) else value
+
+
 def product_link_attributes(identity):
     if identity in PRODUCT_DETAIL_ROUTES:
         return f'href="{PRODUCT_DETAIL_ROUTES[identity]}"'
@@ -115,6 +130,65 @@ def product_enquiry_data():
 
 def product_enquiry_json():
     return json.dumps(product_enquiry_data(), ensure_ascii=True).replace('<', chr(92) + 'u003c')
+
+
+@lru_cache(maxsize=1)
+def tds_documents():
+    registry = json.loads((SOURCE / 'data/tds.json').read_text(encoding='utf-8'))
+    if registry.get('schemaVersion') != '1.0' or not isinstance(registry.get('documents'), list):
+        raise ValueError('Invalid TDS registry schema')
+    if not registry['documents']:
+        return {}
+    catalogue = product_enquiry_data()
+    owners = {}
+    for brand, groups in brand_browser_data().items():
+        for group in groups:
+            for product in group['products']:
+                owners.setdefault(product['id'], set()).add(brand)
+    documents = {}
+    seen = set()
+    for row in registry['documents']:
+        identity, brand_id = row['productId'], row['brandId']
+        if identity in seen:
+            raise ValueError(f'Duplicate TDS product: {identity}')
+        seen.add(identity)
+        product_owners = owners.get(identity, set())
+        eligible = product_owners <= TDS_BRANDS or TDS_PARTNER_PRODUCTS.get(identity) == brand_id
+        if (identity not in catalogue or brand_id not in BRANDS or brand_id not in product_owners
+                or not eligible):
+            raise ValueError(f'TDS requires an eligible product and brand: {identity}, {brand_id}')
+        if not isinstance(row.get('tdsAvailable'), bool) or not row.get('displayName', '').strip():
+            raise ValueError(f'TDS requires a display name and boolean availability: {identity}')
+        if 'url' in row:
+            url = urlsplit(row['url'])
+            if ('file' in row or url.scheme != 'https' or not url.hostname or url.username is not None
+                    or row.get('fileType') not in {'text/html', 'application/pdf'}):
+                raise ValueError(f'TDS requires an HTTPS URL and supported MIME type: {identity}')
+        else:
+            path = row.get('file', '')
+            if (not re.fullmatch(r'/assets/[^?#%\\]+\.pdf', path, flags=re.IGNORECASE)
+                    or set(path.split('/')[1:]) & {'', '.', '..'} or row.get('fileType') != 'application/pdf'):
+                raise ValueError(f'TDS requires a local PDF asset and PDF MIME type: {identity}')
+            source = ROOT / path.lstrip('/')
+            if not source.resolve().is_relative_to((ROOT / 'assets').resolve()) or not source.is_file():
+                raise ValueError(f'Missing or invalid TDS file: {path}')
+            with source.open('rb') as pdf:
+                if pdf.read(5) != b'%PDF-':
+                    raise ValueError(f'Invalid PDF signature: {path}')
+        if row['tdsAvailable']:
+            documents[identity] = row
+    return documents
+
+
+def tds_action(identity, brand_id=None):
+    document = tds_documents().get(identity)
+    if not document or (brand_id is not None and document['brandId'] != brand_id):
+        return ''
+    label = escape(document['displayName'], quote=True)
+    href = escape(document['url'], quote=True) if 'url' in document else asset(document['file'])
+    return (f'<a class="btn btn-gold tds-action" href="{href}" target="_blank" '
+            f'rel="noopener noreferrer" type="{document["fileType"]}" data-tds-product="{escape(identity, quote=True)}" '
+            f'aria-label="View TDS — {label}">VIEW TDS</a>')
 
 
 def navigation(active):
@@ -262,9 +336,9 @@ def cards(products=PRODUCTS, compact=False):
         ident = f' id="{aliases[p["slug"]]}"' if not compact and p["slug"] in aliases else ''
         image = asset('/assets/img/' + (p.get('image') or 'product-placeholder.svg'))
         description = '' if compact else f'<p>{escape(p["description"])}</p><span class="catalog-link">View Product {arrow()}</span>'
-        name = p['label'] if compact else p['name']
         identity = p.get('id') or p['slug']
         landing = CATEGORY_LANDINGS.get(identity) if compact else None
+        name = landing['title'] if landing else p['label'] if compact else p['name']
         link = f'href="{category_url(landing)}"' if landing else product_link_attributes(identity)
         output.append(f'''<article class="catalog-card"{ident}><a {link}>
             <div class="catalog-image"><img src="{image}" alt="{escape(p['name'])}" width="640" height="440" loading="lazy" /></div>
@@ -355,26 +429,34 @@ def strip_coat_page():
     cards = [category_brand_card(BRANDS[identity], urls[identity],
                                  f'{BRANDS[identity]["browser_name"]} and {product["name"]}')
              for identity in product['associated_brands']]
-    product_detail(product, STRIP_COAT_ID, CATEGORY_LANDINGS['blankets'],
+    product_detail(product, STRIP_COAT_ID, CATEGORY_LANDINGS[STRIP_COAT_ID],
                    'Associated brands: M-Tech and Strip Plate', cards)
 
 
-def product_detail(product, identity, category, association, cards):
-    name = escape(product['name'])
-    photo = asset('/assets/img/' + product['image'])
-    content = f'''<section class="product-detail"><div class="container">
+def product_hero(name, description, image, identity, breadcrumbs, association, onward):
+    photo = asset('/assets/img/' + image)
+    tds = tds_action(identity)
+    tds_row = f'<div class="product-detail-tds">{tds}</div>' if tds else ''
+    return f'''<section class="product-detail"><div class="container">
         <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span>
-            <a href="/products">Products</a><span aria-hidden="true">/</span>
-            <a href="{category_url(category)}">{escape(category['title'])}</a><span aria-hidden="true">/</span><span aria-current="page">{name}</span></nav>
+            <a href="/products">Products</a><span aria-hidden="true">/</span>{breadcrumbs}<span aria-current="page">{escape(name)}</span></nav>
         <div class="product-detail-grid">
-            <div class="product-detail-image"><img src="{photo}" alt="{name}" width="900" height="660" fetchpriority="high" /></div>
-            <div><p class="section-eyebrow">Our product range</p><h1>{name}</h1><span class="gold-rule" aria-hidden="true"></span>
-                <p class="detail-description">{escape(product['description'])}</p>
-                <p>{association}</p>
-                <div class="mp-actions"><a class="btn btn-gold" {enquiry_attributes(identity)}>Enquire About This Product {arrow()}</a>
-                    <a class="text-link" href="/products">All Products {arrow()}</a></div>
+            <div class="product-detail-image"><img src="{photo}" alt="{escape(product_enquiry_data()[identity], quote=True)}" width="900" height="660" fetchpriority="high" /></div>
+            <div><p class="section-eyebrow">Our product range</p><h1>{escape(name)}</h1><span class="gold-rule" aria-hidden="true"></span>
+                <p class="detail-description">{escape(description)}</p>
+                {association}
+                <div class="mp-actions"><a class="btn btn-gold" {enquiry_attributes(identity)}>Enquire About This Product {arrow()}</a>{onward}</div>
+                {tds_row}
             </div>
         </div></div></section>'''
+
+
+def product_detail(product, identity, category, association, cards):
+    breadcrumbs = (f'<a href="{category_url(category)}">{escape(category["title"])}</a>'
+                   '<span aria-hidden="true">/</span>')
+    onward = f'<a class="text-link" href="/products">All Products {arrow()}</a>'
+    content = product_hero(product['name'], product['description'], product['image'], identity,
+                           breadcrumbs, f'<p>{association}</p>', onward)
     content += f'<section class="category-landing container"><h2>Brands</h2><div class="category-manufacturer-grid product-detail-brands">{"".join(cards)}</div></section>'
     page(PRODUCT_DETAIL_ROUTES[identity], product['name'], product['description'], content, 'products')
 
@@ -408,7 +490,10 @@ def category_products(landing):
                 identities.extend(record['id'] for family in portfolio['families'] for record in family['products']
                                   if record.get('category', family['category']) == category_id)
         identities.extend(landing.get('unassigned_ids', []))
+    excluded = set(landing.get('exclude_product_ids', []))
     for identity in identities:
+        if identity in excluded:
+            continue
         if identity in products:
             for brand in owners.get(identity, [None]):
                 groups.setdefault(brand, {})[identity] = products[identity]
@@ -423,6 +508,7 @@ def category_photos(landing):
     identities = [identity for group in category_products(landing).values() for identity in group]
     for key in landing.get('related', []):
         identities.extend(identity for group in category_products(CATEGORY_LANDINGS[key]).values() for identity in group)
+    identities.extend(landing.get('featured_photo_ids', []))
     roots = {p['slug']: p for p in PRODUCTS}
     items = {item['id']: item for category in CATEGORIES for item in category['items']}
     photos = {}
@@ -437,6 +523,13 @@ def category_photos(landing):
 
 def category_intro(landing):
     photos = category_photos(landing)
+    detail_id = landing.get('detail_product_id')
+    if detail_id:
+        photo = next(photo for photo in photos if detail_id in photo['ids'])
+        onward = (f'<a class="text-link" href="{PRODUCT_DETAIL_ROUTES[detail_id]}">'
+                  f'{escape(product_enquiry_data()[detail_id])} {arrow()}</a>')
+        return product_hero(landing['title'], landing['description'], photo['image'], detail_id, '', '', onward)
+
     visual = ''
     if len(photos) > 1:
         slides = [dict(p, id=p['ids'][0]) for p in photos]
@@ -500,25 +593,28 @@ def category_page(landing):
 def resolve_brand_product(portfolio, family, record):
     category_id = record.get('category', family['category'])
     category = next(c for c in CATEGORIES if c['id'] == category_id)
-    photo, description = '', ''
+    product, item = {}, {}
     if record.get('category_item'):
         item = next(i for i in category['items'] if i['name'] == record['category_item'])
         assert item['manufacturer']['brand'] == portfolio['brand'], 'Brand/category ownership mismatch'
-        description = item.get('description', '')
-        name = record.get('display_name', item['name'])
+        name = item['name']
         image_product = item.get('image_product') or item.get('product_slug')
         if image_product:
             product = next(p for p in PRODUCTS if p['slug'] == image_product)
-            photo, description = product['image'], product['description']
-        if item.get('image'):
-            photo, description = item['image'], item.get('description', '')
     elif record.get('product_slug'):
         product = next(p for p in PRODUCTS if p['slug'] == record['product_slug'])
         assert product.get('manufacturer') == portfolio['brand'], 'Brand/product ownership mismatch'
-        name, photo, description = product['name'], product['image'], product['description']
+        name = product['name']
     else:
         name = record['name']
-    return {'id': record['id'], 'name': name, 'image': record.get('image') or photo, 'description': description}
+    return {
+        'id': record['id'],
+        'name': name,
+        'display_name': record.get('display_name', name),
+        'image': record.get('image') or item.get('image') or product.get('image', ''),
+        'description': record.get('description') or item.get('description') or product.get('description', ''),
+        'thicknesses_microns': item.get('thicknesses_microns', []),
+    }
 
 
 def record_manufacturer(portfolio, family, record):
@@ -558,9 +654,7 @@ def brand_browser_data():
                     continue
                 product = resolve_brand_product(portfolio, family, record)
                 product.update(url='#site-footer', enquiry=True)
-                name = family['name']
-                if portfolio['brand'] == 'image':
-                    name = {'blankets-underlay': 'Blankets & Underlay', 'spray-powder': 'Pressroom Solutions'}.get(family['id'], name)
+                name = range_title(family['name'])
                 add(portfolio['brand'], name, product, BRANDS[portfolio['brand']]['url'] + '#' + family['id'])
     for category in CATEGORIES:
         for item in category['items']:
@@ -571,13 +665,14 @@ def brand_browser_data():
                 continue
             brand_ids = item.get('associated_brands') or [root.get('manufacturer') or item.get('manufacturer', {}).get('brand')]
             product = {'id': item['id'], 'name': root.get('name', item['name']) if item['id'] == root.get('slug') else item['name'],
+                       'description': item.get('description') or root.get('description', ''),
                        'image': item.get('image') or root.get('image'),
                        'url': item.get('url') or ('/products/' + root['slug'] if root else '#site-footer'),
                        'enquiry': not item.get('url') and not root}
             for brand_id in brand_ids:
                 if brand_id in BRANDS:
                     brand = BRANDS[brand_id]
-                    group_name = brand.get('browser_groups', {}).get(category['id'], category['name'])
+                    group_name = range_title(brand.get('browser_groups', {}).get(category['id'], category['name']))
                     add(brand_id, group_name, product, brand['url'])
     for root in PRODUCTS:
         brand_id = root.get('manufacturer')
@@ -585,10 +680,10 @@ def brand_browser_data():
             continue
         brand = BRANDS[brand_id]
         category = next((c for c in CATEGORIES if c['id'] == root.get('catalogue')), {})
-        group_name = brand.get('browser_groups', {}).get(category.get('id'), category.get('name', 'Product Range'))
+        group_name = range_title(brand.get('browser_groups', {}).get(category.get('id'), category.get('name', 'Product Range')))
         add(brand_id, group_name, dict(root, id=root['slug'], url='/products/' + root['slug'], enquiry=False), brand['url'])
     for brand in DATA['brands']:
-        order = brand.get('browser_group_order', [])
+        order = [range_title(group) for group in brand.get('browser_group_order', [])]
         result[brand['id']].sort(key=lambda group: order.index(group['name']) if group['name'] in order else len(order))
     return result
 
@@ -622,18 +717,23 @@ def brand_browser():
         add_alias(product['catalogue_anchor'], product.get('manufacturer') or fallbacks.get(product.get('catalogue'), 'image'), '/products/' + product['slug'])
     def link_attributes(url):
         return ' target="_blank" rel="noopener noreferrer"' if url.startswith('http') else ''
-    def product_row(product):
-        return f'<a class="brand-product" data-product-id="{product["id"]}" {product_link_attributes(product["id"])}><span>{escape(product["name"])}</span>{arrow()}</a>'
+    def product_row(product, brand_id):
+        name = escape(product.get('display_name', product['name']))
+        description = escape(product['description'])
+        enquiry = (f'<a class="brand-product" data-product-id="{product["id"]}" {product_link_attributes(product["id"])}>'
+                   f'<span>{name}<small class="brand-product-description">{description}</small></span>{arrow()}</a>')
+        tds = tds_action(product['id'], brand_id)
+        return f'<div class="brand-product-actions">{enquiry}{tds}</div>' if tds else enquiry
     for brand in DATA['brands']:
         name = brand.get('browser_name', brand['name'])
         categories = []
         for index, group in enumerate(groups_by_brand[brand['id']]):
             products = group['products']
-            preview_count = 3 if brand['id'] == 'image' and group['name'] == 'Blankets & Underlay' else 2
+            preview_count = 3 if brand['id'] == 'image' and group['destination'].endswith('#blankets-underlay') else 2
             extra = len(products) > preview_count
             identity = f'browse-{brand["id"]}-category-{index}'
-            preview = ''.join(product_row(p) for p in products[:preview_count])
-            more = ''.join(product_row(p) for p in products[preview_count:])
+            preview = ''.join(product_row(p, brand['id']) for p in products[:preview_count])
+            more = ''.join(product_row(p, brand['id']) for p in products[preview_count:])
             destination = group['destination']
             categories.append(f'''<section class="brand-category">
                 <h4><button type="button" class="brand-category-toggle" data-category-toggle aria-expanded="{'false' if extra else 'true'}" aria-controls="{identity}"><span>{escape(group['name'])}</span><span class="category-count">{len(products)} {'product' if len(products) == 1 else 'products'} <span aria-hidden="true">⌄</span></span></button></h4>
@@ -646,11 +746,12 @@ def brand_browser():
         name_id = 'brand-name-' + brand['id']
         brand_url = brand_destination(brand)
         toggle_label = escape('Expand ' + name + ' products', quote=True)
+        brand_description = range_title(brand.get('browser_description', 'Printing consumables and accessories'))
         legacy_targets = {'/products/' + p['slug']: enquiry_url(p['slug']) for p in PRODUCTS}
         legacy_targets[CONTI_MBB_ROUTE.rstrip('/')] = CONTI_MBB_ROUTE
         anchors = ''.join(f'<a id="{escape(anchor, quote=True)}" class="brand-catalogue-anchor" href="{escape(legacy_targets.get(url, url), quote=True)}" tabindex="-1" aria-hidden="true"></a>' for anchor, url in aliases[brand['id']].items())
         boxes.append(f'''<article class="brand-box" id="browse-{brand['id']}" data-brand-id="{brand['id']}" aria-labelledby="{name_id}">{anchors}
-            <header class="brand-box-header"><div class="brand-box-logo">{brand_visual(brand, 'brand-banner-image')}</div><div class="brand-box-copy"><span class="brand-box-name" id="{name_id}">{escape(name)}</span><span>{escape(brand.get('browser_description', 'Printing consumables and accessories'))}</span></div>
+            <header class="brand-box-header"><div class="brand-box-logo">{brand_visual(brand, 'brand-banner-image')}</div><div class="brand-box-copy"><span class="brand-box-name" id="{name_id}">{escape(name)}</span><span>{escape(brand_description)}</span></div>
             <div class="brand-header-actions"><a class="btn btn-ghost brand-view-link" href="{escape(brand_url, quote=True)}"{link_attributes(brand_url)}>View Brand {arrow()}</a><button type="button" class="brand-box-chevron" data-brand-toggle aria-expanded="false" aria-controls="{panel_id}" aria-label="{toggle_label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div></header>
             <div id="{panel_id}" class="brand-panel" role="region" aria-labelledby="{name_id}" aria-hidden="true" hidden inert><div class="brand-panel-inner">{contents}</div></div>
             </article>''')
@@ -732,28 +833,35 @@ def homepage_slides():
             slides.update(dict.fromkeys(product_id for group in groups.values()
                                         for product_id in group if product_id not in standalone))
 
-    return [dict(products[identity], image=products[identity].get('homepage_hero_image', products[identity]['image']))
+    return [dict(products[identity], image=products[identity].get('homepage_hero_image', products[identity]['image']),
+                 name=CATEGORY_LANDINGS[identity]['title'] if products[identity].get('homepage_hero_category_title')
+                 else products[identity]['name'])
             for identity in slides if identity in products]
 
 
 def brand_page(portfolio):
     brand = BRANDS[portfolio['brand']]
     content = read('partials/brand-hero.html')
+    heading = range_title(portfolio['heading'])
     active_families = [f for f in portfolio['families'] if f.get('enabled', True) and f.get('published', True)]
     products_with_photos = [resolve_brand_product(portfolio, family, record)
                             for family in active_families for record in family['products'] if record.get('enabled', True) and record.get('published', True) and record_manufacturer(portfolio, family, record) == portfolio['brand']]
     lead_product = portfolio.get('hero_lead_product')
     slides = ([next(p for p in PRODUCTS if p['slug'] == lead_product)] if lead_product else []) + products_with_photos
+    photos = {}
+    for slide in slides:
+        photos.setdefault(slide.get('image') or slide.get('id') or slide['slug'], slide)
+    slides = list(photos.values())
     hero_visual = slideshow(slides, 'image-brand-hero-photo', portfolio['name'] + ' product photographs')
     if portfolio.get('hero_placeholder'):
-        hero_visual = f'<figure class="image-brand-hero-photo"><div class="image-photo-placeholder"><span>{escape(portfolio["name"])}</span><p>{escape(active_families[0]["name"])}</p><small>Product photograph to follow</small></div></figure>'
+        hero_visual = f'<figure class="image-brand-hero-photo"><div class="image-photo-placeholder"><span>{escape(portfolio["name"])}</span><p>{escape(range_title(active_families[0]["name"]))}</p><small>Product photograph to follow</small></div></figure>'
     brand_story = ''
     if portfolio.get('story'):
         brand_story = f'<section class="image-brand-story"><div class="container intro-grid"><h2>{escape(portfolio["story_heading"])}</h2><p>{escape(portfolio["story"])}</p></div></section>'
     values = {
         'brand_id': portfolio['brand'],
         'name': escape(portfolio['name']), 'eyebrow': escape(portfolio['eyebrow']),
-        'logo': asset(portfolio.get('logo', brand['image'])), 'heading': escape(portfolio['heading']).replace('Solutions. Built', 'Solutions.<br />Built'),
+        'logo': asset(portfolio.get('logo', brand['image'])), 'heading': escape(heading).replace('Solutions. Built', 'Solutions.<br />Built'),
         'intro_copy': ''.join('<p>' + escape(paragraph) + '</p>' for paragraph in portfolio.get('intro_paragraphs', [portfolio['description']])),
         'brand_story': brand_story,
         'hero_visual': hero_visual,
@@ -770,18 +878,34 @@ def brand_page(portfolio):
             if record_manufacturer(portfolio, family, record) != portfolio['brand']:
                 continue
             product = resolve_brand_product(portfolio, family, record)
-            name, photo, description = product['name'], product['image'], product['description']
+            name, photo, description = product['display_name'], product['image'], product['description']
             if photo:
                 image_url = asset('/assets/img/' + photo)
                 visual = f'<img src="{image_url}" alt="{escape(name)}" loading="lazy" width="640" height="440" />'
             else:
                 visual = f'<div class="image-photo-placeholder"><span aria-hidden="true">{escape(portfolio["name"])}</span><p>{escape(name)}</p><small>Product photograph to follow</small></div>'
             action = 'View Product' if product['id'] == CONTI_MBB_ID else 'Enquire'
-            products.append(f'''<article class="image-product-card"><a class="image-product-enquiry" {product_link_attributes(product["id"])}><div class="image-product-photo">{visual}</div><div class="image-product-copy"><span class="image-product-brand">{escape(portfolio['name'])}</span><h3>{escape(name)}</h3>{'<p>' + escape(description) + '</p>' if description else ''}<span class="text-link">{action} {arrow()}</span></div></a></article>''')
-        families.append(f'''<section class="image-family" id="{family['id']}" aria-labelledby="family-{family['id']}"><div class="section-heading-row"><h2 id="family-{family['id']}">{escape(family['name'])}</h2></div><div class="image-product-grid">{''.join(products)}</div></section>''')
+            thicknesses = ''.join(f'<li>{value} µm</li>' for value in product['thicknesses_microns'])
+            sizes = (f'<h4 class="product-thickness-title">Available Thicknesses</h4>'
+                     f'<ul class="product-thicknesses">{thicknesses}</ul>') if thicknesses else ''
+            link = product_link_attributes(product['id'])
+            tds = tds_action(product['id'], brand['id'])
+            visual = f'<div class="image-product-photo">{visual}</div>'
+            copy = (f'<span class="image-product-brand">{escape(portfolio["name"])}</span>'
+                    f'<h3>{escape(name)}</h3><p>{escape(description)}</p>{sizes}')
+            if tds:
+                enquiry = (f'<a class="text-link image-product-enquire-link" {link} '
+                           f'aria-label="{action} about {escape(name, quote=True)}">{action} {arrow()}</a>')
+                card = (f'{visual}<div class="image-product-copy">{copy}'
+                        f'<div class="image-product-actions">{enquiry}{tds}</div></div>')
+            else:
+                card = (f'<a class="image-product-enquiry" {link}>{visual}<div class="image-product-copy">'
+                        f'{copy}<span class="text-link">{action} {arrow()}</span></div></a>')
+            products.append(f'<article class="image-product-card">{card}</article>')
+        families.append(f'''<section class="image-family" id="{family['id']}" aria-labelledby="family-{family['id']}"><div class="section-heading-row"><h2 id="family-{family['id']}">{escape(range_title(family['name']))}</h2></div><div class="image-product-grid">{''.join(products)}</div></section>''')
     range_heading = '<h2 class="section-title">' + escape(portfolio['range_heading']) + '</h2>' if portfolio.get('range_heading') else ''
     content += '<div class="container image-portfolio">' + range_heading + ''.join(families) + '</div>'
-    page(brand_destination(brand), portfolio['name'] + ' - ' + portfolio['heading'], portfolio['description'], content, 'products')
+    page(brand_destination(brand), portfolio['name'] + ' - ' + heading, portfolio['description'], content, 'products')
 
 
 def other_pages():
