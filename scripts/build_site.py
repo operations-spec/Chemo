@@ -878,7 +878,9 @@ def brand_page(portfolio):
             if record_manufacturer(portfolio, family, record) != portfolio['brand']:
                 continue
             product = resolve_brand_product(portfolio, family, record)
-            name, photo, description = product['display_name'], product['image'], product['description']
+            name = product['display_name']
+            photo = record.get('card_image', product['image'])
+            description = product['description']
             if photo:
                 image_url = asset('/assets/img/' + photo)
                 visual = f'<img src="{image_url}" alt="{escape(name)}" loading="lazy" width="640" height="440" />'

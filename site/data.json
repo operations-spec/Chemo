@@ -1145,14 +1145,17 @@
           "products": [
             {
               "category_item": "PX 100",
+              "card_image": "Image/PX100.png",
               "id": "image-px-100"
             },
             {
               "category_item": "PX 200",
+              "card_image": "Image/PX200.png",
               "id": "image-px-200"
             },
             {
               "category_item": "PX 300",
+              "card_image": "Image/PX300.png",
               "id": "image-px-300"
             }
           ]

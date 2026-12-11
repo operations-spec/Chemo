@@ -1431,6 +1431,8 @@ html[data-theme="dark"] .home-partners .partner-logo-wrap-light { background: va
 .image-product-card { min-width: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 6px 22px rgba(0,0,0,0.045); }
 .image-product-photo { aspect-ratio: 16 / 11; background: var(--surface-2); overflow: hidden; }
 .image-product-photo > img { width: 100%; height: 100%; object-fit: contain; }
+#spray-powder .image-product-photo { background: linear-gradient(#171717, #121212 62%, #202020); }
+#spray-powder .image-product-photo > img { transform: scale(1.22); transform-origin: center 56%; }
 :is(.category-slideshow, .image-brand-hero-photo, .image-product-photo)
 img:is([src="/assets/img/Conti%20MBB.png"], [src="/assets/img/Stripping%20Blanket.png"], [src="/assets/img/Image/Sunrise.png"], [src="/assets/img/Image/WBGR.png"]) {
     object-fit: cover;
