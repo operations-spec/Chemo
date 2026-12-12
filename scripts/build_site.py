@@ -23,7 +23,7 @@ CONTI_MBB_ID = 'conti-mbb-kba-genius'
 CONTI_MBB_ROUTE = f'/products/{CONTI_MBB_ID}/'
 STRIP_COAT_ID = 'strip-plate'
 STRIP_COAT_ROUTE = '/products/strip-coat-poly-plate/'
-PRODUCT_DETAIL_ROUTES = {CONTI_MBB_ID: CONTI_MBB_ROUTE, STRIP_COAT_ID: STRIP_COAT_ROUTE}
+PRODUCT_DETAIL_ROUTES = {CONTI_MBB_ID: CONTI_MBB_ROUTE}
 TDS_BRANDS = {'image', 'b4p'}
 TDS_PARTNER_PRODUCTS = {
     'plotter-a-series': 'macstar',
@@ -113,6 +113,8 @@ def range_title(value):
 
 
 def product_link_attributes(identity):
+    if identity == STRIP_COAT_ID:
+        return f'href="{category_url(CATEGORY_LANDINGS[STRIP_COAT_ID])}"'
     if identity in PRODUCT_DETAIL_ROUTES:
         return f'href="{PRODUCT_DETAIL_ROUTES[identity]}"'
     return enquiry_attributes(identity)
@@ -408,7 +410,6 @@ def product_pages():
     for landing in CATEGORY_LANDINGS.values():
         category_page(landing)
     conti_mbb_page()
-    strip_coat_page()
 
 
 def conti_mbb_page():
@@ -419,18 +420,6 @@ def conti_mbb_page():
     association = f'Manufacturer: <a class="text-link" href="{manufacturer_url}" target="_blank" rel="noopener noreferrer">{manufacturer_name}</a>'
     card = category_brand_card(manufacturer, manufacturer_url, f'{manufacturer_name} {product["name"]}')
     product_detail(product, CONTI_MBB_ID, CATEGORY_LANDINGS['blankets'], association, [card])
-
-
-def strip_coat_page():
-    category = next(c for c in CATEGORIES if c['id'] == 'printing-blankets')
-    product = next(p for p in category['items'] if p['id'] == STRIP_COAT_ID)
-    urls = {b['brand']: b['url'] for b in category['brands']}
-    urls['mtech'] = '/products/#browse-mtech'
-    cards = [category_brand_card(BRANDS[identity], urls[identity],
-                                 f'{BRANDS[identity]["browser_name"]} and {product["name"]}')
-             for identity in product['associated_brands']]
-    product_detail(product, STRIP_COAT_ID, CATEGORY_LANDINGS[STRIP_COAT_ID],
-                   'Associated brands: M-Tech and Strip Plate', cards)
 
 
 def product_hero(name, description, image, identity, breadcrumbs, association, onward):
@@ -526,8 +515,7 @@ def category_intro(landing):
     detail_id = landing.get('detail_product_id')
     if detail_id:
         photo = next(photo for photo in photos if detail_id in photo['ids'])
-        onward = (f'<a class="text-link" href="{PRODUCT_DETAIL_ROUTES[detail_id]}">'
-                  f'{escape(product_enquiry_data()[detail_id])} {arrow()}</a>')
+        onward = f'<a class="text-link" href="/products">All Products {arrow()}</a>'
         return product_hero(landing['title'], landing['description'], photo['image'], detail_id, '', '', onward)
 
     visual = ''
@@ -924,7 +912,10 @@ if __name__ == '__main__':
     product_pages()
     other_pages()
     redirects = ['/products.html /products/ 301', '/assets/css/pages.css /assets/css/style.css 301']
-    redirects += [f'/products/strip-plate{suffix} {STRIP_COAT_ROUTE} 301' for suffix in ['', '/', '/index.html']]
+    coating_plates_route = category_url(CATEGORY_LANDINGS[STRIP_COAT_ID])
+    redirects += [f'/products/strip-plate{suffix} {coating_plates_route} 301' for suffix in ['', '/', '/index.html']]
+    redirects += [f'/products/strip-coat-poly-plate{suffix} {coating_plates_route} 301'
+                  for suffix in ['', '/', '/index.html']]
     redirects += [f'/brands/continental{suffix} {BRANDS["continental"]["url"]} 301'
                   for suffix in ['', '/', '/index.html']]
     redirects += [f'{path} /about/#team 301' for path in ['/about/team', '/about/team/', '/about/team/index.html']]

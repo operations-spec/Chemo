@@ -117,7 +117,8 @@ def check():
     assert 'class="cat-block portfolio-category"' not in overview, 'Separate category browser returned'
     overview_doc = Document(overview)
     assert 'Browse by Category' not in overview and 'category-navigation' not in overview
-    assert not set(routes.values()).intersection(a.get('href') for a in overview_doc.elements('a'))
+    overview_routes = {a.get('href') for a in overview_doc.elements('a')}
+    assert not (set(routes.values()) - {routes[STRIP_COAT_ID]}).intersection(overview_routes)
     expected_products = {
         'blankets': {'image-image-sunrise', 'image-image-print-master-blue', 'image-print-master-green',
                      'image-web-master-green', 'mtech-active-sf', 'mtech-magnum-sf', 'mtech-active-prime',
@@ -181,7 +182,11 @@ def check():
         assert products and expected_products.get(identity, set()) <= products
         assert not seen_products.intersection(products), f'Duplicate catalogue assignment: {route}'
         seen_products.update(products)
-    assert seen_products == set(lookup) - {'blankets', 'underpacking'}, 'Product missing from category navigation'
+    brand_family_variants = {
+        'image-creasing-matrix-pvc-medium-run', 'image-creasing-matrix-presspan-long-run',
+        'image-creasing-matrix-fiber-extra-long-run'
+    }
+    assert seen_products == set(lookup) - {'blankets', 'underpacking'} - brand_family_variants, 'Product missing from category navigation'
     assert {'conti-mbb-kba-genius'} <= set(category_products(landings['blankets'])['continental'])
     continental_url = next(b['url'] for b in DATA['brands'] if b['id'] == 'continental')
     assert continental_url == 'https://www.continental-industry.com/global/en/products-solutions/elastomer-coating/printing-solutions/offset/conti-air'
@@ -208,17 +213,16 @@ def check():
     assert detail.index('<h2>Brands</h2>') > detail.index('</section>')
     assert f'data-enquiry-range="Continental {mbb["name"]}"' in detail
     assert len([a for a in Document(detail).elements('a') if a.get('data-enquiry-id') == CONTI_MBB_ID]) == 1
-    strip = Document(resolve(STRIP_COAT_ROUTE).read_text(encoding='utf-8'))
-    strip_logos = [a for a in strip.elements('a') if a.get('class') == 'category-manufacturer']
-    assert [a['href'] for a in strip_logos] == [
-        '/products/#browse-mtech', 'https://www.strip-plate.com/en/coating-plates/overview-en/']
-    assert 'target' not in strip_logos[0] and strip_logos[1]['target'] == '_blank'
-    assert [a['data-enquiry-range'] for a in strip.elements('a') if a.get('data-enquiry-range')] == [
-        'M-Tech and Strip Coat Poly Plate', 'Strip Plate and Strip Coat Poly Plate']
+    coating_page = docs[resolve(routes[STRIP_COAT_ID])]
+    strip_logos = [a for a in coating_page.elements('a') if a.get('class') == 'category-manufacturer']
+    coating_brand_urls = {brand['id']: brand_destination(brand) for brand in DATA['brands']}
+    assert [a['href'] for a in strip_logos] == [coating_brand_urls['mtech'], coating_brand_urls['strip-plate']]
+    assert all(a.get('target') == '_blank' for a in strip_logos)
     assert lookup[STRIP_COAT_ID] == 'Strip Coat Poly Plate'
-    assert any(a.get('data-enquiry-id') == STRIP_COAT_ID for a in strip.elements('a'))
+    assert any(a.get('data-enquiry-id') == STRIP_COAT_ID for a in coating_page.elements('a'))
+    assert not (ROOT / 'products/strip-coat-poly-plate/index.html').exists()
+    assert not any(a.get('href') == STRIP_COAT_ROUTE for doc in docs.values() for a in doc.elements('a'))
     assert all(STRIP_COAT_ID in category_products(landings[STRIP_COAT_ID])[b] for b in ['mtech', 'strip-plate'])
-    assert any(a.get('href') == STRIP_COAT_ROUTE for a in docs[resolve(routes[STRIP_COAT_ID])].elements('a'))
     boxes = [a for tag, a in overview_doc.tags if tag == 'article' and a.get('class') == 'brand-box']
     assert len(boxes) == len(DATA['brands'])
     assert 'data-brand-collapse' not in overview and 'class="brand-collapse"' not in overview
@@ -308,15 +312,18 @@ def check():
     image_page = (ROOT / 'brands/image/index.html').read_text(encoding='utf-8')
     assert not (ROOT / 'image-brand.html').exists() and not (ROOT / 'image-brand').exists()
     assert image_page.count('class="image-family"') == 3
-    assert image_page.count('class="image-product-card"') == 10
-    assert image_page.count('class="image-product-brand"') == 10
+    assert image_page.count('class="image-product-card"') == 12
+    assert image_page.count('class="image-product-brand"') == 12
     assert 'View in main catalogue' not in image_page
     assert 'Creasing Matrix &amp; Accessories</h2>' in image_page
-    assert '<h3>Creasing Matrix</h3>' in image_page and '<h3>Ejection Rubber</h3>' in image_page
+    assert all(f'<h3>{name}</h3>' in image_page for name in [
+        'PVC Base Medium Run Creasing Matrix', 'LONG RUN Presspan Base', 'Extra Long Run Fiber Base'])
+    assert '<h3>Ejection Rubber</h3>' in image_page
     assert 'Roller Maintenance Products' in home and 'id="roller-maintenance-products"' in overview
     assert re.findall(r'<h3>(.*?)</h3>', image_page) == [
         'Sunrise', 'Print Master Blue', 'Print Master Green', 'Web Master Green', 'Underlay Blankets',
-        'Creasing Matrix', 'Ejection Rubber', 'PX 100', 'PX 200', 'PX 300']
+        'PVC Base Medium Run Creasing Matrix', 'LONG RUN Presspan Base', 'Extra Long Run Fiber Base',
+        'Ejection Rubber', 'PX 100', 'PX 200', 'PX 300']
     assert lookup['image-image-sunrise'] == 'Image Sunrise'
     assert lookup['image-image-print-master-blue'] == 'Image Print Master Blue'
     for grade in ('100', '200', '300'):
@@ -356,7 +363,10 @@ def check():
     expected_photos = {
         'image': {'Sunrise': 'Image/Sunrise.png', 'Print Master Blue': 'Image/PMBL.png',
                   'Print Master Green': 'Image/PMGR.png', 'Web Master Green': 'Image/WBGR.png',
-                  'Underlay Blankets': 'Image/Underlay.png', 'Creasing Matrix': 'Image/creasing matrix.jpeg',
+                  'Underlay Blankets': 'Image/Underlay.png',
+                  'PVC Base Medium Run Creasing Matrix': 'Image/creasing matrix.jpeg',
+                  'LONG RUN Presspan Base': 'Image/creasing matrix.jpeg',
+                  'Extra Long Run Fiber Base': 'Image/creasing matrix.jpeg',
                   'PX 100': 'Image/PX100.png', 'PX 200': 'Image/PX200.png',
                   'PX 300': 'Image/PX300.png', 'Ejection Rubber': 'Image/Ejection Rubber.png'},
         'sigma': {'Creasing Rules': 'Sigma/creasing rules.png', 'Cutting Rules': 'Sigma/Cutting rule.png'},
@@ -429,7 +439,8 @@ def check():
                            if (i.get('show_in_portfolio', True) or i['id'] in brand_ids)
                            and i.get('image') and i.get('homepage_hero', True))
     expected_photos.update(g['id'] for c in DATA['categories'] for g in c.get('groups', []) if g.get('image'))
-    expected_photos.update(r['id'] for p in DATA['brand_portfolios'] for f in p['families'] for r in f['products'] if r.get('image'))
+    expected_photos.update(r['id'] for p in DATA['brand_portfolios'] for f in p['families'] for r in f['products']
+                           if r.get('image') and r.get('homepage_hero', True))
     assert set(slide_ids) == expected_photos - {'underpacking', 'pavan-superpack-underpacking',
                                                'calibrated-underpacking-paper', 'pre-spahn-sheets', 'icp-paper'}
     assert slide_ids[:7] == ['blankets', 'image-image-sunrise', 'image-image-print-master-blue',
@@ -530,7 +541,10 @@ def check():
     assert not (ROOT / 'assets/css/pages.css').exists() and not (ROOT / 'site/legacy').exists()
     redirects = (ROOT / '_redirects').read_text(encoding='utf-8').splitlines()
     sources = [rule.split()[0] for rule in redirects]
-    assert all(f'/products/strip-plate{suffix} {STRIP_COAT_ROUTE} 301' in redirects for suffix in ['', '/', '/index.html'])
+    coating_route = routes[STRIP_COAT_ID]
+    assert all(f'/products/strip-plate{suffix} {coating_route} 301' in redirects for suffix in ['', '/', '/index.html'])
+    assert all(f'/products/strip-coat-poly-plate{suffix} {coating_route} 301' in redirects
+               for suffix in ['', '/', '/index.html'])
     for suffix in ['', '/', '/index.html']:
         assert f'/brands/continental{suffix} {continental_url} 301' in redirects
     for doc in docs.values():

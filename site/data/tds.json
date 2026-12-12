@@ -42,6 +42,30 @@
       "fileType": "application/pdf"
     },
     {
+      "productId": "image-creasing-matrix-pvc-medium-run",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Creasing Matrix Product Details.pdf",
+      "displayName": "IMAGE Creasing Matrix Product Details",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-creasing-matrix-presspan-long-run",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Creasing Matrix Product Details.pdf",
+      "displayName": "IMAGE Creasing Matrix Product Details",
+      "fileType": "application/pdf"
+    },
+    {
+      "productId": "image-creasing-matrix-fiber-extra-long-run",
+      "brandId": "image",
+      "tdsAvailable": true,
+      "file": "/assets/Tds/Creasing Matrix Product Details.pdf",
+      "displayName": "IMAGE Creasing Matrix Product Details",
+      "fileType": "application/pdf"
+    },
+    {
       "productId": "image-ejection-rubber",
       "brandId": "image",
       "tdsAvailable": true,

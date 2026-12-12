@@ -1129,8 +1129,25 @@
           "category": "die-making-die-cutting-consumables",
           "products": [
             {
-              "product_slug": "creasing-matrix",
-              "id": "creasing-matrix"
+              "name": "PVC Base Medium Run Creasing Matrix",
+              "description": "PVC base medium run creasing matrix.",
+              "image": "Image/creasing matrix.jpeg",
+              "homepage_hero": false,
+              "id": "image-creasing-matrix-pvc-medium-run"
+            },
+            {
+              "name": "LONG RUN Presspan Base",
+              "description": "Long run presspan base creasing matrix.",
+              "image": "Image/creasing matrix.jpeg",
+              "homepage_hero": false,
+              "id": "image-creasing-matrix-presspan-long-run"
+            },
+            {
+              "name": "Extra Long Run Fiber Base",
+              "description": "Extra long run fiber base creasing matrix.",
+              "image": "Image/creasing matrix.jpeg",
+              "homepage_hero": false,
+              "id": "image-creasing-matrix-fiber-extra-long-run"
             },
             {
               "category_item": "Ejection Rubber",
